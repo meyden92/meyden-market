@@ -15,10 +15,10 @@ description: "Checking a three.js scene by running it and looking: start the dev
 
    With none of these, say so in the report and hand the user the URL and what to look for. Never report a scene as checked that you did not see.
 3. **Wait for the scene.** Loading models and compiling shaders takes time; a frame captured early shows an empty canvas. Wait until the load finishes (a flag the app sets, the loading UI disappearing, or `window.__threeStats` reporting draw calls above zero), then capture.
-4. **Capture the views that matter**: the default view, each state the request named (hover, open, night mode, after an interaction), and for animated scenes at least three frames spread over the motion. Resize once to a phone-sized viewport when the page is meant for phones.
+4. **Capture the views that matter**: the default view, each state the request named (hover, open, night mode, after an interaction), and for animated scenes enough frames across the motion to show pops, sliding and restarts. Resize once to a phone-sized viewport when the page is meant for phones.
 5. **Read the console.** Any error fails the run. Read warnings too: three.js reports deprecated API, missing textures, shader compile failures and exceeded uniform limits there.
-6. **Read the frame stats** ([below](#frame-stats)).
-7. **Judge each frame** against [What to look for](#what-to-look-for), fix, and run the loop again from step 3. Compare with the previous capture after every fix so a repair in one place does not break another.
+6. **Read the frame stats** ([below](#frame-stats)) when the scene is heavy, animated or the request mentions speed.
+7. **Judge each frame** against [What to look for](#what-to-look-for), fix what fails, and capture again once the fixes are in, from step 3. Stop after three rounds and report what still fails.
 
 **Done when** the last capture was taken after the last edit, the console holds no error, and no frame shows a defect from the list below.
 

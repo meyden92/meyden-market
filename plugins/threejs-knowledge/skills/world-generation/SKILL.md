@@ -98,6 +98,6 @@ A fly-through is a `CatmullRomCurve3` through the spec's camera path with a seco
 
 ## 8. Inspect
 
-Run the `visual-qa` loop from three distances: the whole world from above, each region from a hill, and at walking height. Look for region seams, floating or buried objects, visible repetition, scatter inside landmarks or water, and the terrain edge showing through fog. A debug mode that colors the terrain by region id and draws exclusion zones finds placement faults faster than the lit view.
+Capture views that show the whole world, each region and walking height with the `visual-qa` loop. Look for region seams, floating or buried objects, visible repetition, scatter inside landmarks or water, and the terrain edge showing through fog. A debug mode that colors the terrain by region id and draws exclusion zones finds placement faults faster than the lit view.
 
 **Done when** the same seed reproduces the same world, every region in the spec is recognisable in a capture, no object floats or intersects, and frame stats sit inside the budgets in `visual-qa`.

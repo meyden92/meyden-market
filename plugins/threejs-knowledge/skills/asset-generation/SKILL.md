@@ -43,11 +43,6 @@ One Blender unit is one metre in three.js. Apply scale and rotation before expor
 
 ## Accept an asset
 
-Check every incoming model before using it:
-
-1. `npx @gltf-transform/cli inspect model.glb`: triangle count, texture sizes, material and mesh counts. A generated model with one 4K texture set per small prop needs resizing.
-2. Load it in the scene with a bounding-box helper: real-world size in metres, origin at the base centre, Y up, facing a known direction. Correct these in Blender or with a wrapper group.
-3. Look at it from all sides under the scene's lighting: holes, inverted faces, baked-in shadows or lighting, melted details on the far side (common in image-to-3D), texture seams.
-4. Optimize with the `asset-pipeline` skill and commit the optimized file. Record source, licence or model, and prompt in `assets/README.md` beside it.
+Check an incoming model once, when it enters the project, against its use. It is optimized as `asset-pipeline` describes (a generated model with one 4K texture set per small prop needs resizing). It has real-world size in metres, its origin at the base centre, Y up and a known facing direction; fix these in Blender or with a wrapper group. Viewed from all sides under the scene's lighting it has no holes, inverted faces, baked-in shadows or lighting, melted details on the far side (common in image-to-3D) or texture seams. Commit the optimized file and record source, licence or model, and prompt in `assets/README.md` beside it.
 
 **Done when** each asset is in the project in optimized form, has the right size, origin and orientation in the scene, and its source and licence are recorded.

@@ -4,6 +4,21 @@ All notable changes to threejs-knowledge.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [semver](https://semver.org).
 
+## [0.2.0] - 2026-12-08
+
+### Changed
+
+- `build` delegates when a part needs a lot of context of its own, instead of a fixed role table
+  and a mandatory plan. The `visual-qa` loop stops after three rounds; `visual-critic` runs once,
+  on the final frames, only for work the user judges by eye.
+- `scene-builder`, `shader-artist` and `asset-engineer` preload one skill each and load the other
+  topic skills when the task needs them.
+- Dropped checks the PostToolUse hook already makes (manual `three-check`, "fix it before
+  continuing") and per-fix re-captures in `visual-qa` and `debugging`; `asset-generation` checks
+  an incoming model once.
+- Rules carry their reason: the renderer switch in `shader-artist`, headset limits in `xr`.
+  `xr` targets r186 like the other skills.
+
 ## [0.1.0] - 2026-11-15
 
 ### Added

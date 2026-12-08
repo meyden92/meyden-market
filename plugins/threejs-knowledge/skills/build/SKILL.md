@@ -41,17 +41,9 @@ Load every row that applies with the Skill tool before writing code for it. `fun
 | Low frame rate, memory growth, long loads | `performance` |
 | Something renders wrong or not at all | `debugging` |
 
-## 3. Plan and split
+## 3. Delegate when it pays
 
-For a task that touches one area, do it yourself. For a task with separable parts, write a short plan and dispatch agents in parallel, each with the files it owns, the stack facts from step 1 and what done looks like. Two agents never write the same file.
-
-| Agent | Give it |
-| :-- | :-- |
-| `threejs-knowledge:scene-builder` | Scene structure, cameras, lights, geometry, controls, React Three Fiber components |
-| `threejs-knowledge:shader-artist` | Custom materials, TSL or GLSL, post-processing chains |
-| `threejs-knowledge:asset-engineer` | Loading, compressing and animating models and textures |
-| `threejs-knowledge:performance-auditor` | Measuring a slow or heavy scene; it reports and edits nothing |
-| `threejs-knowledge:visual-critic` | Judging screenshots in step 5; it sees only the frames and the brief |
+Do the task yourself unless it has parts that each need a lot of context you would otherwise carry (custom shading, model optimization, a large scene build, a performance measurement). Then dispatch agents in parallel, each with the files it owns, the stack facts from step 1 and what done looks like. Two agents never write the same file, because concurrent edits overwrite each other. Available: `threejs-knowledge:scene-builder`, `threejs-knowledge:shader-artist`, `threejs-knowledge:asset-engineer` (each writes its own files), `threejs-knowledge:performance-auditor` (measures, edits nothing) and `threejs-knowledge:visual-critic` (step 5).
 
 ## 4. Build
 
@@ -61,6 +53,6 @@ For a task that touches one area, do it yourself. For a task with separable part
 
 ## 5. Verify by looking
 
-Code that compiles is unverified. Load `visual-qa` and run its loop: start the page, capture frames, read the console, read the frame stats. Fix and repeat until its pass bar holds. For work the user will judge by eye (a hero scene, a look, an effect), also dispatch `visual-critic` with the frames and the user's brief, and fix every failure it returns.
+Code that compiles is unverified. Load `visual-qa` and run its loop: start the page, capture frames, read the console, read the frame stats. Fix what it finds and repeat, at most three rounds. Dispatch `visual-critic` only for work the user will judge by eye (a hero scene, a look, an effect), once, on the final frames with the user's brief, instead of judging them yourself; fix its hard failures and report the rest.
 
-**Done when** the scene runs with an empty error console, a frame was captured after the last edit and matches the request, `three-check` finds nothing in the files you touched, and the report to the user says what was looked at and names anything that could not be checked.
+**Done when** the scene runs with an empty error console, a frame was captured after the last edit and matches the request, and the report to the user says what was looked at and names anything that could not be checked.

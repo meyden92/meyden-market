@@ -96,7 +96,7 @@ def main():
     lines.append(
         "For any work on 3D code in this project (building, changing, debugging, optimizing, shaders, assets, physics, "
         "XR, audio), load the threejs-knowledge:build skill before writing code. It picks the topic skills and agents and "
-        "ends with a visual check. Do not ask the user which skill to use.")
+        "ends with a visual check.")
     json.dump({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "\n".join(lines)}}, sys.stdout)
     return 0
 

@@ -5,7 +5,7 @@ description: "WebXR with three.js: VR and AR sessions, controllers and hands, te
 
 # WebXR
 
-Checked against three r187 and `@react-three/xr` 6.6. WebXR needs HTTPS (localhost is exempt) and a user gesture to start a session.
+Targets three.js r186. Checked against `@react-three/xr` 6.6. WebXR needs HTTPS (localhost is exempt) and a user gesture to start a session.
 
 ## Vanilla three.js
 
@@ -102,10 +102,10 @@ export function App() {
 
 A headset renders two views at 72 to 120 Hz, so the frame budget is 8 to 13 ms for twice the pixels. Missing it causes discomfort, not just stutter.
 
-- Under 100 draw calls and a few hundred thousand triangles on standalone headsets; instancing and merged static geometry matter more than anywhere else.
-- No full-screen post-processing on standalone headsets. Bake lighting, use one shadow-casting light at most.
+- Standalone headsets handle roughly 100 draw calls and a few hundred thousand triangles before frame time suffers; instancing and merged static geometry help most.
+- Full-screen post-processing and extra shadow-casting lights cost frame time on standalone headsets; bake lighting and keep to one shadow-casting light.
 - `renderer.xr.setFoveation(1)` lowers resolution at the edges; `renderer.xr.setFramebufferScaleFactor(value)` trades sharpness for speed and must be set before the session starts.
-- Never move the camera against the user's head motion. Teleport and snap turns are comfortable; smooth artificial motion needs to be optional.
+- Camera motion that fights head motion causes discomfort; teleport and snap turns are comfortable, and smooth artificial motion needs to be optional.
 
 ## Testing
 

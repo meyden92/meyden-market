@@ -68,4 +68,4 @@ Find the cause before changing code: read the console, then narrow with the chec
 
 ## After the fix
 
-Run the `visual-qa` loop: the symptom is gone in a fresh capture, the console is clean, and views that worked before still do.
+One fresh capture after the last fix shows the symptom gone with a clean console (`visual-qa`); do not capture after each attempted cause.
