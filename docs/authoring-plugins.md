@@ -30,7 +30,7 @@ plugins/<name>/
 
 Everything except `plugin.json` lives at the **plugin root**. A component directory inside
 `.claude-plugin/` is silently ignored — the plugin loads with zero components and no error.
-`ci/validate_json.py` fails the build on this.
+`check_plugin.py` reports this as an error (see Testing below).
 
 `CLAUDE.md` at a plugin root is **not** loaded as context. Ship instructions as a skill.
 
@@ -198,7 +198,7 @@ and breaks after install.
 To share material between plugins, pick one:
 
 - Duplicate small static files.
-- Generate synchronized copies in CI.
+- Generate synchronized copies with a script and commit them.
 - Symlink within the marketplace — a symlink to a sibling plugin's file is dereferenced (its
   content is copied) when the plugin is cached. Symlinks pointing outside the marketplace are
   skipped for security.
@@ -208,10 +208,11 @@ To share material between plugins, pick one:
 
 This marketplace uses explicit semver in `plugin.json`.
 
-- Every functional change bumps the version. CI (`ci/check_version_bump.sh`) enforces it.
+- Every functional change bumps the version. Nothing enforces this automatically; check it
+  by hand before opening a merge request (see Testing below).
 - Never declare `version` in both `plugin.json` and the marketplace entry. `plugin.json` wins,
-  and a stale duplicate is a confusing way to pin the wrong release. `ci/validate_json.py`
-  fails on it.
+  and a stale duplicate is a confusing way to pin the wrong release.
+  `sync_marketplace.py --check` reports it.
 - Patch for fixes and wording, minor for new components, major for removed or renamed ones.
   Renaming a command or agent breaks muscle memory and any settings referencing it.
 
@@ -221,11 +222,22 @@ noisy at scale. If you switch, switch the whole repository at once.
 
 ## Testing before you open a merge request
 
+This repository has no CI. Run these by hand; nothing else catches a missed step.
+
 ```bash
 # Manifests, layout, cross-references
-python3 ci/validate_json.py --repo .
+python3 plugins/agent-toolkit/skills/create-plugin/scripts/check_plugin.py plugins/<name>
+python3 plugins/agent-toolkit/skills/create-plugin/scripts/sync_marketplace.py --check
 claude plugin validate . --strict
 claude plugin validate plugins/<name> --strict
+
+# Version bump: if the first command lists files, the second must show the version change
+git diff --stat main...HEAD -- plugins/<name>/
+git diff main...HEAD -- plugins/<name>/.claude-plugin/plugin.json | grep '"version"'
+
+# Tests
+claude plugin test plugins/<name>        # plugins with a hooks module
+python3 plugins/<name>/tests/run.py      # github-flow, remote-ssh
 
 # Load it without installing
 claude --plugin-dir plugins/<name>
