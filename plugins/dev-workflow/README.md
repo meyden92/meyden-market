@@ -10,9 +10,11 @@ Adapted from [Matt Pocock's skills](https://github.com/mattpocock/skills) (MIT).
 /dev-workflow:spec-planning   plan through a relentless interview; glossary + ADRs written as you go
 /dev-workflow:to-spec         same conversation → spec, published as a GitHub issue
 /dev-workflow:to-tickets      spec → tracer-bullet tickets with blocking edges
-/dev-workflow:implement       a ticket, or a whole epic on its own branch: one subagent and one commit per ticket, review and pull request at the end
+/dev-workflow:implement       a ticket, or a whole epic on its own: brief, implementer and review per ticket, rulings instead of questions, a pull request at the end
 /dev-workflow:code-review     two-axis review: repo standards + spec fidelity
 ```
+
+You decide at three points: the spec (`to-spec`), the ticket breakdown (`to-tickets`) and the pull request. `implement` runs between them without asking, records every decision it takes on your behalf as a ruling, lists them all in the pull request, and sends a notification when it finishes or has to stop.
 
 Bug fix or single small change? Skip the spec and the epic: `/dev-workflow:to-tickets` publishes one detailed ticket linked to the issue that prompted it, then `/dev-workflow:implement`.
 
@@ -22,12 +24,12 @@ Bug fix or single small change? Skip the spec and the epic: `/dev-workflow:to-ti
 | :-- | :-- |
 | `setup` | Run once per repo: records the GitHub tracker conventions and domain-doc layout under `docs/agents/` |
 | `spec-planning` | Planning interview that maintains `CONTEXT.md` and `docs/adr/` as decisions resolve |
-| `interview` | The interview primitive: one question at a time from the frontier, facts looked up, decisions asked; answer by digit (see [Mod](#mod)) |
+| `interview` | The interview primitive: one question at a time from the frontier, facts looked up, technical calls listed instead of asked, product decisions asked; answer by digit (see [Mod](#mod)) |
 | `domain-modeling` | Glossary (`CONTEXT.md`) and ADR discipline; files created lazily in the working repo |
 | `codebase-design` | Shared vocabulary for deep modules: interface, depth, seam, adapter, leverage, locality |
-| `to-spec` | Conversation → spec issue (labelled `ready-for-agent`), or a revision of the existing spec in place |
-| `to-tickets` | Spec → vertical-slice tickets as native sub-issues with GitHub blocking links; reconciles with existing tickets (keep, revise, new, obsolete) on a re-plan |
-| `implement` | Build one ticket, or run a whole epic without stopping between tickets: one implementer subagent and one `Refs #<n>` commit per ticket on `epic/<n>-<slug>`, then a review of the branch and a pull request |
+| `to-spec` | Conversation → spec issue (labelled `ready-for-agent`) with Global Constraints and a Review Focus, or a revision of the existing spec in place |
+| `to-tickets` | Spec → vertical-slice tickets with Interfaces and Verification, as native sub-issues with GitHub blocking links; reconciles with existing tickets (keep, revise, new, obsolete) on a re-plan |
+| `implement` | Build one ticket, or run a whole epic on its own: per ticket a brief written against the current code, an implementer, a reviewer and a capped fix loop, one `Refs #<n>` commit per ticket on `epic/<n>-<slug>` (in a worktree if you want), progress in a ledger inside `.git`, then a whole-branch review and a pull request listing every ruling |
 | `tdd` | Rules of the red → green loop; tests only at pre-agreed seams |
 | `code-review` | Standards axis (Fowler smell baseline, repo overrides) + Spec axis, in parallel sub-agents |
 | `wayfinder` | Multi-session planning: a map issue with decision tickets, worked one per session |
@@ -98,11 +100,15 @@ The band draws in the terminal and the desktop Code tab. The compaction handoff 
 
 - After a main-conversation turn that edited files, the checks run in the background and a dim transcript line sums them up. When one is red, the band offers **1 Fix round** (sends the red output with the rule to fix the code with the smallest change, not the test), **2 Edit fix prompt** (puts it in the input box), **3 Show output** (Checks pane) and **4 Ignore**.
 
-Tested with Claude Code 2.1.325. The module registers these hooks and makes these calls:
+**Epic progress**
+
+- While `/dev-workflow:implement` runs an epic, the line under the prompt shows its progress, read from the run's ledger (`.git/dev-workflow/epic-<n>/ledger.md`) after each command that writes it: `Epic #40 · 3/7 tickets · #44 fix round 2/5 · 2 rulings`. It shows on the epic branch only, and ends with the pull request number or the reason the run stopped.
+
+Tested with Claude Code 2.1.332. The module registers these hooks and makes these calls:
 
 ```
-hooks: session.start, classic.SessionStart{source=clear|resume}, session.compact, tool.call{tool=Edit|Write|NotebookEdit}, turn.start, turn.complete, prompt.submit, prompt.autocomplete{token=/"^#[^#\\s]*$"/}, prompt.autocomplete{token=/"^@?(?:docs\\/)?adr\\/"/i}, ui.render{component=AbovePrompt}, ui.render{component=Pane, requestId=checks}
-calls: $.clock.now, $.env.get (via tempDir), $.fs.exists (via adrFiles, readChecks), $.fs.list (via adrFiles, findOffer), $.fs.read (via readChecks), $.fs.write (via writeHandoff), $.model.fork (via writeHandoff), $.process.run (via currentBranch, ghJson, runChecks), $.prompt.fill (via pressFix), $.prompt.submit (via answerQuestion, pressFix, settleOffer), $.session.cwd (via writeHandoff), $.state.get, $.state.set, $.store.get (via handledNames), $.store.set (via settleOffer), $.ui.close (via closeChecksPane), $.ui.log, $.ui.open (via pressFix), $.ui.resolve, $.ui.status (via checkEdits)
+hooks: session.start, classic.SessionStart{source=clear|resume}, session.compact, tool.call{tool=Edit|Write|NotebookEdit}, tool.call{tool=Bash|Edit|Write}, turn.start, turn.complete, prompt.submit, prompt.autocomplete{token=/"^#[^#\\s]*$"/}, prompt.autocomplete{token=/"^@?(?:docs\\/)?adr\\/"/i}, ui.render{component=AbovePrompt}, ui.render{component=Pane, requestId=checks}
+calls: $.clock.now, $.env.get (via tempDir), $.fs.exists (via adrFiles, readChecks, showLedger), $.fs.list (via adrFiles, findOffer), $.fs.read (via readChecks, showLedger), $.fs.write (via writeHandoff), $.model.fork (via writeHandoff), $.process.run (via currentBranch, ghJson, runChecks, showLedger), $.prompt.fill (via pressFix), $.prompt.submit (via answerQuestion, pressFix, settleOffer), $.session.cwd (via writeHandoff), $.state.get, $.state.set, $.store.get (via handledNames), $.store.set (via settleOffer), $.ui.close (via closeChecksPane), $.ui.log, $.ui.open (via pressFix), $.ui.resolve, $.ui.status (via checkEdits, showLedger)
 env reads: TEMP, TMPDIR
 ```
 

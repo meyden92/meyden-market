@@ -4,7 +4,8 @@ import type { CheckResult, Offer, Question } from '../types'
 import { CHECKS_PATH, fixPrompt, readChecks, runChecks, summary } from './checks'
 import { formatAge, handoffName, handoffPrompt, joinPath, newestHandoff, redact, repoName } from './handoff'
 import { answerText, parseQuestion, typedAnswer } from './interview'
-import { CACHE_MS, adrRows, contextFor, issueRows, loadIssues } from './issues'
+import { CACHE_MS, adrRows, contextFor, epicOfBranch, issueRows, loadIssues } from './issues'
+import { ledgerPath, ledgerStatus, summarizeLedger } from './ledger'
 import type { IssueRow } from '../types'
 
 const offer = atom({ plugin: 'dev-workflow', key: 'offer' } as const, null as Offer | null)
@@ -95,8 +96,23 @@ async function checkEdits($: EngineInterface, files: readonly string[]) {
     $.ui.log(summary(result))
     await update($, checks, () => (result.ok ? null : result))
   } finally {
-    $.ui.status(undefined)
     await update($, isChecking, () => false)
+    await showLedger($)
+  }
+}
+
+// The status line shows the progress of an implement run on this epic branch, read from its ledger
+async function showLedger($: EngineInterface) {
+  try {
+    if (await read($, isChecking)) return
+    const run = await $.process.run(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir', '--abbrev-ref', 'HEAD'])
+    const [commonDir, branch] = run.stdout.trim().split('\n')
+    const epic = epicOfBranch(branch ?? '')
+    const path = run.exitCode === 0 && commonDir !== undefined && epic !== null ? ledgerPath(commonDir, epic) : null
+    const ledger = path !== null && (await $.fs.exists(path)) ? summarizeLedger(await $.fs.read(path)) : null
+    $.ui.status(ledger === null ? undefined : ledgerStatus(ledger))
+  } catch (error) {
+    $.ui.log(`dev-workflow: ledger not read: ${failed(error)}`, { to: 'debug' })
   }
 }
 
@@ -119,13 +135,17 @@ async function closeChecksPane($: EngineInterface) {
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await findOffer($, e.cwd)
-    if (e.isInteractive) void refreshIssues($)
+    if (e.isInteractive) {
+      void refreshIssues($)
+      void showLedger($)
+    }
     return next(e)
   })
 
   // /clear and /resume reset $.state without firing session.start
   on('classic.SessionStart', { source: ['clear', 'resume'] }, async ($, e, next) => {
     await findOffer($, e.cwd)
+    void showLedger($)
     return next(e)
   })
 
@@ -140,6 +160,14 @@ export const register: Register = on => {
     const path = (e as { file_path?: unknown; notebook_path?: unknown }).file_path ?? (e as { notebook_path?: unknown }).notebook_path
     if (e.agentId === undefined && typeof path === 'string') edited.add(path)
     return next(e)
+  })
+
+  // An implement run writes its ledger from the main conversation, through Bash, Edit or Write
+  on('tool.call', { tool: ['Bash', 'Edit', 'Write'] }, async ($, e, next) => {
+    const result = await next(e)
+    const target = (e as { command?: unknown; file_path?: unknown }).command ?? (e as { file_path?: unknown }).file_path
+    if (e.agentId === undefined && typeof target === 'string' && target.includes('ledger.md')) void showLedger($)
+    return result
   })
 
   // A new main turn retires the question and starts a fresh set of edited files

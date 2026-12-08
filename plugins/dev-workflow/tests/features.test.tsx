@@ -15,6 +15,8 @@ const PROPS = {
   view: {},
 }
 const BAND = { plugin: 'dev-workflow', component: 'AbovePrompt', props: PROPS } as const
+// The mod reads the epic branch and git directory to find an implement ledger
+const GIT_HEAD = 'git rev-parse --path-format=absolute --git-common-dir --abbrev-ref HEAD'
 const result = (exitCode: number, stdout: string): Run => ({ exitCode, stdout, stderr: '', isStdoutTruncated: false, isStderrTruncated: false })
 const ok = (stdout: unknown = ''): Run => result(0, typeof stdout === 'string' ? stdout : JSON.stringify(stdout))
 
@@ -88,7 +90,10 @@ test('# completes open issues loaded at session start', async ($, on) => {
     'gh issue list --state open --limit 300 --json number,title,labels': ok([{ number: 41, title: 'Order model', labels: [] }, { number: 7, title: 'Login', labels: [{ name: 'bug' }] }]),
     'git branch --show-current': ok('epic/40-orders\n'),
     'gh api repos/{owner}/{repo}/issues/40/sub_issues --paginate': ok([{ number: 41, title: 'Order model', state: 'open' }]),
+    [GIT_HEAD]: ok('/work/repo/.git\nepic/40-orders\n'),
   })
+  on('fs.exists', () => ({ value: false }))
+  on('ui.status', () => ({ value: undefined }))
   on('prompt.autocomplete', () => ({ suggestions: [] }))
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work/repo' })
   // session.start loads the issues without waiting for them
@@ -102,7 +107,7 @@ test('# completes open issues loaded at session start', async ($, on) => {
 test('red checks after an edit offer a fix round in the band', async ($, on) => {
   on('fs.exists', ($, e) => ({ value: e.path.endsWith('checks.json') }))
   on('fs.read', () => ({ value: '{"checks":[{"name":"tests","run":["npm","test","--","{files}"]}]}' }))
-  processes(on, { 'npm test -- /work/repo/src/a.ts': result(1, 'expected 2, got 3') })
+  processes(on, { 'npm test -- /work/repo/src/a.ts': result(1, 'expected 2, got 3'), [GIT_HEAD]: ok('/work/repo/.git\nmain\n') })
   on('tool.call', () => ({ result: 'ok' }))
   on('turn.start', ($, e) => ({ turnId: e.turnId }))
   on('turn.complete', () => ({ text: '' }))

@@ -399,9 +399,10 @@ plugins the probe found installed.
                                /implement <ticket or epic>
 ```
 
-Say plainly that the arrows are session boundaries, not just steps: `/clear` between them is the
-point, and `to-tickets` exists so each ticket is small enough to fit one. Given an epic,
-`implement` gives every ticket its own fresh subagent and ends with `/code-review` on the branch.
+Say plainly that the boxes are sessions: `spec-planning`, `to-spec` and `to-tickets` share one,
+because each builds on that conversation, and `/clear` before `implement` is the point.
+`to-tickets` exists so each ticket is small enough to fit one fresh context. Given an epic,
+`implement` runs the epic on its own: a brief, an implementer and a reviewer per ticket, decisions recorded as rulings instead of questions, and a pull request that lists them. The user's turns are the spec, the ticket breakdown and the pull request.
 
 Then, briefly:
 

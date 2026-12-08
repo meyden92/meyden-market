@@ -29,7 +29,7 @@ Before going further, confirm the fixed point resolves (`git rev-parse <fixed-po
 
 ### 2. Identify the spec source
 
-Look for the originating spec, in this order:
+An issue number or path passed as an argument is the spec; skip the search. Otherwise look for the originating spec, in this order:
 
 1. Issue references in the commit messages (`#123`, `Closes #45`, `owner/repo#67`, etc.), fetched via the workflow in `docs/agents/issue-tracker.md`.
 2. A path the user passed as an argument.
@@ -62,7 +62,7 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 ### 4. Spawn both sub-agents in parallel
 
-Issue both sub-agent calls together, in the foreground, and aggregate the reports they return.
+Issue both sub-agent calls together, in the foreground, on the most capable model the Agent tool offers, and aggregate the reports they return.
 
 **Standards sub-agent prompt** includes:
 

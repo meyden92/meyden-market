@@ -95,6 +95,14 @@ A list of testing decisions that were made. Include:
 - Which modules will be tested
 - Prior art for the tests (i.e. similar types of tests in the codebase)
 
+## Global Constraints
+
+The project-wide requirements every ticket must keep: version floors, dependency limits, naming and copy rules, formats, platform requirements, limits and thresholds. One line each, with the exact value. `/dev-workflow:implement` copies this section verbatim into every brief and every review, so a value that lives only elsewhere in the spec is a value the implementer never sees.
+
+## Review Focus
+
+The five inputs or conditions most likely to break this feature for a real user that none of the user stories exercises, most likely first: one line each, naming the input or condition and the behaviour a reasonable user expects. The spec's silence on an input is not permission for that input to break the program. `/dev-workflow:to-tickets` assigns each line to the ticket that owns the code, as a test.
+
 ## Out of Scope
 
 A description of the things that are out of scope for this spec.
@@ -106,3 +114,7 @@ Any further notes about the feature.
 </spec-template>
 
 **Done when** the published spec would let a fresh agent, holding no memory of this conversation, implement the feature without re-deriving a decision taken here: what to build, which existing modules it extends, which prior art it imitates, and what must be true when it is done. A section that leaves them guessing sends them off to invent structure the codebase already has; go back to the code and write the answer down rather than publishing.
+
+### 5. Hand over
+
+Send a PushNotification naming the published spec, then tell the user to run `/dev-workflow:to-tickets` next in this session: the spec's context is still here, so the ticket breakdown is the second approval in the same sitting, and `/dev-workflow:implement` runs without them after it. A spec small enough for one unit goes straight to `/dev-workflow:implement`.

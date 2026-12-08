@@ -69,6 +69,8 @@ Map every slice onto the inventory. Each slice is one of:
 
 Every open inventory ticket that no slice maps to is **obsolete**. Closed tickets are finished work: the plan builds on them and cuts only what is still open.
 
+Give each line of the spec's **Review Focus** to the ticket that owns the code it concerns, as an acceptance criterion with its test. A Review Focus line no ticket owns is a gap in the breakdown.
+
 **Don't make a ticket out of the planning session's own documents.** Glossary entries and ADRs are written during planning, not scheduled after it (see `/dev-workflow:spec-planning`). A ticket that says "write the ADR" records that the reasoning was once known and is now gone. If one is missing, write it now rather than filing it.
 
 **Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change (rename a column, retype a shared symbol) whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory), each batch its own ticket blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in a ticket blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify ticket; green is promised only there.
@@ -90,6 +92,8 @@ Ask the user:
 - Are the blocking edges correct: does each ticket only depend on tickets that genuinely gate it?
 - Should any tickets be merged or split further?
 - Is the mapping onto existing tickets right, and what happens to each obsolete one?
+
+Send a PushNotification that the breakdown is ready for approval before you wait.
 
 **Done when** the user has approved the breakdown.
 
@@ -132,6 +136,17 @@ The current state and why it cannot stay: what is missing, wrong, or blocked, in
 
 A numbered list of implementation steps a developer can follow without further design work. Each step names the module, interface, or symbol it touches, by its domain name rather than by file path, says whether it extends something existing or adds something new, and states what changes and why. Cover every layer the slice cuts through (schema, API, UI, tests), the order to take them in, and how to verify each step landed. Name the seams the tests go through and the prior art in the codebase worth imitating.
 
+## Interfaces
+
+- **Consumes:** what this ticket uses from existing code or from the tickets that block it, by symbol name with its parameter and return types.
+- **Produces:** what later tickets rely on, by symbol name with its parameter and return types.
+
+An implementer sees only its own ticket: this section is how it learns the names and types its neighbours use. Two tickets that disagree here are caught before the build starts.
+
+## Verification
+
+The seam each acceptance criterion is tested through and the observable result that proves it, so a reviewer can tick every criterion off against a test.
+
 ## Acceptance criteria
 
 - [ ] Observable behaviour 1: outcomes, not implementation steps restated
@@ -159,8 +174,14 @@ The choices that shaped the breakdown and the reason each won. This is the part 
 
 How the children group: passes, phases, or the sequence the frontier will walk.
 
+## Global Constraints
+
+The project-wide values every ticket must keep, one line each with the exact value. When the epic is the spec issue, this is the spec's own section; otherwise write it here. `/dev-workflow:implement` copies it verbatim into every brief and review.
+
 </epic-template>
 
 The tickets themselves are not listed in the epic body; they are its native sub-issues, and GitHub renders the list with a progress bar. A ticket added later is attached with `--add-sub-issue`, not written into the body.
+
+Once published, tell the user to `/clear` and run `/dev-workflow:implement <epic>`: it runs the whole epic on its own and comes back with a pull request.
 
 In both templates, avoid specific file paths or code snippets: they go stale fast; name modules, interfaces and symbols instead. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.

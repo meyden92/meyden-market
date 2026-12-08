@@ -11,6 +11,17 @@ export type IssueRow = { number: number; title: string; labels: string[]; epic: 
 export type CheckRun = { name: string; ok: boolean; output: string }
 export type CheckResult = { ok: boolean; runs: CheckRun[]; files: string[] }
 
+// An implement run's progress, read from its ledger
+export type LedgerSummary = {
+  epic: number
+  total: number
+  done: number
+  blocked: number
+  current: { ticket: number; round: number } | null
+  rulings: number
+  end: { isFinished: boolean; text: string } | null
+}
+
 declare module 'claude-code' {
   interface PluginState {
     'dev-workflow': {
