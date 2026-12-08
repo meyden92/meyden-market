@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, ModelUsage, Register, SessionRateLimit, Timer } from 'claude-code'
+import type { EngineInterface, ModelUsage, Register, SessionPromptCache, SessionRateLimit, Timer } from 'claude-code'
 import type { ContextPane, Demo, Stats } from '../types'
 
 const TICK_MS = 30_000
@@ -17,13 +17,19 @@ export const limitColor = (percent: number) => (percent >= 90 ? RED : percent >=
 export const limitLabel = (kind: string) =>
   kind === 'five_hour' ? '5h' : kind === 'seven_day' ? '7d' : kind === 'spend_limit' ? 'spend' : kind
 
-export const formatReset = (resetsAt: string, now: number) => {
-  const minutes = Math.max(0, Math.round((Date.parse(resetsAt) - now) / 60_000))
+export const formatLeft = (ms: number) => {
+  const minutes = Math.max(0, Math.round(ms / 60_000))
   const days = Math.floor(minutes / 1440)
   const hours = Math.floor((minutes % 1440) / 60)
   const mins = minutes % 60
   return days > 0 ? `${days}d${hours}h` : hours > 0 ? `${hours}h${mins}m` : `${mins}m`
 }
+
+export const formatReset = (resetsAt: string, now: number) => formatLeft(Date.parse(resetsAt) - now)
+
+// The prompt cache's state: warm with the time until it expires, or cold
+export const cacheState = (cache: SessionPromptCache | undefined, now: number) =>
+  cache === undefined ? undefined : cache.isWarm && cache.expiresAt !== undefined ? `warm ${formatLeft(cache.expiresAt - now)}` : 'cold'
 
 export const formatTokens = (tokens: number) =>
   tokens >= 1_000_000 ? `${+(tokens / 1_000_000).toFixed(1)}M` : tokens >= 1000 ? `${Math.round(tokens / 1000)}k` : `${tokens}`
@@ -313,7 +319,7 @@ export const register: Register = on => {
       const nameWidth = Math.max(...breakdown.categories.map(c => c.name.length))
       return (
         <Box flexDirection="column" rowGap={1}>
-          <Text bold>{`${formatTokens(breakdown.totalTokens)} / ${formatTokens(window)} (${Math.round(breakdown.percentage)}%)`}</Text>
+          <Text weight="bold">{`${formatTokens(breakdown.totalTokens)} / ${formatTokens(window)} (${Math.round(breakdown.percentage)}%)`}</Text>
           <Text dimColor>{`Window from ${SOURCE_LABEL[breakdown.autocompactSource] ?? breakdown.autocompactSource}${isLoading ? ' · counting…' : ''}`}</Text>
           <Box flexDirection="column">
             {breakdown.categories.map(c => {
@@ -348,7 +354,7 @@ export const register: Register = on => {
     const { Box, Text, Button, Link, Code } = els
     const onOff = (isOn: boolean) => (isOn ? 'on' : 'off')
     const heading = (text: string) => (
-      <Text key={`h-${text}`} bold>
+      <Text key={`h-${text}`} weight="bold">
         {text}
       </Text>
     )
@@ -421,7 +427,8 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    if (e.props.hasSurvey) return next(e)
+    // Collapsed, nothing of the tree is on screen
+    if (e.props.hasSurvey || e.props.isCollapsed) return next(e)
     const usage = await $.session.usage()
     const limits: SessionRateLimit[] = usage.rateLimits
     const now = await $.clock.now()
@@ -449,7 +456,7 @@ export const register: Register = on => {
             glyph(limit.percentUsed),
             color,
           )}
-          <Text bold>{`${Math.round(limit.percentUsed)}%`}</Text>
+          <Text weight="bold">{`${Math.round(limit.percentUsed)}%`}</Text>
           <Text dimColor>{`${label}${reset}`}</Text>
         </Box>
       )
@@ -463,14 +470,17 @@ export const register: Register = on => {
     const percent =
       s.compactWindow !== undefined && tokens !== undefined ? (tokens / s.compactWindow) * 100 : usage.context.percent
     const fill = percent ?? 0
+    const cache = cacheState(usage.promptCache, now)
     const color = contextColor(fill)
     segments.push(
       <Box key="context" flexDirection="row" alignItems="center" columnGap={1}>
         {icon(ring(fill, color, 'context'), `Context ${Math.round(fill)}% full`, glyph(fill), color)}
-        <Text bold>{percent === undefined ? '–' : `${Math.round(percent)}%`}</Text>
+        <Text weight="bold">{percent === undefined ? '–' : `${Math.round(percent)}%`}</Text>
         <Text dimColor>{`ctx ${tokens === undefined ? '–' : formatTokens(tokens)} / ${formatTokens(window)}`}</Text>
         {s.delta !== undefined && <Text dimColor>{`· ${formatDelta(s.delta)} last turn`}</Text>}
-        {s.cacheRate !== undefined && <Text dimColor>{`· cache ${s.cacheRate}%`}</Text>}
+        {(s.cacheRate !== undefined || cache !== undefined) && (
+          <Text dimColor>{`· cache ${[s.cacheRate === undefined ? undefined : `${s.cacheRate}%`, cache].filter(part => part !== undefined).join(' ')}`}</Text>
+        )}
       </Box>,
     )
 

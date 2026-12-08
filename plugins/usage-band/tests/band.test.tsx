@@ -1,11 +1,12 @@
 import type { SessionContextBreakdown } from 'claude-code'
 import { expect, mock, test } from 'claude-code/testing'
-import { cacheRate, formatDelta, formatReset, formatTokens, formatUsd, modelLabel } from '../hooks/register'
+import { cacheRate, cacheState, formatDelta, formatReset, formatTokens, formatUsd, modelLabel } from '../hooks/register'
 
 const NOW = Date.parse('2026-10-02T12:00:00')
 
 const PROPS = {
   hasSurvey: false,
+  isCollapsed: false,
   isWorking: false,
   maxRows: 10,
   bodyColumns: 120,
@@ -73,6 +74,20 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(await ui.find({ type: 'Text', text: 'survey' })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: '14%' })).toBeUndefined()
   })
+
+  test(`draws nothing of its own while collapsed on ${surface}`, async ($, on) => {
+    mock.clock(on, { now: NOW })
+    on('session.usage', () => ({ value: USAGE }))
+    on('session.model', () => ({ value: 'claude-sonnet-5-5' }))
+    on('ui.render', () => ({ type: 'Text', props: {}, children: [''] }))
+    const ui = await $.ui.mount({
+      plugin: 'usage-band',
+      surface,
+      component: 'AbovePrompt',
+      props: { ...PROPS, isCollapsed: true },
+    })
+    expect(await ui.find({ type: 'Text', text: '14%' })).toBeUndefined()
+  })
 }
 
 test('formats resets, token counts and model ids', () => {
@@ -86,6 +101,9 @@ test('formats resets, token counts and model ids', () => {
   expect(formatDelta(-80_000)).toBe('−80k')
   expect(formatUsd(0.5)).toBe('$0.50')
   expect(cacheRate({ input_tokens: 0, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 })).toBeUndefined()
+  expect(cacheState({ isWarm: true, expiresAt: NOW + 4 * 60_000, ttl: '5m' }, NOW)).toBe('warm 4m')
+  expect(cacheState({ isWarm: false, ttl: '5m' }, NOW)).toBe('cold')
+  expect(cacheState(undefined, NOW)).toBeUndefined()
 })
 
 const BREAKDOWN: SessionContextBreakdown = {

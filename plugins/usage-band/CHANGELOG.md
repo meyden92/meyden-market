@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1
+
+- The cache figure adds the prompt cache's state from `promptCache` (Claude Code 2.1.333): `warm`
+  with the time until it expires, or `cold`.
+- The band skips its work while the person has collapsed it (`isCollapsed`), since nothing of it
+  is on screen.
+- `Text` uses `weight="bold"`; `bold` is deprecated since Claude Code 2.1.299.
+- `engines["claude-code"]` requires 2.1.333 or later.
+
 ## 0.3.0
 
 - The context segment measures against the compaction window when one smaller than the model's

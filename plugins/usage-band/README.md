@@ -3,7 +3,7 @@
 A mod that draws a band above the prompt:
 
 ```
-◔ 14% 5h · resets 1h7m    ◕ 83% 7d · resets 3h47m    ◑ 26% ctx 183k / 700k · +12k last turn · cache 98%
+◔ 14% 5h · resets 1h7m    ◕ 83% 7d · resets 3h47m    ◑ 26% ctx 183k / 700k · +12k last turn · cache 98% warm 4m
 Opus 5.5 · effort high · session 32m · $1.23
 ```
 
@@ -15,7 +15,8 @@ Opus 5.5 · effort high · session 32m · $1.23
   80%. Shows `–` before the first response and after an Esc interrupt. When a compaction window
   smaller than the model's is set (`/config`, settings or `CLAUDE_CODE_AUTO_COMPACT_WINDOW`), the
   band measures against it; it reads that window from the context breakdown after each turn.
-  Then how many tokens the last turn added, and the share of its input the prompt cache served.
+  Then how many tokens the last turn added, the share of its input the prompt cache served, and
+  whether the cache is still warm, with the time until it expires.
 - **Session**: the model, its effort level, how long the session has run and what it has cost.
 
 The desktop Code tab draws SVG rings; the terminal draws `○◔◑◕●` glyphs. Nothing is drawn in
