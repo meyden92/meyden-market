@@ -33,11 +33,9 @@ Fill in form order: Titel, Beschreibung (with the hashtags), Kategorie, Marke, G
 - **Marke**: type the brand and pick the matching suggestion. No match: ask the user.
 - **Größe, Zustand, Farbe, Material, Paketgröße**: pick the option that matches the listing file. Material empty (`—`): skip it.
 
-Take a screenshot after each dropdown choice to confirm it took.
-
 ## 4. Check
 
-Read the filled form with `get_page_text` and a screenshot, and compare every field with the listing file.
+Read the filled form once with `get_page_text` and compare every field with the listing file; take a screenshot only for what the text does not show (photo order, dropdown values rendered as icons).
 
 **Done when** every field matches the listing file or each difference is listed.
 

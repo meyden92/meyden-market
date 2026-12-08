@@ -32,7 +32,7 @@ Ask for each field the photos leave open: brand, size, condition, flaws the phot
 
 ## 3. Price
 
-Dispatch one `vinted-seller:pricer` agent per listing, all in one message, each with item type, brand, model or line, size, condition and colour. Set Preis inside the range it returns: upper half for Neu mit Etikett, Neu ohne Etikett and Sehr gut, lower half for Gut and Zufriedenstellend or any named flaw. When it found fewer than 5 comparables, tell the user the price is an estimate.
+Look up comparables with `vinted-seller:pricer`: its page text stays out of your context and several listings price in parallel (dispatch them in one message, each with item type, brand, model or line, size, condition and colour). For a single listing, search yourself if that is quicker. Set Preis inside the range, upper half for Neu mit Etikett, Neu ohne Etikett and Sehr gut, lower half for Gut and Zufriedenstellend or any named flaw, because buyers expect a discount for wear and flaws. When it found fewer than 5 comparables, tell the user the price is an estimate.
 
 ## 4. Write the listing files
 
@@ -80,4 +80,4 @@ Field rules:
 
 Show each listing in chat and apply the user's changes to its file. The listing files are the finished product: the user copies their fields into the Vinted app or website. Mention once that `/vinted-seller:post <listing file>` can fill the upload form in the browser instead, if they want that.
 
-**Done when** there is one listing file per confirmed listing, every field holds a value (Material may be `—`), and each Preis comes from its pricer's range.
+**Done when** there is one listing file per confirmed listing, every field holds a value (Material may be `—`), and each Preis comes from the comparable range.

@@ -4,6 +4,15 @@ All notable changes to vinted-seller.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [semver](https://semver.org).
 
+## [0.1.2] - 2026-12-08
+
+### Changed
+
+- `pricer` knows its 25-turn limit and returns what it has before reaching it.
+- `listing` uses the pricer to keep page text out of the conversation and price several items in
+  parallel; a single item may be priced directly. The price-half rule states its reason.
+- `post` checks the filled form once at the end instead of a screenshot after every dropdown.
+
 ## [0.1.1] - 2026-12-08
 
 ### Changed
