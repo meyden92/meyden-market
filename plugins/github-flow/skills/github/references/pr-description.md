@@ -188,7 +188,3 @@ Execution-based evidence comes next: test results, console output. Name the exac
 **Door.** A two-way door can be walked back through: reverting the merge restores the old state. A one-way door can't: destructive migrations, deleted data, a published API or schema that consumers will adopt, a sent notification. A PR that is cheap to roll back is lower risk, so say which kind this is, and for a one-way door say what makes it irreversible.
 
 **Blast radius.** The potential scope of impact if the change is wrong. Consider all of it: layout shift, mobile responsiveness, breakage for consumers of an API or a shared module, other repositories in the same epic (rule 6), deploy or CI behaviour. One word for the size, then the specific ramifications if there are any worth naming.
-
-## Credits
-
-Adapted from Matt Pocock's [`pr`](https://github.com/mattpocock/skills) skill. Its Summary section is Dex Horthy's [`show-me`](https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md) skill (HumanLayer), reproduced almost word for word and aimed at a diff instead of a live conversation.

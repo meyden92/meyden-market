@@ -63,3 +63,11 @@ verification step, or a destructive-operation prompt.
 
 None. `gh` owns GitHub authentication, so the plugin holds no credentials of its own and asks
 for nothing on install.
+
+## Credits
+
+The PR description template (`skills/github/references/pr-description.md`) is adapted from Matt
+Pocock's [`pr`](https://github.com/mattpocock/skills) skill. Its Summary section is Dex Horthy's
+[`show-me`](https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md)
+skill (HumanLayer), reproduced almost word for word and aimed at a diff instead of a live
+conversation.

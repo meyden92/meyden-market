@@ -1,6 +1,6 @@
 ---
 name: github
-description: Work with GitHub from the terminal via the `gh` CLI for pull requests, issues, sub-issues and dependencies, Actions runs and job logs, releases, labels, milestones, and raw REST/GraphQL through `gh api`. Covers the mandatory issue lifecycle, pull-request conventions and the PR description template, non-interactive usage (gh otherwise hangs on a prompt or opens an editor), JSON output and flag traps, and which writes need confirming first.
+description: Work with GitHub from the terminal via the `gh` CLI for pull requests, issues, sub-issues and dependencies, Actions runs and job logs, releases, labels, milestones, and raw REST/GraphQL through `gh api`. Covers the issue lifecycle, pull-request conventions and the PR description template, non-interactive usage (gh otherwise hangs on a prompt or opens an editor), JSON output and flag traps, and which writes need confirming first.
 when_to_use: Use when the thing being asked about lives on GitHub rather than in the local working tree (a pull request, an issue or ticket, a workflow run/job/build that ran in CI, a release, labels, milestones, reviews, or branch protection), even when the user never says "GitHub" or "gh". Typical phrasings, none of which name the tool - "why is the build red", "what's left in the backlog", "who can approve on main", "get me the full job log, the browser truncates it", "close those stale tickets", "open a request to merge my branch", "write up the PR description", "did the deploy workflow run on that tag". Do NOT use for work that stays on the local machine (uncommitted diffs, reviewing the working tree, commit/rebase/squash/force-push, codebase-wide renames) or for other platforms (GitLab, Jenkins, CircleCI). Being inside a GitHub-hosted repo is not on its own a reason to use this.
 allowed-tools: Bash(gh pr view:*), Bash(gh pr list:*), Bash(gh pr diff:*), Bash(gh pr checks:*), Bash(gh issue view:*), Bash(gh issue list:*), Bash(gh run list:*), Bash(gh run view:*), Bash(gh release list:*), Bash(gh release view:*), Bash(gh label list:*), Bash(gh repo view:*), Bash(gh search:*), Bash(gh auth status:*), Bash(gh api:*), Bash(meyden-gh ci:*), Bash(meyden-gh scope:*), Bash(meyden-gh overview:*), Bash(meyden-gh graph:*), Bash(meyden-gh issue view:*), Bash(meyden-gh issue sub list:*)
 ---
@@ -19,9 +19,9 @@ Authentication lives in gh's own store (OS keyring, or `~/.config/gh/hosts.yml`)
 
 !`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/github/scope.py" --root "${CLAUDE_PROJECT_DIR}"`
 
-## The one failure that ruins a session: interactive prompts
+## Non-interactive usage
 
-`gh` is built for humans at a TTY. Several commands prompt or open `$EDITOR` when required input is missing. In an agent session that **hangs the command until it times out**, and no output comes back. Every invocation must be fully non-interactive:
+`gh` is built for humans at a TTY. Several commands prompt or open `$EDITOR` when required input is missing. In an agent session that hangs the command until it times out, and no output comes back. Every invocation must be fully non-interactive:
 
 - Always pass the content explicitly: `-t/--title` and `-F/--body-file` on `create`, `-b/--body` or `-F` on comments. `gh issue create`, `gh pr create` and `gh issue comment` all prompt when title/body are missing.
 - Never pass `-e/--editor`; that is the "open an editor" sentinel. Never `-w/--web` either; it opens a browser and gives you nothing to read.
@@ -48,9 +48,9 @@ State what you are about to do and on which repository, and wait for a yes.
 
 **When you can't reach the user** (running non-interactively, no one to answer), silence is not consent. Do the writes that were plainly requested, skip the irreversible ones, and report the exact command you would have run so the user can paste it themselves.
 
-## Mandatory workflow conventions
+## Workflow conventions
 
-These are house rules, not suggestions. They exist because each one has already cost something: a closed ticket nobody verified, a plan that landed on the wrong issue, a board column that stopped meaning anything. Follow them on every GitHub write. The reasoning behind each is in [references/conventions.md](references/conventions.md); read it when a rule seems to get in the way, because the *why* usually names the exception.
+The reasoning behind each is in [references/conventions.md](references/conventions.md); read it when a rule seems to get in the way, because the *why* usually names the exception.
 
 A project may add to these in its own `CONTEXT.md` (see **Project rules** above): its label vocabulary, its integration branch, the language its issues are written in. Project rules can tighten these conventions and name local specifics. They never license skipping a confirmation or closing an issue the user has not signed off.
 
@@ -58,7 +58,7 @@ A project may add to these in its own `CONTEXT.md` (see **Project rules** above)
 
 The label *names* differ per project (`In Arbeit`, `Status: Doing`, `workflow::Doing` are all the same stage). Never guess and never create one: `meyden-gh issue status <n> doing` resolves the project's own vocabulary and refuses if the project has no label for that stage. GitHub has no scoped-label exclusivity, so a stale status label does not fall off by itself: the verb removes it; a raw `gh issue edit --add-label` does not.
 
-**2. Never close an issue without explicit user confirmation.** Green tests, a clean deploy and a commit that says "manually verified" are all insufficient. Wait for the user to say it works. This is the rule most likely to be broken by accident; see rule 3.
+**2. Never close an issue without explicit user confirmation.** Green tests, a clean deploy and a commit that says "manually verified" are all insufficient. Wait for the user to say it works.
 
 **3. Never write `Closes` / `Fixes` / `Resolves #N` in a PR body or in a commit that lands on the default branch.** It reads as a cross-reference and acts as an action: the issue closes on merge, the acceptance test never happens, and nobody notices until someone opens the issue later. Write `Part of #N` instead, or `Bezug: #N` on a German-language project. Both `meyden-gh pr` and the guard hook refuse these keywords, the hook even on a raw `gh pr create`; if one slips through anyway, reopen the issue rather than treating it as done.
 
@@ -70,7 +70,7 @@ The label *names* differ per project (`In Arbeit`, `Status: Doing`, `workflow::D
 
 **7. Issue bodies open with a TL;DR and follow the house anatomy.** The TL;DR is one or two sentences saying what is being built and why, before anything else: most people meet an issue as one line in a list or in a notification email that shows only the opening text. A work ticket then carries, as sections in the project's language: the **problem** (the current state and why it cannot stay), a **solution plan** (numbered implementation steps: what to change, how, and where, at the level of modules, interfaces and behaviour), **acceptance criteria** as checkboxes, and its **dependencies** (the native parent sub-issue link, native `blocked_by` links, and related issues mentioned in the body; never hand-written Blocked-by or Sub-Issues sections). Write each section detailed enough that a developer or agent opening the ticket with no other context knows exactly what to implement. A title plus three checkboxes is not a ticket. Write requirements in your own words: no verbatim user quotes, no "User wants:" framing. An issue is a requirements document, not a chat transcript. Match the project's existing language and section vocabulary.
 
-**8. Issue overviews are tables**, with a suggestion column so the user can see where to start:
+**8. Issue overviews show the user where to start.** A table with a suggestion column does that:
 
 | ID | Description | Assignee | Suggestion |
 | :-- | :-- | :-- | :-- |
@@ -89,17 +89,15 @@ Blocked issues are hidden by default; list them in a separate section below if t
 
 **11. The repository you are in is the scope, and its submodules are part of it.** A GitHub question asked inside a repository is about that repository. A superproject whose code lives in submodules is one piece of work, so an answer that stops at the superproject describes almost none of it; the scope block above lists the exact set.
 
-Answer only from the scope. `meyden-gh overview --mine` ends with a bare count of what falls outside it, and that count is the whole mention it gets. One short sentence at the end, never a table, never a list of titles or references. A user who asked what is assigned to them *here* did not ask about unrelated projects, and listing those anyway is the behaviour the scope exists to stop.
-
-The count is there so the user can discover more exist and ask for them. When they do, `--all` lists them. Until then, do not fetch, name or characterise them. Never present an account-wide result as if it were the repository's.
+Answer from the scope block. `meyden-gh overview --mine` ends with a bare count of what falls outside it; mention that count in one short sentence and never list titles or references, since a user who asked what is assigned to them *here* did not ask about unrelated projects. Use `--all` only when they ask for more, and never present an account-wide result as if it were the repository's.
 
 Reach for a bare `gh api issues` and you get the account-wide answer with no scope at all. Use the verb.
 
-**12. Verify what GitHub actually did.** It reports success on writes it silently discarded; an assignee without access to the repository is the common one. After bulk body updates, check title against body per issue; an off-by-one shift across a range of issues is invisible otherwise. The verbs here read back what they wrote, which is most of the reason to use them.
+**12. Re-read after assigning and after bulk body updates.** GitHub reports success on writes it silently discarded; an assignee without access to the repository is the common one. After bulk body updates, compare each issue's title with its body; an off-by-one shift across a range of issues is invisible otherwise. Other writes need no re-read; the verbs already read back what they wrote.
 
 ## Verbs
 
-Run these rather than rebuilding the same sequence inline. They go through `gh api`, with no token handling and no hand-built pagination. Omit `-R` to act on the current repository; pass `-R owner/repo` to work on another.
+Run these rather than rebuilding the same sequence inline. They go through `gh api`, with no token handling and no hand-built pagination. They exist for the traps they handle (pagination, read-back, the closing-keyword guard, scope); for anything else, `gh` or `gh api` directly is fine. Omit `-R` to act on the current repository; pass `-R owner/repo` to work on another.
 
 ```bash
 # Issues: writes go through argv, so bodies with backticks, $, umlauts and
@@ -194,7 +192,7 @@ In `gh api` paths, `{owner}` and `{repo}` expand from the current repo the same 
 
 ## Common workflows
 
-**Open a PR, or rewrite its description.** Read [references/pr-description.md](references/pr-description.md) before writing or rewriting any PR description. It is the one template: the issue reference line per rule 3, then Summary, Evidence and Merge Danger, headed in the project's language. Write the body to a file and pass it with `--description-file` to `meyden-gh pr create`; for an existing PR, `gh pr edit <n> -F pr.md`. The Summary section is produced with the `dev-workflow:show-me` skill (Skill tool) when available; otherwise pick a view from the template's catalogue.
+**Open a PR, or rewrite its description.** Read [references/pr-description.md](references/pr-description.md) before writing or rewriting any PR description. It is the one template: the issue reference line per rule 3, then Summary, Evidence and Merge Danger, headed in the project's language. Write the body to a file and pass it with `--description-file` to `meyden-gh pr create`; for an existing PR, `gh pr edit <n> -F pr.md`.
 
 **Review a PR.** Gather description, diff and existing discussion before forming an opinion:
 
@@ -244,9 +242,11 @@ Propose the breakdown before creating a pile of items, then create the epic firs
 
 ## Reference files
 
-- [references/conventions.md](references/conventions.md): the reasoning behind each mandatory rule above, and what the exceptions are. Read it when a rule seems wrong for the situation.
+- [references/conventions.md](references/conventions.md): the reasoning behind each rule above, and what the exceptions are. Read it when a rule seems wrong for the situation.
 - [references/commands.md](references/commands.md): fuller per-command flag reference. Read it when you need a flag that isn't above, rather than guessing.
-- [references/pr-description.md](references/pr-description.md): the PR description template. Read it before writing or rewriting any PR description.
+- [references/pr-description.md](references/pr-description.md): the PR description template.
 - [references/api.md](references/api.md): `gh api` recipes for the gaps (sub-issues, dependencies, review comments, run logs, branch protection).
 
-If a flag still isn't obvious, `gh <cmd> <subcmd> --help` is fast and authoritative; prefer it over guessing.
+If a flag still isn't obvious, `gh <cmd> <subcmd> --help` is fast and authoritative.
+
+If a verb or hook fails in a way you cannot work around, report the exact message and what you tried.

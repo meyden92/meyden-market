@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.3
+
+- Rules read at normal volume: no "ruins a session", "house rules, not suggestions" or
+  "Mandatory" framing; the rules and their reasons are unchanged.
+- Rule 12 asks for a re-read only after assignments and bulk body updates; the verbs already read
+  back every other write. Rule 8 states the goal of an overview, rule 11 is one paragraph.
+- The verbs section says they exist for their traps and that plain `gh` / `gh api` is fine for
+  anything else. The skill ends with how to report a verb or hook that fails.
+- The PR template's credits moved to the README.
+
 ## 0.1.2
 
 - The command reference names the Monitor tool for waiting on CI with `gh pr checks --watch`,

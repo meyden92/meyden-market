@@ -142,9 +142,9 @@ Out-of-scope results get a count and nothing else. Naming them (reference, repo,
 
 Going wider is legitimate; it has to be asked for. Then `--all` lists them properly. What is never acceptable is presenting an account-wide result as though it were the repository's: the user cannot tell from the output, and will act on it as if it were scoped.
 
-## 12. Verify what GitHub actually did
+## 12. Re-read after assigning and after bulk body updates
 
-**Rule:** read back what you wrote.
+**Rule:** re-read where GitHub drops a write silently: assignments and bulk body updates. Other writes go through verbs that already read back.
 
 GitHub reports success on writes it discarded. The reliable example: an assignee without access to the repository is dropped from the request and the call still succeeds. The task then looks assigned on your screen and unassigned on everyone else's. `meyden-gh issue` re-reads every assignment and warns when it didn't stick.
 
