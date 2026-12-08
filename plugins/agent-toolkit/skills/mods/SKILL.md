@@ -1,8 +1,8 @@
 ---
 name: mods
 description: >-
-  Claude Code mods: plugins whose hooks module (`register(on)`, hooks `($, e, next)`) runs inside
-  Claude Code and observes, rewrites or answers its events. A mod can rewrite prompts and tool calls,
+  Claude Code mods: plugins whose hooks module runs inside Claude Code and observes, rewrites or
+  answers its events. A mod can rewrite prompts and tool calls,
   approve or deny calls, add slash commands, tools and subagent types, call models, run timers, and
   draw panes, a band above the prompt, rows in the transcript, status lines and toasts, redraw
   Claude Code's own rows and spinner, or recolor the desktop and mobile apps with a look and a

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.2
+
+- The `mods` description and `when_to_use` fit the 1536-character skill listing; the hooks module
+  signature moved out of the description (`register(on` stays a trigger in `when_to_use`).
+
 ## 0.9.1
 
 - **create-skill.** `quick_validate.py`, which `package_skill.py` runs before packaging, accepts
