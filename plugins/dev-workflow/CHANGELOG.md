@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.1
+
+- The `wayfinder` decision index template writes its link placeholder as `<ticket URL>`, which the
+  skill validator no longer reads as a missing file.
+
 ## 0.16.0
 
 Instructions trimmed to the goal and its completion criteria, after Anthropic's "Unhobbling agent
