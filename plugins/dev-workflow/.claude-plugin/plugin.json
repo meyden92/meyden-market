@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "dev-workflow",
   "description": "Engineering workflow skills for senior engineers: an onboarding preflight, structured planning interviews, specs, tracer-bullet tickets, TDD implementation, and code review, wired to GitHub",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "author": {
     "name": "meyden92",
     "email": "5308174+meyden92@users.noreply.github.com"
