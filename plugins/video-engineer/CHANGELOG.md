@@ -4,6 +4,13 @@ All notable changes to video-engineer.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [semver](https://semver.org).
 
+## [0.9.1] - 2026-12-08
+
+### Fixed
+
+- The `reference-analysis` and `scene-manifest` descriptions drop the `<slug>` placeholder, which
+  the skill validator's no-angle-brackets rule for descriptions rejected.
+
 ## [0.9.0] - 2026-12-08
 
 ### Changed

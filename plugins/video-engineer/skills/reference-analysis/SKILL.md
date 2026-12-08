@@ -1,6 +1,6 @@
 ---
 name: reference-analysis
-description: "How video-engineer reads reference screenshots into videos/<slug>/research/references.md: one fixed-schema block per screenshot (layout, palette as hex, type weight, information density, implied motion, platform UI visible, take / reject) plus a summary. Use when analysing reference images for a video, or when reading references.md during the interview."
+description: "How video-engineer reads reference screenshots into a video's research/references.md: one fixed-schema block per screenshot (layout, palette as hex, type weight, information density, implied motion, platform UI visible, take / reject) plus a summary. Use when analysing reference images for a video, or when reading references.md during the interview."
 user-invocable: false
 ---
 

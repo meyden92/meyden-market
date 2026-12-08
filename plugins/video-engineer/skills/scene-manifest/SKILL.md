@@ -1,6 +1,6 @@
 ---
 name: scene-manifest
-description: The scenes.json contract every video-engineer stage reads and writes, covering fields, the visualType set and custom scenes, the direction, style sheet rule, hash rule, scene id naming, and which stage owns which field. Use before reading or editing videos/<slug>/scenes.json.
+description: The scenes.json contract every video-engineer stage reads and writes, covering fields, the visualType set and custom scenes, the direction, style sheet rule, hash rule, scene id naming, and which stage owns which field. Use before reading or editing a video's scenes.json.
 user-invocable: false
 ---
 

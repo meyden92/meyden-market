@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "video-engineer",
   "description": "Turns screenshots and a sentence of direction into a finished Remotion video (interview, brief, script, images through the fal MCP, voice, music and sound effects through the fal or ElevenLabs MCP, build, critic-gated QA, incremental render, platform cuts), shows a running app in showcase and tutorial videos, and turns a song plus its lyrics into a lyric music video",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "engines": {
     "claude-code": ">=2.1.301"
   },
