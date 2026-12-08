@@ -27,7 +27,7 @@ git rev-parse --path-format=absolute --git-common-dir    # → <git-dir>; W = <g
 
 Each Bash call starts with a fresh shell, so write the absolute path of `W` and every sha (BASE, FIX_BASE, the merge base) literally into each command that needs it.
 
-`W/ledger.md` is the record; `W/notes/` holds exploration notes; per ticket, `W/ticket-<t>-brief.md`, `W/ticket-<t>-report.md` and its review packages.
+`W/ledger.md` is the record; `W/notes/` holds exploration notes; per ticket, `W/ticket-<t>-report.md` and its review packages.
 
 A **review package** is a diff written to a file for a reviewer, so it never passes through your context: for a range `<from>..HEAD`, `{ git log --oneline <from>..HEAD; git diff --stat <from>..HEAD; git diff -U10 <from>..HEAD; } > <file>`. A ticket's first review uses `<from>` = BASE and the file `W/ticket-<t>-review-0.diff`; fix round `<r>` uses FIX_BASE and `W/ticket-<t>-review-<r>.diff`.
 
@@ -64,7 +64,7 @@ Stopped: <reason>
 
 - Start every subagent with a fresh context window and **always set its model** (see Models): an omitted model inherits the session's, usually the most expensive.
 - Run implementers **one at a time**: they share one branch and one working tree. Read-only work (exploration, the two axes of the final code-review) may run in parallel.
-- Hand everything over as files: the brief, the report, the review package.
+- Hand everything over as files: the report, the review package.
 - Each subagent does its own task in its own context; the review is a separate dispatch from you, after the report.
 - The dispatch prompts are in [prompts.md](prompts.md). Use them as written, with these placeholders:
 
@@ -81,8 +81,7 @@ Stopped: <reason>
 
 | Role | Model |
 |---|---|
-| Brief writer | `sonnet`; `opus` when the ticket needs design judgement across modules |
-| Implementer, brief with complete test code, 1–2 files | `sonnet` |
+| Implementer, ticket specifies its tests and interfaces, 1–2 files | `sonnet` |
 | Implementer, integration across several files or design left open | `opus` |
 | Ticket reviewer | `sonnet`; `opus` for concurrency, security, data migrations, public API changes, or a diff over ~400 lines |
 | Re-review of a fix | `sonnet` |
@@ -94,7 +93,7 @@ Stopped: <reason>
 1. **Read the epic.** Read the epic, its spec (the epic body or the spec issue it links) and its tickets. The epic's native sub-issues are the tickets and each ticket's `blocked_by` links are the edges. Find the spec's **Global Constraints** and **Review Focus** sections and each ticket's **Interfaces** and **Verification** sections by meaning, since a project may write them in its own language. The **base branch** is the integration branch the project rules name, otherwise the remote's default branch (`gh repo view --json defaultBranchRef`).
    **Done when** you can name the task graph, its first frontier, the base branch, and the Global Constraints text.
 
-2. **Open or resume the ledger.** Resolve `W` and `mkdir -p <W>/notes`. When `<W>/ledger.md` exists, this is a resume: a ticket with a `complete` or `blocked` line is settled; a ticket with a `start` line and neither resumes at its last recorded fix round, its brief and report still in `W`; commits on the branch without a `complete` line are unreviewed work of that ticket. Otherwise create the ledger with its first two lines (`# Ledger: epic #<epic>`, `Tickets:` with every open ticket).
+2. **Open or resume the ledger.** Resolve `W` and `mkdir -p <W>/notes`. When `<W>/ledger.md` exists, this is a resume: a ticket with a `complete` or `blocked` line is settled; a ticket with a `start` line and neither resumes at its last recorded fix round, its report still in `W`; commits on the branch without a `complete` line are unreviewed work of that ticket. Otherwise create the ledger with its first two lines (`# Ledger: epic #<epic>`, `Tickets:` with every open ticket).
 
 3. **Set up the working tree.** The branch is `epic/<epic>-<slug>`, the slug taken from the epic's title. Run `git fetch origin` first.
    - **Worktree or checkout.** When the project rules set `worktree: always` or `worktree: never`, follow them. Otherwise ask once, on a fresh ledger only and before anything else runs, in the interview's question format: (1) a worktree for this run, (2) a worktree always, which you record as `worktree: always` in `.claude/skill-context/dev-workflow/implement/CONTEXT.local.md`, (3) the current checkout. Recommend 1. This is the run's only question.
@@ -107,14 +106,13 @@ Stopped: <reason>
 4. **Preflight** (fresh ledger only). Read every open ticket's Interfaces and Verification. Write one `Preflight:` line for every pair of tickets that share a module or interface, and one for every ticket whose own text disagrees with itself or with the Global Constraints. When the tickets need exploration (relevant code, external docs), run exploration subagents in parallel, writing their notes to `<W>/notes/`.
    **Done when** every pair sharing a module or interface has its line and every conflict has a ruling.
 
-5. **Walk the frontier, one ticket at a time.** Several small tickets that make the same kind of edit may go to one brief writer, one implementer and one review as a batch, still with one commit, one `start` and one `complete` line per ticket. For each ticket (or batch):
-   1. **Brief.** Dispatch the brief writer. It reads the ticket and the code as it stands now, after the tickets before it landed, and writes `<W>/ticket-<t>-brief.md`: exact files, steps with test commands and expected output, the exact signatures of the interfaces it consumes and produces. Rule on any open question it returns.
-   2. **Implement.** Record BASE (`git rev-parse HEAD`), pick the implementer's model from the brief's recommendation and the table above, write the `start` line, and dispatch the implementer. Keep its agent id: fix rounds 1–3 resume it.
-   3. **Handle the report.** `DONE` goes on to verification; any other status, see [fix-loop.md](fix-loop.md).
-   4. **Verify.** Treat the report as claims: confirm the `Refs #<t>` commit is in `git log <BASE>..HEAD`, run the tests the report names fresh, and read the output.
-   5. **Review.** Write the ticket's first review package and dispatch the ticket reviewer. Resolve each "⚠️ cannot verify from diff" item yourself; a real gap counts as a spec ❌.
-   6. **Fix loop.** On spec ❌, any Critical or Important finding, or a confirmed ⚠️ gap, read [fix-loop.md](fix-loop.md) and follow it; read it again before every round. Minor findings go to the ledger as `minor` lines and stay out of the loop.
-   7. **Complete.** Write the `complete` line, then recompute the frontier from the ledger.
+5. **Walk the frontier, one ticket at a time.** Several small tickets that make the same kind of edit may go to one implementer and one review as a batch, still with one commit, one `start` and one `complete` line per ticket. For each ticket (or batch):
+   1. **Implement.** Record BASE (`git rev-parse HEAD`), pick the implementer's model from the table above, write the `start` line, and dispatch the implementer with the ticket number, the Global Constraints and any ruling or interface from an earlier ticket that the ticket text cannot know. It reads the ticket and the code as it stands now, builds test-first, commits and writes `<W>/ticket-<t>-report.md`. Keep its agent id: fix rounds 1–3 resume it.
+   2. **Handle the report.** `DONE` goes on to verification; any other status, see [fix-loop.md](fix-loop.md).
+   3. **Verify.** Treat the report as claims: confirm the `Refs #<t>` commit is in `git log <BASE>..HEAD` and run the tests the report names fresh.
+   4. **Review.** Write the ticket's first review package and dispatch the ticket reviewer. Resolve each "⚠️ cannot verify from diff" item yourself; a real gap counts as a spec ❌.
+   5. **Fix loop.** On spec ❌, any Critical or Important finding, or a confirmed ⚠️ gap, follow [fix-loop.md](fix-loop.md). Minor findings go to the ledger as `minor` lines and stay out of the loop.
+   6. **Complete.** Write the `complete` line, then recompute the frontier from the ledger.
 
 6. **Final review.** Run the full suite fresh. Call the Skill tool with "dev-workflow:code-review" with the fixed point `origin/<base>` and the epic's issue number as the spec. Merge its findings with the ledger's `minor` and `parked` lines into one fix list, deciding which minors are worth fixing now (a ruling for each you drop), write it to `<W>/final-findings.md`, record FIX_BASE, and dispatch **one** fix subagent with the fix-wave prompt. Write its review package to `<W>/final-review-1.diff`, run one re-review with the final files, rule on what it leaves open, and write the `Final:` line. This is the run's only fix wave.
    **Done when** every finding of the final review is fixed or carries a ruling, and the `Final:` line is written.

@@ -167,7 +167,7 @@ read from `.gitmodules`. `meyden-gh scope` prints the set. `--all` or `-R owner/
 ### dev-workflow
 
 **The workflow for building a feature with an agent without giving up your standards.** Plan
-through a relentless interview, turn the plan into a spec, split the spec into tracer-bullet
+through an interview, turn the plan into a spec, split the spec into tracer-bullet
 tickets on GitHub, implement each ticket test-first in its own session, and review on two
 independent axes.
 
@@ -189,7 +189,7 @@ repo's `CLAUDE.md`, and merges `autoMemoryEnabled: false` and blank `attribution
 
 | Command | When to use | Example |
 | --- | --- | --- |
-| 🔒 `/dev-workflow:spec-planning` | Start here for anything non-trivial. A relentless planning interview that also writes ADRs and glossary entries as decisions resolve | `/dev-workflow:spec-planning` then answer questions until the design stops moving |
+| 🔒 `/dev-workflow:spec-planning` | Start here for anything non-trivial. A planning interview that also writes ADRs and glossary entries as decisions resolve | `/dev-workflow:spec-planning` then answer questions until the design stops moving |
 | 🔒 `/dev-workflow:to-spec` | The interview settled and you want it written down — synthesis only, no further questions. Publishes a GitHub issue labelled `ready-for-agent`, or revises the existing spec in place | `/dev-workflow:to-spec` at the end of a planning conversation |
 | 🔒 `/dev-workflow:to-tickets` | The spec is bigger than one session. Splits it into vertical slices with native GitHub blocking links. On a re-plan it maps slices onto the existing tickets (keep, revise, new) instead of publishing a second set | `/dev-workflow:to-tickets` — reads the spec issue, opens the ticket set |
 | 🔒 `/dev-workflow:implement` | One ticket, one fresh session: TDD at the seams agreed during planning, then self-review and commit. Given an epic, walks its task graph with one fresh subagent and one commit per ticket, then reviews | `/dev-workflow:implement 464` |

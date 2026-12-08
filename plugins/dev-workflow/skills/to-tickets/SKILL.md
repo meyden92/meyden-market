@@ -31,7 +31,7 @@ The result is the **inventory**.
 
 ### 3. Survey the codebase
 
-Read the code before drafting slices; this step is not optional, and having glanced at the repo earlier in the conversation does not discharge it. Each ticket's implementation plan names the modules and interfaces it touches, and you cannot name them without having read them.
+Read the code before drafting slices: each ticket's implementation plan names the modules and interfaces it touches, and you cannot name them without having read them.
 
 Read the modules the work touches and the ones next to them, until you can name:
 
@@ -176,7 +176,7 @@ How the children group: passes, phases, or the sequence the frontier will walk.
 
 ## Global Constraints
 
-The project-wide values every ticket must keep, one line each with the exact value. When the epic is the spec issue, this is the spec's own section; otherwise write it here. `/dev-workflow:implement` copies it verbatim into every brief and review.
+The project-wide values every ticket must keep, one line each with the exact value. When the epic is the spec issue, this is the spec's own section; otherwise write it here. `/dev-workflow:implement` copies it verbatim into every implementer and reviewer prompt.
 
 </epic-template>
 

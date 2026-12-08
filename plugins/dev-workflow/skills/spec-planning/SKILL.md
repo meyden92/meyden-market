@@ -1,6 +1,6 @@
 ---
 name: spec-planning
-description: A relentless planning interview to sharpen a plan or design, which also creates docs (ADRs and glossary) as we go.
+description: A planning interview to sharpen a plan or design, which also creates docs (ADRs and glossary) as we go.
 disable-model-invocation: true
 ---
 

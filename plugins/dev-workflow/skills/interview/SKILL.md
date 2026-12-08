@@ -1,6 +1,6 @@
 ---
 name: interview
-description: Interview the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, sharpen a plan through structured questioning, or asks to be interviewed about a decision.
+description: Interview the user about a plan, decision, or idea. Use when the user wants to stress-test their thinking, sharpen a plan through structured questioning, or asks to be interviewed about a decision.
 background: false
 ---
 
@@ -9,7 +9,7 @@ background: false
 !`bash "${CLAUDE_PLUGIN_ROOT}/scripts/lib/context.sh" interview "${CLAUDE_PROJECT_DIR}"`
 
 
-Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
+Interview the user until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
 
 **Your first reply** comes after you have read what the user pointed at and the code it touches. Play the request back in your own words (what they want, for whom, and why, as far as they said), add what you found that bears on it (how the relevant parts work today, a constraint, a conflict or a cheaper path), and invite corrections in one line. When they have not said why they want it, the first question asks that, even if you can guess: knowing the why is what lets you make the calls below the way they would.
 
@@ -37,6 +37,6 @@ Format each question like so, as the last thing in your reply:
 
 Every answer reshapes the tree: it settles a decision, pushes the frontier outward, and can prune branches you had planned to ask about. Recompute the frontier after each answer and pick the next question from what is actually open now. There is no cap on the number of questions; the tree decides how many it takes.
 
-Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent with a fresh context window to find it. Don't ask the user for anything you could look up yourself. The _user decisions_ are the user's. Put each to them and wait.
+Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), look it up yourself, or dispatch a sub-agent with a fresh context window when the search is broad. Don't ask the user for anything you could look up yourself. The _user decisions_ are the user's. Put each to them and wait.
 
 The session is done when the frontier is empty: every branch of the design tree visited, every call listed, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.

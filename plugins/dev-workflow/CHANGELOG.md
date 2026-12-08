@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.16.0
+
+Instructions trimmed to the goal and its completion criteria, after Anthropic's "Unhobbling agent
+harnesses" (December 2026).
+
+- **`implement`, epic runs.** The per-ticket brief writer is gone: the implementer reads the ticket
+  and the code itself, which the brief writer did before it. A fix round re-reviews only when the
+  fix report contests a finding or the fix diff is over ~100 lines; otherwise you check the diff
+  and run the covering tests. The five-round cap and the ledger lines are unchanged.
+- `fix-loop.md` is re-read after a compaction instead of before every round.
+- Delegation is conditional: `interview` looks environment facts up itself unless the search is
+  broad, `improve-codebase-architecture` uses a sub-agent only for a large area, `setup` runs its
+  two stats commands as background Bash, and `DESIGN-IT-TWICE` spawns one agent per genuinely
+  different design.
+- Dropped intensifiers and quotas: "relentless", "not optional", "every section on every cycle",
+  "five inputs".
+
 ## 0.15.2
 
 - The handoff offer and the epic ledger line come back after `/clear`, `/resume`, `/branch` and

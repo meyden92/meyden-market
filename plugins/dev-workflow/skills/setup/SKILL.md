@@ -86,23 +86,17 @@ have stopped.
 
 Start this now so it runs while the rest of the setup happens, and read it back in step 10.
 
-Spawn **two agents in the background**, in one message so they run concurrently. Each one runs a
-single command and hands the output back:
+Run both commands as background Bash commands, in one message, each redirecting its output to a file in the temp directory; read the files back in step 10:
 
 ```bash
 python3 ${CLAUDE_SKILL_DIR}/scripts/session_stats.py --models  --repo "${CLAUDE_PROJECT_DIR}" --days 30
 python3 ${CLAUDE_SKILL_DIR}/scripts/session_stats.py --hygiene --repo "${CLAUDE_PROJECT_DIR}" --days 30
 ```
 
-They exist to keep months of transcripts out of this context, so brief them narrowly: run the
-command, return its output verbatim, add nothing. **No interpretation, no recommendations, no
-summary of their own**: reading the numbers is your job in step 10, and an agent that
-editorialises will have thrown away the detail you need to do it.
-
 If a run errors or the project has no recorded history, that is the finding: record working
 habits as unknown in step 10 rather than inventing a pattern.
 
-**Done when** both agents are running. Do not wait for them. Carry on with step 3.
+**Done when** both commands are running. Do not wait for them. Carry on with step 3.
 
 ## 3. Prove the language servers answer
 
@@ -353,7 +347,7 @@ wrote, every not-working row names a next action, and the verdict line is presen
 
 ## 10. Working habits, and how to use these skills
 
-Collect the two agents from step 2. **You** read the numbers. They only fetched them.
+Read the two output files from step 2.
 
 ### How they have been working
 
@@ -403,7 +397,7 @@ plugins the probe found installed.
 Say plainly that the boxes are sessions: `spec-planning`, `to-spec` and `to-tickets` share one,
 because each builds on that conversation, and `/clear` before `implement` is the point.
 `to-tickets` exists so each ticket is small enough to fit one fresh context. Given an epic,
-`implement` runs the epic on its own: a brief, an implementer and a reviewer per ticket, decisions recorded as rulings instead of questions, and a pull request that lists them. The user's turns are the spec, the ticket breakdown and the pull request.
+`implement` runs the epic on its own: an implementer and a reviewer per ticket, decisions recorded as rulings instead of questions, and a pull request that lists them. The user's turns are the spec, the ticket breakdown and the pull request.
 
 Then, briefly:
 
@@ -425,5 +419,5 @@ Then, briefly:
 End with the single next command for this repo: usually `/dev-workflow:session-start`, or
 `/dev-workflow:spec-planning` if they came here with a feature in mind.
 
-**Done when** both agents have been read, each of the two questions has a verdict grounded in
+**Done when** both outputs have been read, each of the two questions has a verdict grounded in
 their numbers or an explicit "not enough data", and the handover names the next command.

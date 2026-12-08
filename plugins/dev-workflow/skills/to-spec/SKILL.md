@@ -17,7 +17,7 @@ The issue tracker configuration should have been provided to you. If not, tell t
 
 ### 1. Survey the codebase
 
-Read the code before writing a word of the spec. This step is not optional, and having glanced at the repo earlier in the conversation does not discharge it: a spec written from a summary invents structure the codebase already has.
+Read the code before writing the spec: a spec written from a summary invents structure the codebase already has.
 
 Read the modules the feature touches and the ones next to them, until you can name:
 
@@ -97,11 +97,11 @@ A list of testing decisions that were made. Include:
 
 ## Global Constraints
 
-The project-wide requirements every ticket must keep: version floors, dependency limits, naming and copy rules, formats, platform requirements, limits and thresholds. One line each, with the exact value. `/dev-workflow:implement` copies this section verbatim into every brief and every review, so a value that lives only elsewhere in the spec is a value the implementer never sees.
+The project-wide requirements every ticket must keep: version floors, dependency limits, naming and copy rules, formats, platform requirements, limits and thresholds. One line each, with the exact value. `/dev-workflow:implement` copies this section verbatim into every implementer and reviewer prompt, so a value that lives only elsewhere in the spec is a value the implementer never sees.
 
 ## Review Focus
 
-The five inputs or conditions most likely to break this feature for a real user that none of the user stories exercises, most likely first: one line each, naming the input or condition and the behaviour a reasonable user expects. The spec's silence on an input is not permission for that input to break the program. `/dev-workflow:to-tickets` assigns each line to the ticket that owns the code, as a test.
+The inputs or conditions most likely to break this feature for a real user that none of the user stories exercises, most likely first: one line each, naming the input or condition and the behaviour a reasonable user expects. The spec's silence on an input is not permission for that input to break the program. `/dev-workflow:to-tickets` assigns each line to the ticket that owns the code, as a test.
 
 ## Out of Scope
 

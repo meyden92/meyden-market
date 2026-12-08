@@ -1,6 +1,6 @@
 # Fix loop and reports
 
-Part of an epic run ([epic.md](epic.md)). Read this before every fix round: the cap, the escalation and the ledger line each round writes are here, and your memory of them may not survive compaction.
+Part of an epic run ([epic.md](epic.md)). It holds the cap, the escalation and the ledger line each round writes. Re-read it after a compaction.
 
 ## A report that is not DONE
 
@@ -9,7 +9,7 @@ Part of an epic run ([epic.md](epic.md)). Read this before every fix round: the 
 - **BLOCKED:** something has to change before it runs again:
   1. a context problem: give the context, resume the same implementer;
   2. it needs more reasoning: a fresh implementer one model tier up;
-  3. the ticket is too big: rule on a split, then brief and implement the parts one after the other under the ticket's own number;
+  3. the ticket is too big: rule on a split, then implement the parts one after the other under the ticket's own number;
   4. the ticket or spec is wrong: rule on the correction, ledger it, and carry it in the next dispatch.
 
   Each retry changes the context, the model or the ticket. When none of the four helps, the ticket is blocked: `Ticket #<t>: blocked — <reason>`, a comment on the ticket, and the run continues with the tickets that do not depend on it.
@@ -17,26 +17,26 @@ Part of an epic run ([epic.md](epic.md)). Read this before every fix round: the 
 ## Before the loop
 
 - **Minor findings** go to the ledger, one `Ticket #<t>: minor: <one-liner>` line each, and stay out of the loop. The final review decides which of them get fixed.
-- **Brief-mandated findings**, and any finding that conflicts with what the ticket or spec requires, are yours to rule on with the spec as the authority. Ledger the ruling before you act on it; a fix that contradicts the ticket is dispatched only with its ruling.
+- **Ticket-mandated findings**, and any finding that conflicts with what the ticket or spec requires, are yours to rule on with the spec as the authority. Ledger the ruling before you act on it; a fix that contradicts the ticket is dispatched only with its ruling.
 
 Everything else is an open finding and enters the loop.
 
 ## A round
 
-A round is one fix dispatch plus one scoped re-review. Five rounds at most per ticket.
+A round is one fix dispatch plus a check of its result. Five rounds at most per ticket.
 
 - **Rounds 1–3:** resume the original implementer with SendMessage, the open findings pasted verbatim. Its context still holds the ticket, the code and its own choices.
-- **Rounds 4–5:** a fresh implementer one model tier up, with the brief, the report file, the open findings and this line: "A prior implementer attempted this ticket <n> times; you own it now. Read the report file for what was tried."
+- **Rounds 4–5:** a fresh implementer one model tier up, with the ticket number, the report file, the open findings and this line: "A prior implementer attempted this ticket <n> times; you own it now. Read the report file for what was tried."
 
 Every round:
 
 1. Record FIX_BASE: the HEAD the previous review saw.
-2. The implementer fixes, re-runs the covering tests and appends a fix report. Before the re-review, check the fix report holds the covering tests, the command and the output.
-3. Write the round's review package and dispatch the re-review prompt with the still-open findings.
+2. The implementer fixes, re-runs the covering tests and appends a fix report. Check that the fix report holds the covering tests, the command and the output.
+3. Write the round's review package, read the fix diff and run the covering tests fresh. Dispatch the re-review prompt with the still-open findings only when the fix report contests a finding or the fix diff is over ~100 lines.
 4. NOT ADDRESSED findings and new Critical or Important breakage in the fix diff stay open. "Outside scope" observations become `minor` lines.
 5. Write `Ticket #<t>: fix round <r>/5 (base <FIX_BASE sha7>, <x> addressed, <y> open)`.
 
-Every fix goes through an implementer: your context stays free for coordination, and each fix gets its re-review.
+Every fix goes through an implementer: your context stays free for coordination.
 
 ## The cap
 
