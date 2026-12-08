@@ -1,7 +1,7 @@
 # Mod security and organization policy
 
 What a mod can reach, how to judge one before it is installed, and the controls an administrator
-has. Facts as of Claude Code 2.1.287, rechecked against the 2.1.325 docs (2026-11-14); the guard's source is public at
+has. Facts as of Claude Code 2.1.287, rechecked against the 2.1.337 types (2026-12-08); the guard's source is public at
 `https://github.com/anthropics/claude-code/tree/main/mods/sec-default`.
 
 ## Contents
@@ -47,15 +47,17 @@ Installing a mod is trusting its author and its marketplace with all of that.
 
 | In `calls:` | Means |
 | :-- | :-- |
-| `$.fs.read`, `$.fs.write` | Reads or writes files anywhere the user can |
-| `$.process.run`, `$.process.spawn` | Starts programs as the user, outside sandbox and network policy |
-| `$.http.fetch` | Network requests (covered by the organization's network policy) |
+| `$.fs.read`, `$.fs.write`, `$.fs.remove`, `$.fs.rename`, `$.fs.copy` | Reads, writes, removes or moves files anywhere the user can |
+| `$.process.run`, `$.process.spawn`, `$.process.open` | Starts programs as the user, outside sandbox and network policy unless the call sets `sandbox: true`; `terminal: true` hands a child the terminal |
+| `$.http.fetch`, `$.http.stream` | Network requests (covered by the organization's network policy) |
 | `$.env.get`, `$.settings.read` | Reads variables and settings that can hold keys; `env reads:` names each variable |
 | `$.env.set` | Changes the environment of every later command and MCP server; `env writes:` names each |
 | `$.mcp.call`, `$.tool.call` | Calls tools with no permission prompt (2.1.321): ask rules don't stop it, deny rules and organization policy do |
 | `$.model.complete`, `$.model.fork`, `$.model.classify` | Spends the user's plan or API key; from 2.1.325 `/cost` shows it |
 | `$.theme.set`, `$.theme.clear` | Changes the desktop and mobile look, and `clear` removes any other mod's look |
-| `$.prompt.submit` | Starts turns, possibly in the user's own words |
+| `$.prompt.submit` | Starts turns, possibly in the user's own words; `consent` makes one count as the person's |
+| `$.session.load` | Resumes, clears, branches or rewinds the conversation |
+| `$.telemetry.log` | Sends the mod's own records to the organization's collector as `claude_code.plugin_event` (2.1.333) |
 | `$.session.send` | Sends text another session's or subagent's Claude reads |
 
 | In `hooks:` | Means |
@@ -117,7 +119,7 @@ rule refuses. It adds nothing else: a user's mod still reads and writes files, r
 reaches the network, and a denied `Read(.env)` does not stop `$.fs.read` of that file or a program
 the mod starts.
 
-Its two options live only in managed settings, only under this spelling:
+Its two options live in managed settings, only under this spelling:
 
 ```json
 {
@@ -129,7 +131,8 @@ Its two options live only in managed settings, only under this spelling:
 }
 ```
 
-- `allowManagedModsOnly`: only the organization's mods and built-ins load.
+- `allowManagedModsOnly`: only the organization's mods and built-ins load. An app that embeds
+  Claude Code can also switch it on (2.1.328); managed settings still win.
 - `allowModsToOverrideDenyRules`: lets a user's mod approve a call a `deny` rule refuses.
 
 The guard fails closed: unable to read managed settings, it refuses every user mod; unable to check

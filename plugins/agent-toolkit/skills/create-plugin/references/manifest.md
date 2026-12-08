@@ -14,6 +14,7 @@ it, see [marketplace.md](marketplace.md).
 - [Path behavior rules](#path-behavior-rules): the replace-vs-add trap
 - [`userConfig`](#userconfig): per-user values prompted at enable time
 - [`dependencies`](#dependencies)
+- [`optionalDependencies`](#optionaldependencies)
 - [`defaultEnabled`](#defaultenabled)
 - [`engines`](#engines): the Claude Code versions a release supports
 - [Versioning](#versioning)
@@ -65,7 +66,7 @@ If you include a manifest, `name` is the only required field.
 | `version` | string | Semver. See [Versioning](#versioning); this field is the update signal |
 | `description` | string | Shown when browsing and installing. Write it for someone deciding whether to install |
 | `author` | object | `name` required; `email` and `url` optional |
-| `homepage` | string | Documentation URL. **Must parse as a URL, or the plugin fails to load** |
+| `homepage` | string | Documentation URL. Should parse as a URL. Since v2.1.326 a malformed display field such as `homepage` or `author` is ignored, with a note in `/plugin` and `claude plugin list`, and the plugin loads; before that it was refused |
 | `repository` | string | Source URL. Not validated |
 | `license` | string | SPDX identifier (`MIT`, `Apache-2.0`) |
 | `keywords` | array | Discovery tags |
@@ -97,6 +98,7 @@ the layout genuinely differs.
 | `userConfig` | object | [See below](#userconfig) |
 | `channels` | array | Channel declarations bound to a bundled MCP server |
 | `dependencies` | array | [See below](#dependencies) |
+| `optionalDependencies` | array | [See below](#optionaldependencies). Needs v2.1.331+ |
 
 `mcpServers` also takes a packaged `.mcpb`/`.dxt` bundle path or an `https://` URL to one. `hooks`
 as a file path needs the top-level `"hooks"` wrapper that `hooks/hooks.json` has; a file holding only
@@ -243,6 +245,12 @@ A dependency on a plugin from another marketplace is blocked at install unless t
 marketplace is listed in `allowCrossMarketplaceDependenciesOn` in *this* plugin's marketplace.
 Version constraints resolve against `{plugin-name}--v{version}` git tags, and `claude plugin tag`
 creates them.
+
+## `optionalDependencies`
+
+Same entry forms as `dependencies`, but the listed plugins are optional companions. Since v2.1.331 they
+install with this plugin and can be disabled or uninstalled on their own, which a required
+dependency cannot.
 
 ## `defaultEnabled`
 

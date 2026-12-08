@@ -12,7 +12,7 @@ name `meyden`.
 | --- | --- | --- |
 | Private marketplace on GitHub | ✅ | Access = GitHub repo permissions |
 | `claude plugin marketplace add` / `install` | ✅ | |
-| Automatic marketplace updates | ✅ | Per-marketplace `autoUpdate`, needs working git credentials |
+| Automatic marketplace updates | ✅ | Per-marketplace `autoUpdate`, needs working git credentials. From 2026-11-30, marketplaces in managed `extraKnownMarketplaces` auto-update by default (v2.1.331+); set `"autoUpdate": false` on the entry to opt out. `/status` has a "Marketplace auto-update" row (v2.1.329+) naming managed marketplaces that get no automatic updates, and why |
 | Project-level install prompts | ✅ | Commit `.claude/settings.json` |
 | File-based managed settings via MDM | ✅ | You deploy the file; not an Anthropic service |
 | `strictKnownMarketplaces` allowlist | ✅ | Enforced from managed settings |
@@ -111,7 +111,8 @@ last good clone is kept when the network is down or GitHub is unreachable, and p
 working from that state.
 
 Updates land after session startup. A running session keeps the version it loaded; `/reload-plugins`
-switches to the new one without a restart.
+switches to the new one without a restart. A first install needs no reload: since v2.1.339 an open
+session loads newly installed plugins on its own.
 
 ## Rolling out to projects
 
@@ -185,7 +186,7 @@ CLAUDE_CODE_PLUGIN_CACHE_DIR=/opt/claude-seed claude plugin install dev-workflow
 5. Test the SSH install path on two developer machines, from a clean state.
 6. Set `CLAUDE_CODE_PLUGIN_KEEP_MARKETPLACE_ON_FAILURE=1` in the standard shell profile.
 7. Add `.claude/settings.json` to one pilot codebase; confirm the install prompt appears.
-8. Confirm auto-update and `/reload-plugins` behave as expected.
+8. Confirm auto-update and `/reload-plugins` (for updates to an already-loaded plugin) behave as expected.
 9. Decide on `strictKnownMarketplaces` before the marketplace name is widely used.
 10. Add further plugins.
 

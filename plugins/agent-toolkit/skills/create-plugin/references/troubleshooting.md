@@ -15,13 +15,16 @@ wrote, so start from the symptom, not from the manifest.
    repeat the flag for several plugins (`--plugin-url` loads one from a URL). A `--plugin-dir` copy takes precedence over an installed
    plugin of the same name, so you can test changes without uninstalling. (Managed force-enabled or
    force-disabled plugins are the exception; `--plugin-dir` can't override those.)
-4. `/reload-plugins` after each edit: reloads plugins, skills, agents, hooks, plugin MCP and plugin
+4. `/reload-plugins` after each edit or update to a plugin that is already loaded (a fresh install
+   needs none from v2.1.339): reloads plugins, skills, agents, hooks, plugin MCP and plugin
    LSP servers. Its summary counts only `commands/`, so it can say `0 skills` while your `skills/`
    edits reloaded fine.
 5. `claude --debug`: which plugins load, manifest errors, skill/agent/hook registration, MCP
    initialization, why a server was skipped, and unrecognized agent frontmatter fields with typo
    hints (v2.1.296+).
 6. The `/plugin` **Errors** tab, where a language server that failed to start shows up.
+7. `/status` (v2.1.327+) lists broken agent, skill, command and output-style files and hook matchers
+   that never match, so a silently ignored component or a hook that never fires often shows up there.
 
 `claude plugin details <name>` (for a plugin on disk, `claude --plugin-dir <dir> plugin details <name>`) lists what the plugin actually contributes, grouped as Skills, Agents,
 Hooks, MCP and LSP servers, with an always-on and per-component token estimate. If a component isn't

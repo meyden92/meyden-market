@@ -1,7 +1,7 @@
 # Testing and debugging mods
 
 Part one is the test kit `claude plugin test` runs. Part two is where Claude Code reports a
-failing mod and what each message means. Facts as of Claude Code 2.1.287, rechecked on 2.1.325;
+failing mod and what each message means. Facts as of Claude Code 2.1.287, rechecked on 2.1.337;
 the kit's typings live in the generated `.claude-plugin/types/claude-code/index.d.ts` under
 `'claude-code/testing'`. For worked suites, read the five built-in mods' `tests/` folders at
 `https://github.com/anthropics/claude-code/tree/main/mods` (`diff`, `agents-md`, `privacy`,
@@ -100,6 +100,8 @@ result. Two errors in a failing test's `the engine reported:` block point at stu
   A served `$` method that has not answered within 10 seconds fails, as in a session (2.1.299).
 - Each mod's `Box` or `Text` root in a drawn tree carries `part: { plugin }` (2.1.299), so an
   exact-tree `toEqual` must include it; `find` is unaffected.
+- A test that compares `next.origin` exactly needs the fields a mod's own `$` calls gained in
+  2.1.333: `pluginId`, and `isOfficial` where it applies.
 
 ## Mocks: clock, store, env
 
@@ -156,6 +158,8 @@ how the surface paints it, so look at a new layout in a live session too.
 - After `/clear`: skip `session.start`, stub `classic.SessionStart` with `() => ({})`, raise
   `await $.classic.SessionStart({ source: 'clear' })`, then mount and assert the restored value.
   The pane recipe in [patterns.md](patterns.md#pane-with-a-command-state-and-a-test) does this.
+  A value saved with `$.state.set(..., { lasts: 'transcript' })` comes back on resume and fork
+  without that hook, as a `state.set` whose origin is the engine; `/clear` still starts without it.
 - A mod that judges other mods: call `tier('prepend')` once at the top of the file, and pass
   `test(name, { plugins: [{ name, register }] }, body)` with inline mods to admit or refuse. The
   kit loads every mod at the test's first call on `$`; a refusal makes that call throw with
@@ -233,12 +237,14 @@ Symptoms with no message:
   (`ui.render (AbovePrompt) refused: a row past the limits of the band`). The user may also have
   collapsed the band.
 - Works on the desktop, not in VS Code: the panel needs extension 2.1.299 (2.1.304 without feature
-  flags), and draws no band, `Client`, `CommandOutput`, `SessionMode` or `PromptHint`.
+  flags), and draws no `Client`, `CommandOutput`, `SessionMode` or `PromptHint`. It does draw the
+  band; `validate` wrongly warned that it never runs there before 2.1.330.
 - A hook runs nowhere on a Team or Enterprise machine: the built-in guard skips that event for
   user mods, and `/plugin` names it in a note. See [gotchas.md](gotchas.md#loading-and-runtime).
 - A value resets on save: module variables restart on every reload; use `$.state` or `$.store`.
 - A value resets after `/clear`, `/resume` or `/branch`: `$.state` went back to defaults and
-  `session.start` did not fire; reload it in a `classic.SessionStart` hook filtered on `source`.
+  `session.start` did not fire; save it with `$.state.set(..., { lasts: 'transcript' })` for resume
+  and fork, or reload it in a `classic.SessionStart` hook filtered on `source` (needed for `/clear`).
 
 ## The debug log
 
@@ -262,4 +268,8 @@ names as the floor, and `latest` marked `continue-on-error`, since a new release
 From 2.1.323 `validate` type-checks a TypeScript module itself (findings are warnings, so `--strict`
 fails on them), so a separate `tsc -p` step and its checked-in types are no longer needed. Since
 2.1.323 a `claude -p` run whose `--plugin-dir` mod hangs or crashes the hooks worker says so on
-stderr instead of printing nothing.
+stderr instead of printing nothing. Since 2.1.336 `--strict` also fails on files in the plugin's
+`bin/` folder, which claude.ai refuses. `validate` prints a `Runs` list of the commands and
+servers the plugin's own files name (2.1.333), `--json` lists the names a mod registers with a
+mark on calls that may register others, and it lists mods whose `ui.key` hook may take Enter in
+the prompt box.

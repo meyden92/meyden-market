@@ -164,7 +164,9 @@ export const register: Register = on => {
 A slash command opens the pane, a `tool.call` hook records calls into `$.state`, and the pane
 redraws whenever that state is written, with no `$.ui.invalidate`. The open count lives in
 `$.store` across sessions and is copied back into `$.state` after `/clear`, `/resume` and
-`/branch`, which reset `$.state` without firing `session.start`. `immediate: true` lets the
+`/branch`, which reset `$.state` without firing `session.start`. Since 2.1.333 a value set with
+`$.state.set(..., { lasts: 'transcript' })` returns on resume and fork without this hook; only
+`/clear` still needs it, and `session.load` can veto any of the four. `immediate: true` lets the
 command run while Claude is working.
 
 `.claude-plugin/plugin.json`:

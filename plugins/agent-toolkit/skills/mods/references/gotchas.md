@@ -59,9 +59,13 @@ CHANGELOG too.
 - **`tool.check` gives `e.input` the type `unknown`**, even under a `{ tool: 'Bash' }` matcher.
   Cast it: `(e.input as { command?: string }).command`. `tool.call` does narrow by tool. Verified.
 - **`session.start` runs again on every hot reload**, and module variables and timers restart with
-  it. Start-up work must be safe to repeat. Docs.
+  it. Start-up work must be safe to repeat. 2.1.334 stopped skipping a plugin's SessionStart when
+  the plugin finishes loading after the session started, and says a mod on that event can now hear
+  it twice. Docs, changelog.
 - **One unmatched registration per event.** A second `on('session.start', ...)` without a matcher
-  fails the whole module. Docs.
+  fails the whole module. Since 2.1.335 `on()` may also be called inside the mod's own
+  `session.start` hook, so hooks can depend on a fetch or MCP call; a hook that must hear every
+  event from the start belongs in `register`. Docs.
 - **`$.command.register` throws for a taken name** and skips the rest of the hook it is in.
   Register commands last. Docs.
 - **`false` for `focus`, `closeOnEscape` or `holdToasts` throws.** Build the argument without the
@@ -87,8 +91,11 @@ CHANGELOG too.
 - **`$` calls after the hook has returned are refused.** Work a hook leaves running (`void
   promise`) must not call `$` once the hook is done; start it from a timer or `$.clock.after`.
   Reported by effortless and claude-skins, October 2026.
-- **`$.store` is not transactional across sessions**, and `$.fs.write` is not atomic. Give each
-  item its own key and re-read right before writing. Docs.
+- **`$.store` get-then-set races across sessions**, and a plain `$.fs.write` is not atomic. Since
+  2.1.333 `$.store.set(key, value, { ifVersion })` and `$.fs.write(path, data, { ifVersion })`
+  compare and set against the version `get(key, { isVersioned: true })` or `$.fs.stat` returned,
+  and they are atomic only against other `ifVersion` calls. Without them give each item its own
+  key and re-read right before writing. Docs.
 - **System-prompt and context hooks that change their text between requests break the prompt
   cache**, which costs every request. From 2.1.321 a running conversation keeps the
   `prompt.section` and `tool.describe` text it saved, so a changed section reaches Claude only when
@@ -120,8 +127,11 @@ CHANGELOG too.
 
 ## Prompts, turns and compaction
 
-- **`$.prompt.submit` cannot reach a running turn.** It queues until the session is idle; slash
-  text is refused, so use `$.command.run` for commands. #95682, 2.1.278.
+- **`$.prompt.submit` waits for an idle session by default.** Since 2.1.333 `wait: false` enters the
+  running turn after the tool calls under way, though it may still wait for the turn's end. Slash
+  text is refused, so use `$.command.run` for commands. A prompt sent in answer to the person's
+  press, typed command or `$.ui.ask` answer needs `consent` to count as their turn. #95682,
+  2.1.278.
 - **Desktop showed nothing for a turn a mod started with `$.prompt.submit` on an idle session.**
   #96336, desktop 2.7032.0 with CLI 2.1.280. Re-check.
 - **A `session.compact` hook that returns its own `{ messages }` was undone by `--resume`**: the
@@ -153,14 +163,17 @@ CHANGELOG too.
 - **Nothing reaches the desktop below 2.1.287**: before it, desktop sessions logged
   `surface=null interactive=false` and raised no `ui.render`. #91870, 2.1.281; desktop drawing is
   supported from the 2.1.287 launch.
-- **Cloud sessions run hooks and show only `$.ui.log` lines.** #91870, late September 2026.
+- **Cloud sessions run hooks and show only `$.ui.log` lines.** #91870, late September 2026. Since
+  2.1.335 they load plugins and mods from a repository's `.claude/skills`, and a hook that
+  reaches out of its plugin's folder with `../` fails there and can block shell commands.
 - **Only the terminal and desktop draw a `Client`.** On 2.1.325 the element tables of `vscode` and
   `mobile` have none, and `validate`'s type check fails `els.Client` unless `e.surface` was
   narrowed to `terminal` or `desktop` first. Verified on 2.1.325.
 - **VS Code, mobile and Remote Control draw less.** Mod panes that never rendered or rendered
   oversized in VS Code were reported by effortless (#40 to #51) and flightdeck in October 2026.
-  VS Code ignores a pane's `rows` and `columns` and draws no band; mobile draws the band but no
-  `Client`, `Raster` or `Image`, and a `ToolUse` addition as one line unless its Box has a border
+  VS Code ignores a pane's `rows` and `columns` but draws the band (2.1.330 stopped `validate`
+  warning that it never runs there); mobile draws the band but no `Client`, `Raster` or `Image`,
+  and a `ToolUse` addition as one line unless its Box has a border
   or background. Mount every surface the site is raised on in tests.
 - **The band was one shared drawing before 2.1.323.** There, a mod's tree replaced the bands of the
   mods after it unless it held `await next(e)`; from 2.1.323 each mod gets its own row and that
@@ -193,13 +206,19 @@ CHANGELOG too.
 
 ## Loading and runtime
 
+- **Mod code runs without a JIT since 2.1.339** (changelog only), so heavy computation takes longer.
+  Keep loops over big inputs out of hot hooks such as `prompt.edit`.
+- **Code Mode and tool hooks.** Mods hooking tool calls, or listing only some tools, no longer keep
+  Code Mode off (2.1.327, 2.1.329; managed settings can). `$.tool.call` and `$.tool.check` work
+  for Bash and Read there since 2.1.326.
 - **The built-in guard skips a user's mod on organization machines.** With managed settings, or a
   Team or Enterprise `/login`, `sec-default` never runs a user-installed mod's hooks on
   `classic.*`, `prompt.compose`, `prompt.section`, `prompt.context`, `prompt.attachment`,
   `skill.prompt`, `attribution.text`, `session.compact`, `settings.read`, or `session.append` with
   `door` `attachment`, `hook-context` or `compaction`. `/plugin` and `validate` name the skipped
   hooks (2.1.299), and a transcript line names them (2.1.304). A mod that restores state in
-  `classic.SessionStart` loses it there: effortless #47, claude-skins, flightdeck,
+  `classic.SessionStart` loses it there (`$.state.set(..., { lasts: 'transcript' })` needs no hook
+  for resume and fork): effortless #47, claude-skins, flightdeck,
   token-optimizer. Keep a fallback path through events the guard leaves alone, such as
   `session.start` and `ui.render`. Docs (`admin`).
 - **Hot reload missed some file changes before 2.1.323**: a file created right after a failed

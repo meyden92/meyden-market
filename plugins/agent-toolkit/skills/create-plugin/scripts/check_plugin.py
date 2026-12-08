@@ -257,8 +257,8 @@ def check_plugin(plugin: Path, rep: Report) -> None:
 
         homepage = manifest.get("homepage")
         if homepage is not None and not re.match(r"^[a-z][a-z0-9+.-]*://\S+$", str(homepage)):
-            rep.error(f"{name}/plugin.json", f"homepage '{homepage}' is not a URL, and the plugin "
-                                             f"fails to load")
+            rep.warn(f"{name}/plugin.json", f"homepage '{homepage}' is not a URL; v2.1.326+ "
+                                            f"ignores it, older versions refuse the plugin")
 
         exp = manifest.get("experimental") if isinstance(manifest.get("experimental"), dict) else {}
         path_fields = [(f, manifest.get(f)) for f in

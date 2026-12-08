@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.8.1
+
+Brought up to Claude Code 2.1.337, checked against its generated mod types and the changelog to
+2.1.339.
+
+- **mods.** The references are a 2.1.337 snapshot. Corrected: VS Code draws the band; `ui.key`
+  reads keys in the terminal; `$.prompt.submit` takes `wait: false` and `consent`; `$.store` and
+  `$.fs.write` take `ifVersion`; `$.http.fetch` takes `timeoutMs` up to ten minutes; any mod can
+  send telemetry records; `next.origin` and `session.end` have new fields and reasons; `$.theme.set`
+  refuses an `{ image }` ground. Added the 2.1.326 to 2.1.337 surface: `session.load`,
+  `session.state`, `session.stop`, `ui.offer`, `promptCache`, `$.ui.render`, `$.model.stream`,
+  `$.process.open`, `$.http.stream`, `lasts: "transcript"`, the read-only `engine` state, the
+  `Ask`, `Placeholder` and `CommandRow` sites, `isCollapsed`, Code Mode, the built-in mods and the
+  new `validate` output.
+- **create-plugin.** An invalid `homepage` is ignored with a note from 2.1.326 instead of failing
+  the load, and `check_plugin.py` reports it as a warning. Documents `optionalDependencies`
+  (2.1.331), the `validate` `Runs` list, the hooks-module type check and the `bin/` warning that
+  `--strict` fails on, `onFailure: "block"` for `mcp_tool` hooks and Code Mode, hooks on Monitor
+  commands, `/status` as a diagnosis step, and that a fresh install needs no `/reload-plugins`
+  from 2.1.339.
+- **create-skill.** `background: false` keeps a skill in the conversation where Desktop, cloud and
+  Remote Control offer "Run in background" (2.1.337); scheduled tasks and `/loop` ask before a
+  skill with `allowed-tools` or `hooks` (2.1.325).
+
 ## 0.8.0
 
 From a review of 26 past sessions that used these skills.

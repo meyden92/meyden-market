@@ -118,7 +118,7 @@ When a plugin updates mid-session, hooks, monitors, MCP and LSP servers keep usi
 | MCP servers | `.mcp.json` | Plugin root, **not** `~/.claude/.mcp.json` |
 | LSP servers | `.lsp.json` | |
 | Monitors | `monitors/monitors.json` | Experimental |
-| Executables | `bin/` | Added to the Bash tool's `PATH`; claude.ai and Cowork refuse the plugin |
+| Executables | `bin/` | Added to the Bash tool's `PATH`; claude.ai and Cowork refuse the plugin, and since v2.1.336 `validate` warns about files here, which `--strict` fails on |
 | Settings | `settings.json` | Only `agent` is read, and it is deprecated |
 
 A `CLAUDE.md` at the plugin root is **not** loaded as project context, and `claude plugin validate`
@@ -140,8 +140,8 @@ matter inside a plugin:
 - **Boolean frontmatter** accepts `yes/no/on/off/1/0` in any case as well as `true`/`false`
   (v2.1.218+). Write `true`/`false` anyway.
 
-Skills and commands are discovered automatically. After installing, check the summary: if it says
-`Run /reload-plugins to activate.`, run it.
+Skills and commands are discovered automatically. Since v2.1.339 an open session loads a newly
+installed plugin on its own; if the summary still says `Run /reload-plugins to activate.`, run it.
 
 ## Agents
 
@@ -211,9 +211,11 @@ configured MCP server), `prompt` (evaluate a prompt with an LLM, using `$ARGUMEN
 `agent` (run an agentic verifier with tools).
 
 **Failing closed**: a hook that cannot start, times out or exits with an unexpected code lets the
-action through. Set `"onFailure": "block"` on a `command` or `http` hook (v2.1.295+) when a guard must
-block instead. Prompt and agent hooks run at most 24 at a time per session, subagents included, plus
-12 that have waited past their event's timeout (v2.1.312+); a `timeout` under 1 second counts as 1.
+action through. Set `"onFailure": "block"` on a `command` or `http` hook (v2.1.295+) or an `mcp_tool`
+hook (v2.1.328+) when a guard must block instead. In Code Mode a `PreToolUse` hook that errors no
+longer refuses the script's tool call (v2.1.329+), so a guard there needs `onFailure: "block"` too.
+Prompt and agent hooks run at most 24 at a time per session, subagents included, plus 12 that have
+waited past their event's timeout (v2.1.312+); a `timeout` under 1 second counts as 1.
 
 **Events**:
 
@@ -264,8 +266,9 @@ that was asked for, or `null` for "default"), `source`, `context_tokens`, `promp
 only wants deliberate switches has to filter on `source` itself.
 
 An `if` condition such as `Monitor(tail *)` matches the Monitor tool's shell commands the way
-`Bash(tail *)` matches Bash's (v2.1.314+). `WorktreeCreate` and `WorktreeRemove` plugin hooks also
-run for `claude --worktree` (v2.1.300+).
+`Bash(tail *)` matches Bash's, and Bash-matching hooks also run on commands the Monitor tool starts
+(v2.1.314+). On those a hook can block or ask but not approve or rewrite the command.
+`WorktreeCreate` and `WorktreeRemove` plugin hooks also run for `claude --worktree` (v2.1.300+).
 
 **Targeting your own bundled MCP server** needs scoped names, and a matcher on the bare server key
 never fires. Tool matchers and `if` fields take `mcp__plugin_<plugin-name>_<server-name>__<tool>`; an

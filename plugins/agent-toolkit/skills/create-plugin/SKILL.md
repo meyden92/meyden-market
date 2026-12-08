@@ -219,7 +219,15 @@ manifest field, hook event or mod API), set `engines` so older installs stay on 
 fits ([references/manifest.md](references/manifest.md#engines)).
 
 On v2.1.325 `validate` also prints plugin directory checks (README, license, icon) for Anthropic's
-public directory. They don't change the verdict; ignore them for an internal marketplace.
+public directory. They don't change the verdict, with or without `--strict`; ignore them for an
+internal marketplace. Two other additions are real warnings, so `--strict` fails on them:
+
+- A TypeScript type check of a hooks module, with each finding a warning (from v2.1.323).
+- A warning for any file in `bin/`, which claude.ai refuses (from v2.1.336). Ignore it only for a
+  plugin that will never reach claude.ai.
+
+From v2.1.333 the report also has a `Runs` list: the commands and servers the plugin's own files name.
+Read it to confirm the plugin runs nothing you did not intend.
 
 Confirm the component inventory matches what you wrote; a component missing there was never
 registered:
@@ -241,8 +249,12 @@ or `update` finds nothing new before the push:
 
 1. `git push`
 2. `claude plugin marketplace update <marketplace>`
-3. `claude plugin update <name>@<marketplace>`, or `install` the first time
-4. `/reload-plugins` in a session that was already open
+3. `claude plugin update <name>@<marketplace>`, or `install` the first time. In a session, `/plugin install
+   <name>@<marketplace>` installs at user scope right away (v2.1.339+), and `/plugin install <git address>`
+   (`git@`, `https://` or `owner/repo`) installs straight from a repo (v2.1.337+)
+4. `/reload-plugins` in a session that was already open and has the plugin loaded. A first install needs
+   none: since v2.1.339 an open session loads a newly installed plugin on its own (from v2.1.337 also
+   one installed in another terminal or by a `SessionStart` hook)
 
 Commit and push only on their yes, and commit only this plugin's files plus `marketplace.json`.
 Release tagging is `claude plugin tag`, which validates that the manifest and the catalog entry

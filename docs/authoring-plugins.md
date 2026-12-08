@@ -235,6 +235,10 @@ claude plugin details <name>@meyden    # component inventory + token cost
 claude plugin marketplace remove meyden
 ```
 
+Since v2.1.339, edits to a plugin loaded from a local marketplace folder ask first in default and
+accept-edits modes. An open session loads a plugin installed this way on its own; after editing it,
+run `/reload-plugins`.
+
 `claude plugin details` is the check that matters. `validate` confirms the manifests parse;
 `details` confirms Claude Code actually *found* your commands, agents, and skills — and shows
 what each one costs in tokens. A plugin that validates cleanly and reports `Skills (0)` has its

@@ -59,7 +59,7 @@ version fails on another. Before stating an API fact or writing hook code:
    2. What `claude plugin validate <mod>` reports.
    3. The docs under `https://code.claude.com/docs/en/plugins/mods/` (pages `overview`, `create`,
       `events`, `interface`, `api`, `test`, `troubleshoot`, `admin`, `reference`).
-   4. This skill's references, a snapshot of 2.1.325 taken on 2026-11-14.
+   4. This skill's references, a snapshot of 2.1.337 taken on 2026-12-08.
 
 The `claude` on PATH and the engine running this session can be different versions (the desktop
 app bundles its own). `validate`, `test` and users' terminals run the CLI, so its version is the
@@ -103,6 +103,8 @@ A mod can:
   and add a dim transcript line Claude does not read (`$.ui.log`). Trees are built from `Box`,
   `Text`, `Button`, `Input`, `Select`, `Link`, `Code`, `Markdown`, `Progress`, plus `Client`
   (terminal and desktop), `Raster` and `Image` (terminal) and `Svg` (desktop, VS Code, mobile).
+  A `Button` can hold `Box` and `Image` as a card in the terminal and desktop (2.1.337), and `$.ui.render`
+  draws a component other mods wrap.
 - **Set a look** for the desktop Code tab and the mobile app (`$.theme.set`): about a hundred
   design-system colors per mode built with `makeColors`, a still background, or an animated scene
   drawn at the `Backdrop` site. The terminal keeps its own colors; a terminal theme is a
@@ -120,10 +122,14 @@ A mod can:
   also take tools away from Claude and every agent) and subagent types, and send a subagent or a
   single model request to another model.
 - **Work on its own**: timers (`$.clock.every`, `$.clock.after`), model calls on the user's plan
-  (`$.model.complete`, `$.model.fork`), a new turn (`$.prompt.submit`), messages to other
-  sessions, files, processes, HTTP, environment variables, settings and MCP calls.
+  (`$.model.complete`, `$.model.stream`, `$.model.fork`), a new turn (`$.prompt.submit`), messages
+  to other sessions, resuming, clearing, branching or rewinding the conversation
+  (`$.session.load`), files (with compare-and-set), long-lived processes (`$.process.open`), HTTP
+  and streamed responses, environment variables, settings, MCP calls and records for the
+  organization's telemetry collector.
 - **Keep state** in module variables (lost on reload), `$.state` (reactive, per session, reset by
-  `/clear`, `/resume` and `/branch`) or `$.store` (JSON shared by every session, 4 MiB).
+  `/clear`, `/resume` and `/branch` unless set with `lasts: "transcript"`, which resume and fork
+  keep) or `$.store` (JSON shared by every session, 4 MiB).
 - **Govern other mods**: refuse one as it loads (`plugin.register`), intercept any `$` call by its
   event name, add or withhold `$` namespaces (`engine.create`, hooked by name), and hide or reorder
   other mods' band rows (`AbovePromptList`).
@@ -132,8 +138,11 @@ A mod cannot:
 
 - Change the permission prompt or what it shows, or reword Claude Code's own confirmation
   questions (2.1.323). `$.ui.notice` adds context beside a permission prompt.
-- Read raw keys or rebind Tab, the arrow keys or Esc. Keys reach a mod's controls only while its
-  pane or band holds focus, apart from a digit hotkey on a band button typed into an empty prompt.
+- Read raw keys on any surface but the terminal, or rebind a chord Claude Code binds, Ctrl+C, Ctrl+D
+  or Ctrl+Z. In the terminal a `ui.key` hook (2.1.333) takes or swaps a key at the prompt, in a
+  pane or above the prompt; `validate` lists those that may take Enter. Elsewhere keys reach a
+  mod's controls only while its pane or band holds focus, apart from a digit hotkey on a band
+  button typed into an empty prompt.
 - Draw where no UI exists. Hooks run in `claude -p`, the Agent SDK and cloud sessions, and nothing
   they draw appears there. Desktop WSL sessions load no plugins at all. The VS Code chat panel
   draws from extension 2.1.299 (2.1.304 without feature flags, as on Bedrock), and the mobile app
@@ -177,7 +186,8 @@ A mod cannot:
      to `read` and `update` from `claude-code`. Leave `$` and its namespaces whole: no alias,
      destructuring or computed index.
    - Write event names as string literals, and register each event once per matcher: two
-     unmatched `on('session.start', ...)` calls fail the load, so one hook does all start-up work.
+     unmatched `on('session.start', ...)` calls fail the load, so one hook does all start-up work,
+     and from 2.1.335 it may call `on()` itself for hooks that depend on a fetch or MCP call.
      A telemetry hook takes the matcher `{ to: 'collector' }` or fails validation.
    - Keep `on` as the only binding of that name inside `register`.
    - Import plugin files by relative path with `import` declarations. The one bare import is
@@ -185,7 +195,8 @@ A mod cannot:
    - Keep values that must survive a reload in `$.state`, declared in `types/index.d.ts` (another
      path only when `"types"` in `plugin.json` names it), with `plugin` and `key` written as
      literals, or in `$.store`.
-   - `session.start` fires again on every reload, so its work must be safe to repeat. Register
+   - `session.start` fires again on every reload, and can be heard twice (2.1.334), so its work must
+     be safe to repeat. Register
      commands last in it: a taken name throws and skips the rest of the hook.
    - Give every guard a `.catch(...)` handler that answers `{ deny }`, so the guard **fails
      closed**. Without one, a throw or timeout skips the hook and the call runs. `.catch` runs
