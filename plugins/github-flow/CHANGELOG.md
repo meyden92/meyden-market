@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- The command reference names the Monitor tool for waiting on CI with `gh pr checks --watch`,
+  instead of only saying to avoid `--watch`.
+
 ## 0.1.0
 
 - Split out of `tools` 0.7.0, which is gone; its history is in git. The github skill moves here
