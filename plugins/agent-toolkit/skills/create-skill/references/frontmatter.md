@@ -10,7 +10,7 @@ Booleans accept `true/false`, and since v2.1.218 also `yes/no/on/off/1/0` in any
 Display label in skill listings. The **command name comes from the directory name** for personal/project skills, so `name` does NOT change what you type. (Plugin skills differ: there `name` sets the last command segment.) Use when: you want a prettier listing label, or you're authoring a plugin skill. Skip when: it would just duplicate the directory name (harmless but redundant; conventional to include anyway).
 
 ### `description`
-What the skill does AND when to use it, the primary triggering mechanism. Key use case first: combined `description` + `when_to_use` is truncated at 1,536 chars in the listing (cap configurable via `skillListingMaxDescChars`). If omitted, the first paragraph of the body is used. Claude undertriggers skills, so be a bit pushy ("Use whenever the user mentions X, Y, Z, even if they don't say 'X'"). Always set this.
+What the skill does AND when to use it, the primary triggering mechanism. Key use case first: combined `description` + `when_to_use` is truncated at 1,536 chars in the listing (cap configurable via `skillListingMaxDescChars`). If omitted, the first paragraph of the body is used. Claude undertriggers on capability-only descriptions, so add the situations that call for the skill ("Use when the user mentions X, Y, Z, even if they don't say 'X'"). Always set this.
 
 ### `when_to_use`
 Extra triggering context: trigger phrases, example requests. Appended to `description` in the listing, counts toward the same 1,536-char cap. Use when: trigger phrases would clutter the capability description. Skip when: the description already covers triggering in its budget. Current and documented: the `plugin-dev` marketplace's `skill-reviewer` agent calls it deprecated, which the official reference does not; treat every field documented here as usable.
@@ -52,8 +52,7 @@ Tools **removed from the pool** while the skill is active (clears on next user m
 Model override while the skill is active (rest of the current turn; session model resumes next prompt). Accepts `/model` values or `inherit`. Use when: the skill genuinely needs a different tier (e.g. a bulk-mechanical skill on a cheaper model). Skip by default, since inheriting the session model is almost always right. Values excluded by an org `availableModels` allowlist are ignored.
 
 ### `effort`
-Effort override (`low`/`medium`/`high`/`xhigh`/`max`; availability depends on model). Use when: a mechanical skill wastes reasoning at high effort, or a hard-analysis skill needs more. Skip by default. Body alternative: include `ultrathink` in content for one-off deep reasoning.
-
+Effort override (`low`/`medium`/`high`/`xhigh`/`max`; availability depends on model). Use when: a mechanical skill wastes reasoning at high effort, or a hard-analysis skill needs more. Skip by default.
 ### `context`
 `fork` → the skill body becomes the prompt of an isolated subagent with no conversation history. Only makes sense for **explicit task instructions**; guideline-only content forks into nothing useful. Use when: self-contained tasks whose intermediate output would pollute the main context (research sweeps, report generation, reviews). Skip when: the skill must see or shape the ongoing conversation.
 

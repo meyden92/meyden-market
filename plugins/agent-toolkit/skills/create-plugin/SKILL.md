@@ -66,8 +66,7 @@ Fixed, for every plugin in this marketplace:
 ```
 
 Everything except `plugin.json` sits at the **plugin root**. Components placed inside
-`.claude-plugin/` fail silently: the plugin loads and the components simply don't exist. This is the
-most common structural mistake there is.
+`.claude-plugin/` fail silently: the plugin loads and the components simply don't exist.
 
 `docs/` and `examples/` at the marketplace root are maintained by hand, so leave them alone.
 
@@ -122,7 +121,7 @@ Schemas, minimal working examples and the traps for each: [references/components
    Names starting with `claude-`, `anthropic-`, `anthropics-` or `cc-plugin-` are reserved
    ([references/marketplace.md](references/marketplace.md#reserved-names)).
 
-2. **Choose components.** Walk the whole table above and decide each row, out loud, against the job.
+2. **Choose components.** Check the job against the table above and select the components it needs.
    Pushing a hook or a server into a plugin that doesn't need one costs the user reach and trust;
    shipping skills alone means the plugin earned nothing. Both are failures.
 

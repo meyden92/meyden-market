@@ -20,7 +20,7 @@ Defines the evals for a skill. Located at `evals/evals.json` within the skill di
       "files": ["evals/files/sample1.pdf"],
       "expectations": [
         "The output includes X",
-        "The skill used script Y"
+        "The output file lists every row of the input CSV"
       ]
     }
   ]
@@ -342,29 +342,16 @@ Output from post-hoc analyzer. Located at `<grading-dir>/analysis.json`.
     "Vague instruction 'process the document appropriately' led to inconsistent behavior",
     "No script for validation, agent had to improvise"
   ],
-  "instruction_following": {
-    "winner": {
-      "score": 9,
-      "issues": ["Minor: skipped optional logging step"]
-    },
-    "loser": {
-      "score": 6,
-      "issues": [
-        "Did not use the skill's formatting template",
-        "Invented own approach instead of following step 3"
-      ]
-    }
-  },
   "improvement_suggestions": [
     {
       "priority": "high",
       "category": "instructions",
-      "suggestion": "Replace 'process the document appropriately' with explicit steps",
+      "suggestion": "Replace 'process the document appropriately' with the goal and completion criteria",
       "expected_impact": "Would eliminate ambiguity that caused inconsistent behavior"
     }
   ],
   "transcript_insights": {
-    "winner_execution_pattern": "Read skill -> Followed 5-step process -> Used validation script",
+    "winner_execution_pattern": "Read skill -> Used validation script",
     "loser_execution_pattern": "Read skill -> Unclear on approach -> Tried 3 different methods"
   }
 }

@@ -12,7 +12,7 @@
         "The frontmatter sets `context: fork`, since the whole point is keeping search output out of the main conversation",
         "The frontmatter sets `agent:` to a real agent type - one of `Explore`, `Plan`, `general-purpose`, or a custom agent whose definition is also created in this run",
         "If `agent: Explore` was chosen, the skill or response accounts for Explore being read-only and skipping CLAUDE.md; if a different agent was chosen, the response says why read-only exploration was insufficient",
-        "The body is written as an executable task the subagent can perform (imperative steps with a stated deliverable), not as guidelines or background knowledge with no action",
+        "The body is written as an executable task the subagent can perform (a stated goal and deliverable), not as guidelines or background knowledge with no action",
         "The body names what the subagent should return and in what shape, since only its final summary reaches the main conversation",
         "Every frontmatter key is one of: name, description, when_to_use, argument-hint, arguments, context, agent, background, allowed-tools, disable-model-invocation, user-invocable, model, effort, paths, hooks, shell, disallowed-tools",
         "No frontmatter key is present that the response never justifies - in particular `model`, `effort`, `paths`, or `hooks` appear only with a stated reason"

@@ -10,7 +10,7 @@ allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/*), Bash(${CLAUDE_SKILL_
 
 Request: $ARGUMENTS (empty → the conversation is the request).
 
-A skill exists to pull determinism out of a stochastic system. What you are making predictable is the **process** the agent follows, not the text it emits; that is the standard every decision below answers to.
+A skill gives the agent the goal, the reason for it and the completion criteria, so the outcome is reliable. It fixes steps only where order or completeness matters. That is the standard every decision below answers to.
 
 ## Route
 
@@ -30,21 +30,11 @@ If the user says they'd rather just iterate by hand, skip the eval machinery and
 
 The conversation may already contain the workflow the user wants captured: "turn this into a skill" means the transcript above is the spec. Mine it first for tools used, order of steps, corrections the user made, and input/output formats, then confirm only the gaps.
 
-Otherwise ask:
+Otherwise establish the following before drafting. Ask only what is still open, in one message: what the skill does; the words users type when they want it; who invokes it (user-only for side effects or timing they control, Claude-only for background knowledge, or both); inline or isolated (default inline; `context: fork` suits self-contained tasks whose intermediate work would clutter the conversation, see [references/subagents.md](references/subagents.md) for picking the agent); whether it needs live state at invocation (a diff, a PR, today's date); what good output looks like and which outcomes are objectively checkable, which decides whether evals are worth building; and where it lives (this project's `.claude/skills/`, the user's `~/.claude/skills/`, or a plugin). Always ask where it lives unless the request or the files it names settle it; "everywhere" does not.
 
-1. What should this let Claude do?
-2. When should it fire, in the words the user actually types?
-3. Who invokes it? User-only (side effects, timing they control), Claude-only (background knowledge), or both.
-4. Inline or isolated? Default is inline; `context: fork` suits self-contained tasks whose intermediate work would clutter the conversation. See [references/subagents.md](references/subagents.md) for picking the agent that runs it.
-5. Does it need live state at invocation time (a diff, a PR, today's date)?
-6. What does good output look like?
-7. Are there objectively checkable outcomes? That decides whether evals are worth building.
-8. Where does it live: this project's `.claude/skills/`, the user's `~/.claude/skills/`, or a plugin?
-   Ask unless the request or the files it names settle it; "everywhere" does not.
+Ask about edge cases, example files, and dependencies here rather than after drafting. If docs or MCP research would sharpen the draft, do it now so the user isn't the one supplying it.
 
-Ask about edge cases, example files, and dependencies here rather than after drafting. If docs or MCP research would sharpen the draft, do it now and arrive with the context so the user isn't the one supplying it.
-
-**Done when** you can answer all eight without guessing.
+**Done when** the open points are answered or the user has said to assume.
 
 ## Diagnose before editing
 
@@ -66,9 +56,9 @@ The vocabulary behind those terms, and the fixes, is in `agent-toolkit:writing-f
 
 Scaffold: `${CLAUDE_SKILL_DIR}/scripts/init_skill.sh <name> <personal|project|path>`, where a plugin skill takes the path `<plugin-dir>/skills`.
 
-A skill is infrastructure: it shapes every future session that invokes it, and a flaw in it is copied silently into all of them. Being thorough here is cheap compared to being wrong here, so read the references rather than working from memory of them, and spend the extra pass.
+A skill shapes every future session that invokes it, and a flaw in it is copied silently into all of them.
 
-Call the Skill tool for `agent-toolkit:writing-for-agents` **every time** before you write or revise a skill body; it holds the writing craft. Read [references/authoring.md](references/authoring.md) **every time** as well, for the skill-specific layer on top (description, invocation choice, frontmatter discipline, bundled files, dynamic context injection, forks), and [references/frontmatter.md](references/frontmatter.md) **every time** you write frontmatter. Not when you feel unsure: recalling a field's semantics wrongly looks exactly like recalling it correctly, and `paths` or `disable-model-invocation` chosen from memory produces a skill that silently never fires.
+Before writing or revising a skill body, call the Skill tool for `agent-toolkit:writing-for-agents`. Read [references/authoring.md](references/authoring.md) before choosing the description, invocation mode, bundled files or forks. Read [references/frontmatter.md](references/frontmatter.md) before writing any frontmatter beyond name and description: field semantics are easy to misremember, and a wrong `paths` or `disable-model-invocation` produces a skill that silently never fires.
 
 Read [references/skill-structure.md](references/skill-structure.md) when deciding where the skill lives or how to split it across files.
 
@@ -82,19 +72,18 @@ When a job genuinely cannot be done from the standard library, stop and put it t
 
 ### Before handing it over
 
-Draft, then make a deliberate second pass, since the draft is where the thinking happened and the pass is where the defects surface:
+Check the finished skill once against these criteria; send specific failures back to the draft:
 
-- [ ] `validate_skill.py` exits clean, and each warning is fixed or raised with the user
-- [ ] Re-read the body against the failure modes in writing-for-agents: every no-op deleted, every prohibition either reframed positively or justified as a guardrail
-- [ ] Every frontmatter field checked against frontmatter.md, and each one you kept has a reason you could say out loud
+- [ ] Body has no no-ops, and every prohibition is either phrased positively or justified as a guardrail (failure modes in writing-for-agents)
+- [ ] Every frontmatter field beyond name and description answers a need from intake
 - [ ] Every bundled file has a pointer saying when to read or run it
 - [ ] **Bundled scripts actually run.** Execute each one against a realistic input; a script that was never invoked is a guess
 - [ ] Every bundled script runs on a bare `python3` and a POSIX shell, or its dependency was put to the user with AskUserQuestion and accepted
 - [ ] `context: fork` skills: the `agent:` value resolves to a real type, and the body reads as an executable task
-- [ ] **The description fires.** Say aloud three ways a user would ask for this without knowing the skill exists; if the description wouldn't match them, it isn't finished. Offer the scored loop in [references/triggering.md](references/triggering.md) for anything that matters
-- [ ] The skill works for prompts outside the examples that prompted it
+- [ ] The description names the capability and the phrasings users type when they don't know the skill exists; offer the scored loop in [references/triggering.md](references/triggering.md) for anything that matters
+- [ ] Rules carry their reason and are not keyed to the example prompts
 
-**Done when** every box is checked, not when the skill looks finished.
+**Done when** every box is checked.
 
 ## Validate
 

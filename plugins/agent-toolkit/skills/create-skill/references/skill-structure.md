@@ -68,7 +68,7 @@ Cowork and cloud sessions (incl. routines) don't read the local `~/.claude/skill
 - Invoked skill content enters the conversation as one message and **persists for the rest of the session**. Claude Code does not re-read the file on later turns → write standing instructions, not one-time steps.
 - Re-invocation with identical rendered content adds a short "already loaded" note instead of a duplicate (≥v2.1.202); changed arguments or dynamic-context output append the full new render.
 - The `allowed-tools` grant, unlike the content, clears on the user's next message.
-- **Compaction**: after auto-compact, each invoked skill's most recent invocation is re-attached (first 5,000 tokens each, 25,000-token combined budget, most-recent-first), so older skills can drop out entirely. If a skill seems to "stop working", the content is usually still present and the model is just choosing other approaches: strengthen description/instructions, use hooks for deterministic enforcement, or re-invoke after compaction.
+- **Compaction**: after auto-compact, each invoked skill's most recent invocation is re-attached (first 5,000 tokens each, 25,000-token combined budget, most-recent-first), so older skills can drop out entirely. If a skill seems to "stop working", the content is usually still present and the model is just choosing other approaches: state the completion criterion and the reason behind the instruction, use hooks for deterministic enforcement, or re-invoke after compaction.
 
 ## Controlling skill access
 
@@ -80,7 +80,7 @@ Cowork and cloud sessions (incl. routines) don't read the local `~/.claude/skill
 
 **Not triggering:** description lacks the words users actually say → add them (and `when_to_use` trigger phrases); check it appears in "What skills are available?"; remember Claude skips skills for tasks it can trivially do alone; check `paths` isn't silently filtering it out; malformed YAML → body loads with empty metadata (run with `--debug`).
 
-**Triggers too often:** make the description more specific; carve out near-miss cases explicitly ("do NOT use for X"); or `disable-model-invocation: true` for manual-only.
+**Triggers too often:** make the description more specific; carve out near-miss cases explicitly ("for X, use Y instead"); or `disable-model-invocation: true` for manual-only.
 
 **Descriptions cut short:** the listing budget is 1% of context window; `/doctor` estimates the cost and top contributors; raise via `skillListingBudgetFraction` or trim descriptions / set low-priority skills to `"name-only"`. Least-invoked skills lose their descriptions first.
 

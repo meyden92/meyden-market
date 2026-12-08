@@ -140,7 +140,7 @@ def validate(skill_dir):
         text = f.read()
     fields, body, parse_err = parse_frontmatter(text)
     if parse_err:
-        errors.append(f"frontmatter: {parse_err}; Claude Code would load the body with EMPTY metadata (no description to trigger on)")
+        errors.append(f"frontmatter: {parse_err}; Claude Code would load the body with empty metadata (no description to trigger on)")
     for problem in check_frontmatter_yaml(text):
         errors.append(f"frontmatter: {problem}")
 
@@ -246,7 +246,7 @@ def validate(skill_dir):
     fence_blocks = len(re.findall(r"^```!\s*$", body, re.M))
     if active:
         infos.append(
-            f"{len(active)} dynamic-context command(s) run on EVERY invocation: "
+            f"{len(active)} dynamic-context command(s) run on every invocation: "
             + "; ".join(f"!`{c}`" for c in active[:5])
             + (" …" if len(active) > 5 else "")
             + "; confirm each is intentional and available on target machines; to merely mention the syntax, put a non-space char directly before the !"

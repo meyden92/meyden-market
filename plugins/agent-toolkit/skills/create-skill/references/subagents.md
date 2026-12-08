@@ -63,12 +63,12 @@ Only `name` and `description` are required.
 | Field | Description |
 | :-- | :-- |
 | `name` | Unique id, lowercase and hyphens, no `:`. Hooks receive it as `agent_type`. |
-| `description` | When Claude should delegate here. This is the triggering mechanism, so include "use proactively" to encourage automatic delegation. |
+| `description` | When Claude should delegate here. This is the triggering mechanism: say when delegation pays off (verbose output the main thread won't reuse, tool restrictions to enforce, self-contained work). Add "use proactively" only for a handoff that should happen without the user asking. |
 | `tools` | Allowlist of tools. Inherits everything available to subagents if omitted. To preload skills use the `skills` field, not `Skill` here. |
 | `disallowedTools` | Denylist, removed from the inherited or specified list. |
 | `model` | `sonnet`, `opus`, `haiku`, `fable`, a full id like `claude-opus-5`, or `inherit`. Defaults to `inherit`. |
 | `permissionMode` | `default`, `acceptEdits`, `auto`, `dontAsk`, `bypassPermissions`, `plan`, or `manual` (alias for `default`). |
-| `maxTurns` | Cap on agentic turns before the subagent stops. |
+| `maxTurns` | Cap on agentic turns before the subagent stops. The subagent cannot see it, so state the cap in the body. |
 | `skills` | Skills whose **full content** is injected at startup. |
 | `mcpServers` | MCP servers for this subagent: a name referencing a configured server, or an inline definition. |
 | `hooks` | Lifecycle hooks scoped to this subagent. |
@@ -86,13 +86,14 @@ Minimal example:
 ```markdown
 ---
 name: code-reviewer
-description: Reviews code for quality and best practices. Use proactively after code changes.
+description: Reviews a finished diff against the repo's documented standards. Use when the user asks for a review or before a PR is opened.
 tools: Read, Glob, Grep
 model: sonnet
 ---
 
-You are a code reviewer. Analyze the code and give specific, actionable
-feedback on quality, security, and best practices.
+Review the diff the caller names against the project's documented standards.
+Return each finding as file:line, severity and a one-line fix. Done when every
+changed file has been checked.
 ```
 
 The `--agents` CLI flag accepts the same fields as JSON, using `prompt` in place of the markdown body.
@@ -202,7 +203,7 @@ A user or project subagent named `Explore` overrides the built-in; define one wi
 
 ## Invoking a subagent
 
-- **Automatic**: Claude delegates based on your request, the `description` field, and context. "Use proactively" in the description encourages it.
+- **Automatic**: Claude delegates based on your request, the `description` field, and context. A description that says when delegation pays off drives it.
 - **Natural language**: "Use the test-runner subagent to fix failing tests." No special syntax.
 - **@-mention**: guarantees *which* subagent runs (not what prompt it gets; Claude still writes the task). Type `@` and pick, or write `@agent-<name>` manually.
 - **Whole session**: `claude --agent code-reviewer` replaces the main system prompt with the subagent's, along with its tools and model. CLAUDE.md still loads. Set `"agent": "code-reviewer"` in `.claude/settings.json` to make it the project default; the CLI flag wins over the setting.
@@ -295,6 +296,7 @@ The body is a system prompt, not a document, yet the same craft applies: call th
 
 - **The description is the delegation trigger.** Same discipline as a skill description: say what it does and when to hand off to it, in the words that will appear in real requests.
 - **Give it a completion criterion.** A subagent returns one summary and can't be corrected mid-flight, so a vague bar produces a vague summary you then have to chase.
+- **State any limit it can't see.** If `maxTurns` is set, give the cap in the body so the subagent plans inside it and reports what it didn't reach.
 - **Say what to return, and in what shape.** The summary is the entire product. "Report findings" gets prose; "report each finding as file:line, severity, and a one-line fix" gets something usable.
 - **Restrict tools to enforce intent, not to be tidy.** A reviewer that can't `Write` cannot quietly "fix" what it was asked to report on.
 - **Remember it starts blind.** No conversation history, no files you've read. Anything it needs must be in its prompt, its preloaded skills, or discoverable with its tools.

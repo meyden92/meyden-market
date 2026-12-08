@@ -208,8 +208,6 @@ A mod cannot:
      accepts (2.1.323); a `*` hook only observes.
    - A look goes in one `$.theme.set` call in `session.start` (it does not survive a reload),
      with `colors` from a copied `make-colors.js`, and `$.theme.clear()` only on the user's ask.
-
-   Done when the module is written and each rule above holds.
 5. **Validate.** `claude plugin validate <dir>` exits 0, and `--strict` too: from 2.1.323 it
    type-checks a TypeScript module and reports each type error as a warning. Its `hooks:` line
    lists every event you meant to hook, its `calls:` line lists every `$` call you meant to make
@@ -221,11 +219,9 @@ A mod cannot:
    Put `*.test.ts` files under `tests/`, cover every answer path (deny, rewrite, command text), and
    mount each drawing on `terminal`, `desktop`, `vscode` and `mobile` when the site draws there.
    Done when
-   `claude plugin test <dir>` exits 0 and each test has been seen to fail once against a
-   deliberately broken hook.
-7. **Type-check in the editor** against the generated types (`tsc -p <dir>`); `validate` already
-   ran the same check in step 5, so this step only matters on builds before 2.1.323.
-8. **Try it live.** Give the user the command `claude --plugin-dir <dir>` (add
+   `claude plugin test <dir>` exits 0 and every answer path (deny, rewrite, command text) has a
+   test that asserts its result.
+7. **Try it live.** Give the user the command `claude --plugin-dir <dir>` (add
    `--debug-file ./mod.log` when something is off). The transcript shows a reload line naming the
    mod's hooks on every save. A look shows only in the Code tab or the mobile app: ask the user to
    check both light and dark mode with a long code block on screen. Done when the user has seen the

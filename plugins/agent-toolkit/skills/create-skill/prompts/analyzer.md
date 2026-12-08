@@ -41,20 +41,14 @@ You receive these parameters in your prompt:
 1. Read the winner's transcript
 2. Read the loser's transcript
 3. Compare execution patterns:
-   - How closely did each follow their skill's instructions?
+   - Where did the skill's text change what the agent did?
    - What tools were used differently?
-   - Where did the loser diverge from optimal behavior?
+   - Where did the loser's output fall short, and what in the transcript led there?
    - Did either encounter errors or make recovery attempts?
 
-### Step 4: Analyze Instruction Following
+### Step 4: Find where the instructions helped or hurt
 
-For each transcript, evaluate:
-- Did the agent follow the skill's explicit instructions?
-- Did the agent use the skill's provided tools/scripts?
-- Were there missed opportunities to leverage skill content?
-- Did the agent add unnecessary steps not in the skill?
-
-Score instruction following 1-10 and note specific issues.
+For each transcript, note where the skill's text or bundled tools changed what the agent did, and where skill content was missed. A deviation from the skill counts only when it produced worse output.
 
 ### Step 5: Identify Winner Strengths
 
@@ -110,27 +104,11 @@ Write a JSON file with this structure:
     "No script for validation, agent had to improvise and made errors",
     "No guidance on OCR failure, agent gave up instead of trying alternatives"
   ],
-  "instruction_following": {
-    "winner": {
-      "score": 9,
-      "issues": [
-        "Minor: skipped optional logging step"
-      ]
-    },
-    "loser": {
-      "score": 6,
-      "issues": [
-        "Did not use the skill's formatting template",
-        "Invented own approach instead of following step 3",
-        "Missed the 'always validate output' instruction"
-      ]
-    }
-  },
   "improvement_suggestions": [
     {
       "priority": "high",
       "category": "instructions",
-      "suggestion": "Replace 'process the document appropriately' with explicit steps: 1) Extract text, 2) Identify sections, 3) Format per template",
+      "suggestion": "Replace 'process the document appropriately' with the goal and completion criteria: sections identified, template applied",
       "expected_impact": "Would eliminate ambiguity that caused inconsistent behavior"
     },
     {
@@ -142,12 +120,12 @@ Write a JSON file with this structure:
     {
       "priority": "medium",
       "category": "error_handling",
-      "suggestion": "Add fallback instructions: 'If OCR fails, try: 1) different resolution, 2) image preprocessing, 3) manual extraction'",
+      "suggestion": "State what the agent should deliver when OCR fails (best-effort text plus a note on which pages failed)",
       "expected_impact": "Would prevent early failure on difficult documents"
     }
   ],
   "transcript_insights": {
-    "winner_execution_pattern": "Read skill -> Followed 5-step process -> Used validation script -> Fixed 2 issues -> Produced output",
+    "winner_execution_pattern": "Read skill -> Used validation script -> Fixed 2 issues -> Produced output",
     "loser_execution_pattern": "Read skill -> Unclear on approach -> Tried 3 different methods -> No validation -> Output had errors"
   }
 }

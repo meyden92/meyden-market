@@ -37,7 +37,7 @@ cat > "$DEST/SKILL.md" <<EOF
 name: $NAME
 description: >-
   TODO: what this skill does AND when to use it, key use case first.
-  Use whenever the user mentions ... (be a bit pushy; Claude undertriggers).
+  Use when the user mentions ..., even if they don't name the skill.
 # --- optional fields: keep only what the skill actually needs ---
 # when_to_use: Trigger phrases like "...", "...".
 # argument-hint: "[arg1] [arg2]"
@@ -49,8 +49,9 @@ description: >-
 # agent: Explore                   # only with context: fork
 ---
 
-TODO: standing instructions in imperative form. The body persists in context
-for the whole session once invoked, so every line is a recurring cost.
+TODO: the goal, why it matters, and the completion criteria. Add ordered steps
+only where order or completeness matters. The body persists in context for the
+whole session once invoked, so every line is a recurring cost.
 
 Reference bundled files as \${CLAUDE_SKILL_DIR}/scripts/<file> and link
 reference docs with a note on when to read them.

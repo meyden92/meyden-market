@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.9.0
+
+The writing guidance follows Anthropic's "Unhobbling agent harnesses" (December 2026): a skill
+states the goal, its reason and the completion criteria, and fixes steps only where order or
+completeness matters.
+
+- **writing-for-agents.** What has to hold on every run is the outcome, not the route. A leading
+  word too weak to beat the default is fixed with a completion criterion or a higher effort
+  setting, not a stronger word. The revision pass is one check against Done-when.
+- **create-skill.** Intake asks only what the request leaves open. The pre-handover checklist is a
+  single check with concrete criteria; the "second pass", "say aloud" and bold "every time" lines
+  are gone. Descriptions name the situations that call for a skill instead of being "pushy", in
+  `authoring.md`, `frontmatter.md` and the `init_skill.sh` scaffold, whose body template now asks
+  for goal, reason and criteria.
+- **create-skill references.** `subagents.md` says when delegation pays off instead of "use
+  proactively", its example is a task with a return shape, and a `maxTurns` cap is to be stated in
+  the agent's body. `frontmatter.md` drops the `ultrathink` tip.
+- **create-skill evals.** The analyzer judges whether the skill's text moved the output toward or
+  away from what the comparator valued, not adherence to its steps; `instruction_following` is
+  gone from `analysis.json`. `improve_description.py` drops the 100-200 word cap.
+- **create-plugin, mods.** No narrated "out loud" table walk; mod tests cover every answer path
+  instead of each being seen to fail once; the separate `tsc` step that repeated `validate` is
+  gone.
+
 ## 0.8.1
 
 Brought up to Claude Code 2.1.337, checked against its generated mod types and the changelog to

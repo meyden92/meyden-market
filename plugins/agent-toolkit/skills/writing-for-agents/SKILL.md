@@ -6,7 +6,7 @@ when_to_use: Use when creating or editing a skill, editing CLAUDE.md or AGENTS.m
 
 # Writing for agents
 
-Reference for writing any document an agent consumes: a skill, a `CLAUDE.md` (or `AGENTS.md`), a doc reached by a pointer. The packaging differs; the writing does not: the same levers make each one predictable, since the agent takes the same _process_ every run rather than producing the same output. When two options tempt you equally, pick the one that makes the next run look more like the last.
+Reference for writing any document an agent consumes: a skill, a `CLAUDE.md` (or `AGENTS.md`), a doc reached by a pointer. The packaging differs; the writing does not: the same levers make each one reliable, since what has to hold on every run is the outcome, not the route to it.
 
 When the document you're writing is a skill, the skill-specific layer (description and triggering, the invocation choice, frontmatter, bundled files, forks) lives in `agent-toolkit:create-skill`: call the Skill tool for it if it isn't already loaded.
 
@@ -15,7 +15,7 @@ When the document you're writing is a skill, the skill-specific layer (descripti
 In priority order:
 
 1. **It is reached when it should be.** A document the agent never loads does nothing, however well written, and the miss is silent: nobody reports the pointer that quietly didn't fire.
-2. **The process it drives is right**, every run, not most runs.
+2. **The outcome it produces is right**, every run, not most runs. The route may differ.
 3. **It costs few tokens.** Real, but a tiebreaker: never a reason to drop a trigger, a caveat that prevents a wrong turn, or material the agent needs. Token cost is the only one of the three you can measure easily, which makes it the easiest to over-serve.
 
 ## Context pointers
@@ -82,8 +82,7 @@ Hunt for opportunities to refactor with leading words. A triad spelled out at th
 - "fast, deterministic, low-overhead" → _tight_ (a _tight_ loop).
 - "a loop you believe in" → _red_, turning a fuzzy gate into a binary observable state (the loop goes _red_ on the bug, or it doesn't).
 
-You win twice: fewer tokens, and a sharper hook for the agent to hang its thinking on. Assume every document is carrying restatements that leading words retire. Go find them.
-
+You win twice: fewer tokens, and a sharper hook for the agent to hang its thinking on.
 **Negation** is the failure mode beside this lever: steering by prohibition drags the forbidden behaviour into context and makes it _more_ available, not less. _Don't think of an elephant_, and the elephant is all there is; the negation is a weak modifier the strongly-activated concept overruns, so the ban half-reads as an instruction to do the thing. Prompt the **positive**: state the target behaviour ("write one-line comments") so the banned one is never spoken. A prohibition earns its place only as a hard guardrail you cannot phrase positively; even then, pair it with the positive target so attention lands on what to do.
 
 ## Pruning
@@ -91,12 +90,12 @@ You win twice: fewer tokens, and a sharper hook for the agent to hang its thinki
 - Keep each meaning in a **single source of truth**: one authoritative place, so changing the behaviour is a one-place edit. **Duplication** (the same meaning in more than one place) costs maintenance and tokens, and inflates a meaning's prominence on the ladder past its real rank. (The accidental inverse of a leading word, which repeats a token on purpose, never the meaning.)
 - The **environment** is a source of truth too (`package.json` scripts, config files, the directory layout, `--help` output), and a document that restates it is a **cache**: a copy of a lookup, earning its load only when the lookup is expensive. Cache what the agent cannot find by looking: the unwritten convention, the reason behind a choice, the gotcha no config confesses. Leave the one-file, one-command lookups to the environment, where they cannot go stale.
 - Check every line for **relevance**: does it still bear on what the document does? A line loses relevance by never bearing on the task (mere exposition, or a branch that should be disclosed) or by going stale as the behaviour or world it describes changes. Shorter documents are easier to keep relevant. Without a pruning discipline the default fate is **sediment**: stale layers that settle because adding feels safe and removing feels risky, until you must core down through them to find what is still live.
-- Hunt **no-ops** sentence by sentence: an instruction the model already obeys by default pays load to say nothing ("take your time and think carefully"). The test (does it change behaviour versus the default?) is model-relative, not reader-relative: two people disagreeing about a no-op disagree about the default, and settle it by running the document, not by debate. When a sentence fails, delete the whole sentence rather than trim words from it. The test also grades leading words: a word too weak to beat the default (_be thorough_ when the agent is already thorough-ish) is a no-op, and the fix is a stronger word (_relentless_), not a different technique.
+- Hunt **no-ops** sentence by sentence: an instruction the model already obeys by default pays load to say nothing ("take your time and think carefully"). The test (does it change behaviour versus the default?) is model-relative, not reader-relative: two people disagreeing about a no-op disagree about the default, and settle it by running the document, not by debate. When a sentence fails, delete the whole sentence rather than trim words from it. The test also grades leading words: a word too weak to beat the default (_be thorough_ when the agent is already thorough-ish) is a no-op, and the fix is a concrete completion criterion, or a higher effort setting, not a stronger word.
 
 ## The revision pass
 
-Draft, then read the draft as though someone else wrote it and you are looking for reasons to delete. Most prose that fails the no-op test should go, not be rewritten.
+Draft, then check the draft once against the Done-when criteria below. Delete prose that fails the no-op test rather than rewriting it.
 
-Then check generality: the document will run against prompts you never imagined. If it only works for the examples in front of you, it isn't finished. Prefer a different framing or a better leading word over stacking more rules: cheap to try, and occasionally one lands and retires half the file.
+The document will run against prompts you never imagined: state rules with their reason, not keyed to the examples in front of you. Prefer a different framing or a better leading word over stacking more rules: cheap to try, and occasionally one lands and retires half the file.
 
 **Done when** every sentence has passed the no-op test, every meaning lives in one place, and every pointer names the condition that should fire it.

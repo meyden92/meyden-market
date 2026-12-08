@@ -11,7 +11,7 @@ The description is the skill's top-level context pointer and the whole triggerin
 It is loaded on **every turn of every session** whether or not the skill fires. The pointer rules in writing-for-agents apply in full (leading word first, one trigger per branch, prune for sharpness rather than size). On top of them:
 
 - Lead with the capability, in the words the user actually says, not your names for things.
-- Claude undertriggers, so be pushy: "Use whenever the user mentions X, Y, or Z, even if they don't say 'X'."
+- Claude undertriggers on descriptions that name only the capability. Add the situations that call for the skill: "Use when the user mentions X, Y, or Z, even if they don't say 'X'."
 - Cover the phrasings a user reaches for when they _don't_ know the skill exists. Those are the invocations you lose without noticing.
 - Trigger phrases go in `when_to_use`; keep `description` on capability. Both share one 1,536-character budget in the listing: spend it, don't hoard it.
 - Carve out near-misses explicitly when a neighbouring skill competes.
@@ -83,7 +83,7 @@ One trap worth knowing: this is preprocessing, and it fires even inside markdown
 
 ## `context: fork` needs a task
 
-A forked skill's body becomes a subagent's prompt, with no conversation history behind it. That works for explicit instructions ("do X, then Y, return Z") and produces nothing useful from guideline-only content: a style guide forked into a subagent has no task to perform.
+A forked skill's body becomes a subagent's prompt, with no conversation history behind it. That works for an explicit task (goal, inputs, what to return) and produces nothing useful from guideline-only content: a style guide forked into a subagent has no task to perform.
 
 Pick `agent: Explore` for read-only research, leave the default `general-purpose` otherwise. Set `background: false` when the invoking turn needs the result to continue, and note that a backgrounded fork runs with a **narrower tool set**, so a skill whose steps need a tool outside it must set `background: false` regardless.
 
