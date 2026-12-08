@@ -3,6 +3,7 @@ name: listing
 description: Writes German Vinted listings (vinted.de) from photos of items to sell, sorting a folder of mixed photos into one listing per item, and covering title, description, category, brand, size, condition, colours, material, parcel size and a price checked against comparable listings. Use whenever the user wants to sell clothes, shoes, accessories or other second-hand items on Vinted, shares photos of something to sell, or asks what to write or charge for it, even if they don't say "Vinted".
 when_to_use: 'Examples: "sell this on Vinted", "write a listing for these photos", "what can I ask for this jacket", "Anzeige für die Jacke schreiben", "was kann ich dafür verlangen", "das will ich inserieren".'
 argument-hint: "[photo files or folder]"
+background: false
 ---
 
 # Vinted listing

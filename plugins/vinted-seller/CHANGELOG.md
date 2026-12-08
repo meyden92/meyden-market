@@ -4,6 +4,12 @@ All notable changes to vinted-seller.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [semver](https://semver.org).
 
+## [0.1.1] - 2026-12-08
+
+### Changed
+
+- `listing` sets `background: false`, so it stays in the conversation where Claude Code offers "Run in background" for a running skill (2.1.337).
+
 ## [0.1.0] - unreleased
 
 ### Added
