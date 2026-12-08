@@ -64,7 +64,7 @@ python3 scripts/render_notes.py --version 2.0.0-rc.1 < classified.json
 
 5. **Plugins in this marketplace bump on every functional change.** A plugin whose files
    changed without a `version` bump in `plugin.json` will not reach developers who already
-   installed it — CI enforces this in `ci/check-version-bump.sh`.
+   installed it. Nothing enforces this automatically; check it before merging.
 
 ## Overriding the derived version
 
