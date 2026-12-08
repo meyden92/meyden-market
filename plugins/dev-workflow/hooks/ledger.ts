@@ -3,7 +3,7 @@ import type { LedgerSummary } from '../types'
 // Where implement keeps an epic's ledger: inside the git directory, shared by every worktree
 export const ledgerPath = (commonDir: string, epic: number) => `${commonDir}/dev-workflow/epic-${epic}/ledger.md`
 
-// The run's progress from the ledger lines skills/implement/SKILL.md defines; null for any other file
+// The run's progress from the ledger lines skills/implement/epic.md defines; null for any other file
 export const summarizeLedger = (text: string): LedgerSummary | null => {
   const lines = text.split('\n').map(line => line.trim())
   const head = /^# Ledger: epic #(\d+)/.exec(lines[0] ?? '')

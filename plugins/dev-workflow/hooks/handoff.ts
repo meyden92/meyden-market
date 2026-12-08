@@ -44,6 +44,10 @@ export const handoffPrompt = (focus: string) =>
     .filter(line => line !== '')
     .join('\n')
 
+// The first line of a handoff: when it was written, and that its claims may have moved on since
+export const handoffHeader = (now: number) =>
+  `Written ${new Date(now).toISOString().slice(0, 16).replace('T', ' ')} UTC. Every claim below was true then and may have moved on: check branches, PRs and issues before acting on it.\n\n`
+
 // The repo part of a handoff name: the working directory's last segment
 export const repoName = (cwd: string) => (cwd.split(/[\\/]/).pop() ?? '').replace(/[^A-Za-z0-9_-]/g, '_') || 'session'
 

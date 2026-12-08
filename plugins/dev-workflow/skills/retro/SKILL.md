@@ -14,7 +14,7 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 
 ## Steps
 
-1. If it is installed, call the Skill tool with "agent-toolkit:writing-for-agents" for the writing style guide.
+1. If it is installed, call the Skill tool with "agent-toolkit:writing-for-agents" for the style guide to steering files.
 
 2. Read the primary sources for the session the user specifies. This may mean searching through session transcripts on this machine (`~/.claude/projects/<project-slug>/*.jsonl`). If the user doesn't specify a session, default to the current one.
 

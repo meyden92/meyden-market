@@ -36,6 +36,6 @@ Format each question like so, as the last thing in your reply:
 
 Every answer reshapes the tree: it settles a decision, pushes the frontier outward, and can prune branches you had planned to ask about. Recompute the frontier after each answer and pick the next question from what is actually open now. There is no cap on the number of questions; the tree decides how many it takes.
 
-Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent with a fresh context window to find it. Don't ask the user for anything you could look up yourself. Don't block on it: a running exploration is an unsettled prerequisite, so only the questions downstream of it wait for the sub-agent to report. Keep asking from the rest of the frontier meanwhile. The _user decisions_ are the user's. Put each to them and wait.
+Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent with a fresh context window to find it. Don't ask the user for anything you could look up yourself. The _user decisions_ are the user's. Put each to them and wait.
 
 The session is done when the frontier is empty: every branch of the design tree visited, every call listed, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.

@@ -162,7 +162,9 @@ for (const trigger of ['auto', 'manual'] as const) {
     })
     await $.session.compact({ trigger, messages: MESSAGES })
     expect(compacted).toBe(1)
-    expect(written.get('/tmp/x/handoff-repo-20261106-123456.md')).toBe('# Handoff\npassword=[REDACTED]\n')
+    expect(written.get('/tmp/x/handoff-repo-20261106-123456.md')).toBe(
+      'Written 2026-11-06 12:34 UTC. Every claim below was true then and may have moved on: check branches, PRs and issues before acting on it.\n\n# Handoff\npassword=[REDACTED]\n',
+    )
     expect(logs).toEqual(['Handoff written before compaction: /tmp/x/handoff-repo-20261106-123456.md'])
   })
 }

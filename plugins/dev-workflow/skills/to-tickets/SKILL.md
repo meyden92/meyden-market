@@ -182,6 +182,8 @@ The project-wide values every ticket must keep, one line each with the exact val
 
 The tickets themselves are not listed in the epic body; they are its native sub-issues, and GitHub renders the list with a progress bar. A ticket added later is attached with `--add-sub-issue`, not written into the body.
 
-Once published, tell the user to `/clear` and run `/dev-workflow:implement <epic>`: it runs the whole epic on its own and comes back with a pull request.
-
 In both templates, avoid specific file paths or code snippets: they go stale fast; name modules, interfaces and symbols instead. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
+
+### 7. Hand over
+
+Tell the user to `/clear` and run `/dev-workflow:implement <epic>`: it runs the whole epic on its own and comes back with a pull request. For a single ticket, `/dev-workflow:implement <ticket>`.

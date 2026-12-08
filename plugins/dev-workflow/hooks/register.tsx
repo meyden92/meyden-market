@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 import type { CheckResult, Offer, Question } from '../types'
 import { CHECKS_PATH, fixPrompt, readChecks, runChecks, summary } from './checks'
-import { formatAge, handoffName, handoffPrompt, joinPath, newestHandoff, redact, repoName } from './handoff'
+import { formatAge, handoffHeader, handoffName, handoffPrompt, joinPath, newestHandoff, redact, repoName } from './handoff'
 import { answerText, parseQuestion, typedAnswer } from './interview'
 import { CACHE_MS, adrRows, contextFor, epicOfBranch, issueRows, loadIssues } from './issues'
 import { ledgerPath, ledgerStatus, summarizeLedger } from './ledger'
@@ -52,8 +52,9 @@ async function settleOffer($: EngineInterface, isRead: boolean) {
 async function writeHandoff($: EngineInterface, focus: string) {
   const reply = await $.model.fork({ prompt: handoffPrompt(focus) })
   if (!reply.isAnswered) return `No handoff before compaction: ${String(reply.reason)}`
-  const path = joinPath(await tempDir($), handoffName(repoName(await $.session.cwd()), await $.clock.now()))
-  await $.fs.write(path, redact(reply.text).text)
+  const now = await $.clock.now()
+  const path = joinPath(await tempDir($), handoffName(repoName(await $.session.cwd()), now))
+  await $.fs.write(path, handoffHeader(now) + redact(reply.text).text)
   return `Handoff written before compaction: ${path}`
 }
 

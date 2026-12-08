@@ -1,6 +1,6 @@
 # Fix loop and reports
 
-Part of `implement`. Read this before every fix round: the cap, the escalation and the ledger line each round writes do not survive compaction in your memory.
+Part of an epic run ([epic.md](epic.md)). Read this before every fix round: the cap, the escalation and the ledger line each round writes are here, and your memory of them may not survive compaction.
 
 ## A report that is not DONE
 
@@ -12,12 +12,12 @@ Part of `implement`. Read this before every fix round: the cap, the escalation a
   3. the ticket is too big: rule on a split, then brief and implement the parts one after the other under the ticket's own number;
   4. the ticket or spec is wrong: rule on the correction, ledger it, and carry it in the next dispatch.
 
-  Never send the same model back unchanged. When none of the four helps, the ticket is blocked: `Ticket #<t>: blocked — <reason>`, a comment on the ticket, and the run continues with the tickets that do not depend on it.
+  Each retry changes the context, the model or the ticket. When none of the four helps, the ticket is blocked: `Ticket #<t>: blocked — <reason>`, a comment on the ticket, and the run continues with the tickets that do not depend on it.
 
 ## Before the loop
 
-- **Minor findings** never enter the loop: one `Ticket #<t>: minor: <one-liner>` line each. The final review decides which of them get fixed.
-- **Brief-mandated findings**, and any finding that conflicts with what the ticket or spec requires, are yours to rule on with the spec as the authority. Ledger the ruling before you act on it, and never dispatch a fix that contradicts the ticket without one.
+- **Minor findings** go to the ledger, one `Ticket #<t>: minor: <one-liner>` line each, and stay out of the loop. The final review decides which of them get fixed.
+- **Brief-mandated findings**, and any finding that conflicts with what the ticket or spec requires, are yours to rule on with the spec as the authority. Ledger the ruling before you act on it; a fix that contradicts the ticket is dispatched only with its ruling.
 
 Everything else is an open finding and enters the loop.
 
@@ -30,13 +30,13 @@ A round is one fix dispatch plus one scoped re-review. Five rounds at most per t
 
 Every round:
 
-1. Record FIX_BASE: the HEAD the previous review saw. Shell variables do not survive between Bash calls, so write the sha literally.
+1. Record FIX_BASE: the HEAD the previous review saw.
 2. The implementer fixes, re-runs the covering tests and appends a fix report. Before the re-review, check the fix report holds the covering tests, the command and the output.
-3. Write `{ git log --oneline <FIX_BASE>..HEAD; git diff --stat <FIX_BASE>..HEAD; git diff -U10 <FIX_BASE>..HEAD; } > <W>/ticket-<t>-review-<r>.diff` and dispatch the re-review prompt with the still-open findings.
+3. Write the round's review package and dispatch the re-review prompt with the still-open findings.
 4. NOT ADDRESSED findings and new Critical or Important breakage in the fix diff stay open. "Outside scope" observations become `minor` lines.
 5. Write `Ticket #<t>: fix round <r>/5 (base <FIX_BASE sha7>, <x> addressed, <y> open)`.
 
-Never fix a finding yourself: your context stays free for coordination, and a fix you make skips review.
+Every fix goes through an implementer: your context stays free for coordination, and each fix gets its re-review.
 
 ## The cap
 

@@ -1,6 +1,6 @@
 # Dispatch prompts
 
-The five prompts `implement` sends to its subagents. Fill the `[PLACEHOLDERS]` (see the table in SKILL.md) and send the rest as written, with the model set explicitly (see the Models table in SKILL.md). A dispatch adds only what the files cannot hold: an interface or decision from an earlier ticket, your resolution of an ambiguity. It never carries the history of earlier tickets.
+The five prompts an epic run sends to its subagents. Fill the `[PLACEHOLDERS]` from the table in [epic.md](epic.md), set the model from its Models table, and send the rest as written. A dispatch adds only what the files cannot hold: an interface or decision from an earlier ticket, your resolution of an ambiguity; the ticket's files carry everything else.
 
 ## Brief writer
 
@@ -28,7 +28,7 @@ prompt: |
   - Every acceptance criterion and Review Focus item the ticket owns, each mapped to the test
     that proves it.
 
-  Do not implement anything. Do not start subagents.
+  Your output is the brief alone; the build and its review are other agents' work.
 
   Reply with no more than 10 lines: the brief path; the files touched; whether the brief holds
   complete test code; the implementer model you recommend (sonnet when the brief leaves no
@@ -60,12 +60,12 @@ prompt: |
   4. Read your own diff once before you report: everything in the brief done, nothing beyond
      it, names that say what things do, the codebase's existing patterns followed.
 
-  Do all of this yourself. Never start a subagent, and never one to review your work: the
-  review is scheduled after your report.
+  Do all of this yourself, in this context. The review is already scheduled after your report,
+  so a reviewer or helper you start would only duplicate it.
 
   If the brief needs a design decision it does not make, or you have read file after file
-  without getting clearer, stop and report BLOCKED or NEEDS_CONTEXT. Unsure work is worse than
-  none.
+  without getting clearer, stop and report BLOCKED or NEEDS_CONTEXT: an honest escalation
+  costs less than unsure work.
 
   Write your full report to [W]/ticket-[T]-report.md: what you built, files changed, the RED
   and GREEN evidence (command, relevant output) for each test cycle, the full-suite result,
@@ -101,11 +101,11 @@ prompt: |
 
   Read the diff file once; it is your view of the change. Look at code outside it only to
   check a concrete risk you can name (a changed contract, shared state), and name the risk and
-  what you checked. Do not change the working tree, the index or the branch. Do not start
-  subagents.
+  what you checked. Your review is read-only on the working tree, the index and the branch,
+  and you do it yourself, in this context.
 
-  Do not re-run the suite the report already ran. Run a focused test only when the code raises
-  a doubt no reported run answers. Warnings or noise in the reported test output are findings.
+  The report's test runs are the evidence for this code. Run a focused test only when the code
+  raises a doubt no reported run answers. Warnings or noise in the reported test output are findings.
   A rationale in the report ("kept simple on purpose") does not lower a finding's severity.
 
   Part 1, spec compliance, against the brief and the constraints:
@@ -142,8 +142,7 @@ For a ticket's fix round, `[REQUIREMENTS]` is `[W]/ticket-[T]-brief.md`, `[REPOR
 ```
 description: "Re-review [T], round [R]"
 prompt: |
-  You check whether a fix addressed the findings of an earlier review. Do not review anything
-  else.
+  You check whether a fix addressed the findings of an earlier review, and only that.
 
   Findings to check:
   [OPEN_FINDINGS]
@@ -157,7 +156,7 @@ prompt: |
   it does not. Report new Critical or Important breakage inside the fix diff. Anything you
   notice outside the fix diff goes under "Outside scope" and never counts as open.
 
-  Do not change the working tree. Do not start subagents. Reply with the verdict list only.
+  Your check is read-only, and you do it yourself. Reply with the verdict list only.
 ```
 
 ## Fix wave
@@ -181,7 +180,7 @@ prompt: |
   Commit per finding or per group of related findings, each message ending `Refs #<ticket>` for
   the ticket the code belongs to, or `Refs #[EPIC]` when it spans tickets.
 
-  Do all of this yourself; never start a subagent.
+  Do all of this yourself, in this context.
 
   Write your report to [W]/final-report.md: per finding, fixed (commit, covering tests, command,
   output) or contested (reason). Then reply with no more than 15 lines: status (DONE |
