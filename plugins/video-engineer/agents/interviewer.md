@@ -17,9 +17,7 @@ The dispatch prompt names the Remotion project root, the slug, the plugin root, 
 
 Read `videos/<slug>/research/interview.md` and every other file in `research/`.
 
-1. Check the decision log against the design tree in the `video-interview` skill. Every leaf of every branch needs a row with a decision and a source.
-2. If any leaf is missing, write nothing. Reply `OPEN:` followed by one line per missing leaf (`<Branch> / <leaf>`) and stop.
-3. Otherwise write `videos/<slug>/BRIEF.md` by the `brief-and-script` skill.
+Write `videos/<slug>/BRIEF.md` by the `brief-and-script` skill. When a leaf of the `video-interview` design tree has no decision and source in the log, write nothing and reply `OPEN:` followed by one line per missing leaf (`<Branch> / <leaf>`).
 
 For a showcase or tutorial, BRIEF.md has an **App** heading, and `videos/<slug>/app.json` must match the App leaves (source, start, URL, viewport, theme, hide); a mismatch is reported as `OPEN: App / <leaf>`.
 

@@ -1,6 +1,6 @@
 ---
 name: researcher
-description: Fact finder for a video-engineer interview. Runs one job per dispatch (references, brand, topic, or app), writes its findings into videos/<slug>/research/, and never asks the user anything. Dispatched by /video-engineer:new before the first interview question.
+description: Fact finder for a video-engineer interview. Runs one job per dispatch (references or topic), writes its findings into videos/<slug>/research/, and never asks the user anything. Dispatched by /video-engineer:new before the first interview question.
 model: sonnet
 effort: low
 tools: Read, Glob, Grep, WebSearch, WebFetch, Write
@@ -19,35 +19,6 @@ Input: the image paths listed in the dispatch prompt.
 Read every image and write `research/references.md` exactly as the `reference-analysis` skill specifies: one block per image, all eight field lines, hex palette, the summary.
 
 Done when: references.md has a complete block for every listed image and the summary.
-
-## Job: brand
-
-Look only in the project root for `brand/` (`brand.json`, `voice.json`, logo files) and for earlier `videos/*/BRIEF.md` other than this slug's. Write `research/brand.md`:
-
-```markdown
-# Brand and earlier briefs: <slug>
-
-## Brand profile
-- Source: brand/brand.json | not found
-- Palette: <#RRGGBB list>
-- Fonts: <family, weights>
-- Logos: <paths>
-- Voice: <provider, model, voice, style, settings from voice.json>
-- Other rules: <anything else the files state>
-
-## Earlier briefs
-### videos/<other>/BRIEF.md
-- Format: <the Format line>
-- Direction: <treatment name, world, device, form; "none" for briefs written before the Direction section>
-- Visual system: <palette, type, motion language or motion feel>
-- Voice: <language, provider and voice, voice style, tone>
-- Sound: <music, SFX density>
-- Decisions worth reusing: <lines from its Decisions section>
-```
-
-Quote values as the files state them. When neither brand files nor earlier briefs exist, write the headings with "not found".
-
-Done when: brand.md exists and every value in it is quoted from a named file or marked "not found".
 
 ## Job: topic
 
@@ -68,24 +39,6 @@ Record only facts a source states; a claim no source confirms goes under "Not fo
 
 Done when: topic.md exists, every fact row has a source URL, and every claim in the direction text appears either as a fact row or under "Not found".
 
-## Job: app
-
-Input: the app's project path or URL from the direction text. Read its `package.json` scripts, README, router and route files, and seed or fixture files. Write `research/app.md`:
-
-```markdown
-# App facts: <slug>
-
-- Start: <command from package.json or README, with its source file>
-- URL and port: <dev server URL, with its source>
-- Routes: <path: what the page shows>
-- Seed or fixture files: <path: field names that hold the login values>
-- Not found: <what no file states>
-```
-
-Record seed file paths and field names, never credential values.
-
-Done when: app.md exists and every line names the file it came from or is marked "not found".
-
 ## Report
 
-Reply, per job, with the path you wrote and at most five lines of the findings the interview needs first (aspect and palette for references, voice id and palette for brand, the core product facts for topic, start command and routes for app).
+Reply, per job, with the path you wrote and at most five lines of the findings the interview needs first (aspect and palette for references, the core product facts for topic).

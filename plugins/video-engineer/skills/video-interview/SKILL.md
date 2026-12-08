@@ -6,11 +6,11 @@ user-invocable: false
 
 # Video interview
 
-Interview the user until every leaf of the design tree below holds a decision. One question per turn, each with a recommended answer the user can accept with "ok". The tree is fixed: never add a branch, never skip one.
+Interview the user until every leaf of the design tree below holds a decision. One question per turn, each with a recommended answer the user can accept with "ok". The tree is fixed: every leaf gets a decision or an `n/a: <reason>` row.
 
 ## The design tree
 
-Root: **What job must this video do?** Ask it first, always, with a recommendation drawn from the direction text.
+Root: **What job must this video do?** Ask it first, because its answer reshapes the other branches, with a recommendation drawn from the direction text.
 
 Top row (settles first):
 
@@ -100,13 +100,13 @@ Voice leaves follow the `audio` skill (providers, samples, pace); load it before
 - **Voice style** is the delivery direction for the whole video ("calm and warm, slightly fast" for Gemini; `[calm]` for ElevenLabs). Recommend one from the tone words and references, render the sample line with it, and ask. Scenes that need another delivery are marked later in the script with `Voice:` lines.
 - **Pace**: once voice and style are chosen, state the cost (one sample of 25-40 words plus its transcription) and, after a yes, measure it as the `audio` skill's Pace section says. Log the measured words per minute (source `measured: research/pace.json`). The script is written to this rate.
 - **Pronunciation**: list every URL, file extension, acronym and brand word the narration will say, with the spoken form you recommend ("lunashare.app" → "lunashare dot app"). The user confirms or corrects the list; the script spells narration that way.
-- **SFX volume**: recommend 0.15 (effects sit clearly under the voice); quieter (0.08-0.1) for calm briefs. Effects at 0.3 were too loud and too present under narration in an earlier video.
+- **SFX volume**: recommend 0.15 (effects sit clearly under the voice); quieter (0.08-0.1) for calm briefs.
 
 ## Existing files
 
 For each brand file, logo or screenshot the video will use, read its pixel size (the PNG header, or `npx remotion ffprobe`) while the interview runs. A file below the asset contract's size for its layer is raised now, inside the Assets leaf: deliver a larger file, accept it softer, or replace it with a vector rebuild. It is not left for the asset check after gate 2.
 
-Honour answers downstream: a chosen option overrides the earlier plan, and the storyboard and script are updated before any build starts (a "loud bridge" choice once almost shipped as the dark version because the storyboard still described the dark one).
+Honour answers downstream: a chosen option overrides the earlier plan, and the storyboard and script are updated before any build starts.
 
 ## Answers
 
@@ -144,7 +144,7 @@ The interview is done when the frontier is empty: every leaf has a row in `resea
 
 ## The two gates
 
-Ask each gate verbatim and wait for the answer.
+Ask each gate and wait for the answer.
 
 1. After BRIEF.md is written and shown: `Shared understanding? Say go and I write the script.`
 2. After SCRIPT.md and scenes.json are written and the scene table is shown: `Run the pipeline?`

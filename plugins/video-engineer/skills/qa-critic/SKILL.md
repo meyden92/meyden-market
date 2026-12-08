@@ -4,7 +4,7 @@ description: The video-engineer QA rubric, covering ten scored axes, the hard-fa
 user-invocable: false
 ---
 
-<!-- upstream: Liamrjohnston/remotion-motion-graphics-skill skills/motion-graphics/references/visual-critic.md @ b860c7921f2220b9e2a84e815ba0ae7b10858f08 (MIT) — changes: eight motion-graphics axes replaced by ten long-form axes incl. richness, specificity and variety, hard-failure list rewritten for narrated Remotion videos (kept: neon/glow ban, essential content unreadable, major dead space; added: minTextPx, cut-off, simultaneous entrances, empty-beat timing; neon/glow ban made style-dependent; text-edge, collision, duplicate-word, flat accent fill, flash, near-black, placeholder, ghost, geometry, z-fight, typeface-family rules), pass rule kept (every score >= 8, average >= 8.5, no hard failure), critic output reshaped to the JSON below -->
+<!-- upstream: Liamrjohnston/remotion-motion-graphics-skill skills/motion-graphics/references/visual-critic.md @ b860c7921f2220b9e2a84e815ba0ae7b10858f08 (MIT) -->
 
 # QA critic rubric
 
@@ -84,7 +84,7 @@ Any one forces a fail whatever the scores are. Name the frame and what is visibl
 
 ## Pass rule
 
-Pass means no hard failure, every axis at 8 or above, and an average of 8.5 or above. The spec's bar is every axis at 8; the average of 8.5 is Liamrjohnston's added bar and is kept. The critic never lowers either, and no one else does either: a caller that wants a pass changes the video.
+Pass means no hard failure, every axis at 8 or above, and an average of 8.5 or above. The critic never lowers either, and no one else does either: a caller that wants a pass changes the video.
 
 ## Output contract
 

@@ -12,7 +12,46 @@ Work from the Remotion project root. The argument is the direction text (may be 
 
 ## Who does what
 
-You run the interview here, in the main conversation, because only the main conversation can talk to the user. Facts come from `researcher` agents running in the background, so the screenshots, brand files and web pages are read in their contexts and reach you only as the text files in `research/`. When the interview converges, the `interviewer` agent writes BRIEF.md and, after gate 1, SCRIPT.md and scenes.json, working from the decision log and the research folder alone. That keeps the drafting out of this conversation and proves the files carry every decision: anything missing from the log comes back as an open leaf instead of being filled from memory. After gate 2 the pipeline works from the three artefacts only, so nothing said in the interview leaks into the build.
+You run the interview here, in the main conversation, because only the main conversation can talk to the user. Facts come from `researcher` agents running in the background, so the screenshots and web pages are read in their contexts and reach you only as the text files in `research/`. The brand and app files you read yourself. When the interview converges, the `interviewer` agent writes BRIEF.md and, after gate 1, SCRIPT.md and scenes.json, working from the decision log and the research folder alone. That keeps the drafting out of this conversation and proves the files carry every decision: anything missing from the log comes back as an open leaf instead of being filled from memory. After gate 2 the pipeline works from the three artefacts only, so nothing said in the interview leaks into the build.
+
+## Brand and app facts
+
+Read these files directly in the main conversation. Quote values as the files state them; mark what no file states "not found". Record seed file paths and field names, never credential values.
+
+`research/brand.md`: look only in the project root for `brand/` (`brand.json`, `voice.json`, logo files) and for earlier `videos/*/BRIEF.md` other than this slug's. When neither exists, write the headings with "not found".
+
+```markdown
+# Brand and earlier briefs: <slug>
+
+## Brand profile
+- Source: brand/brand.json | not found
+- Palette: <#RRGGBB list>
+- Fonts: <family, weights>
+- Logos: <paths>
+- Voice: <provider, model, voice, style, settings from voice.json>
+- Other rules: <anything else the files state>
+
+## Earlier briefs
+### videos/<other>/BRIEF.md
+- Format: <the Format line>
+- Direction: <treatment name, world, device, form; "none" for briefs written before the Direction section>
+- Visual system: <palette, type, motion language or motion feel>
+- Voice: <language, provider and voice, voice style, tone>
+- Sound: <music, SFX density>
+- Decisions worth reusing: <lines from its Decisions section>
+```
+
+`research/app.md`: read the app's `package.json` scripts, README, router and route files, and seed or fixture files, from the project path or URL in the direction text.
+
+```markdown
+# App facts: <slug>
+
+- Start: <command from package.json or README, with its source file>
+- URL and port: <dev server URL, with its source>
+- Routes: <path: what the page shows>
+- Seed or fixture files: <path: field names that hold the login values>
+- Not found: <what no file states>
+```
 
 ## Steps
 
@@ -33,9 +72,9 @@ You run the interview here, in the main conversation, because only the main conv
 
 6. **Dispatch researchers** before the first interview question, all in the background, each with the project root (absolute), the slug and its job:
    - `references`, with the absolute paths in `research/refs/` (skip when there are none, and record References leaves from the user's answers instead).
-   - `brand`.
    - `topic`, with the direction text verbatim.
-   - `app`, with the direction text verbatim, for a showcase or tutorial.
+
+   Write `research/brand.md` and, for a showcase or tutorial, `research/app.md` yourself, in the formats under "Brand and app facts" above, while the researchers run.
 
 7. **Start the decision log.** Write `research/interview.md` with the header from the `video-interview` skill (direction verbatim, kind, mode).
 

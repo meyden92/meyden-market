@@ -27,13 +27,12 @@ Every frame keeps these, whatever the treatment:
 - On-screen text never restates the narration. It shows data, labels, UI and code.
 - Video assets use `<OffthreadVideo>`.
 - A frame renders the same every time: no `Math.random` (use `random(seed)`), no CSS transitions or animations, no `Date.now`.
-- Render, look at the frames, fix, render again: the `qa` skill runs that loop.
 
 ## Lyric and 3D rules
 
 - One lyric typeface for the whole video; vary weight, size, colour, animation and layout instead. Diegetic UI (HUD, counters, hashtags, tickers, status bars) may keep its own fonts.
 - Free lyric text sits on the picture with a soft dark shadow, not in a caption box. A container is allowed only where it is diegetic (a story sticker, a typed post field).
-- Unlit and past lyric words stay at 40 % brightness or more and must read on the background colour.
+- Unlit and past lyric words stay at 40-55 % brightness or more and must read on the background colour.
 - At most 3 full-frame white flashes per second.
 - 3D: synchronous postprocessing composer, textures decoded before the first WebGL frame, `--gl=angle`, z offset and `renderOrder` against z-fighting, static TTF for `TextGeometry`, fit text to measured width. Details in `remotion-core`.
 

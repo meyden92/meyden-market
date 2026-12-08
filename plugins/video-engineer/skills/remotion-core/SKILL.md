@@ -90,10 +90,9 @@ npx remotion ffprobe file.mp4
 
 - Render with `--gl=angle`. `@react-three/postprocessing` `EffectComposer` produced blank frames headless; build the `postprocessing` composer synchronously in the canvas setup and render it each frame.
 - Decode textures and load fonts before the first WebGL frame: hold a `delayRender` until every image is decoded and every font is parsed. A texture that is not ready draws black or stale.
-- Coplanar faces z-fight (a phone body front face against its screen draws black blocks): offset one by a small z and set `renderOrder`; transparent layers set `depthWrite={false}`.
-- `TextGeometry` needs a static TTF, not a variable font (a variable font gives the default weight). Re-measure the text and re-fit its size whenever the font changes; a wider font crops fixed-size text.
+- Coplanar faces z-fight: offset one by a small z and set `renderOrder`; transparent layers set `depthWrite={false}`.
+- `TextGeometry` needs a static TTF, not a variable font. Re-measure the text and re-fit its size whenever the font changes; a wider font crops fixed-size text.
 - Fit text to its measured width and line count; keep the bottom of any text at least 90 px above the frame edge.
-- One-off all-black stills happen; render the frame again before blaming the code.
 
 ## Determinism
 
@@ -108,4 +107,4 @@ A frame must depend only on the frame number and props. Rendering runs on severa
 - Components must not depend on frames rendering in order.
 - Pitfall: `em` in `gap`, `margin` and `padding` resolves against the font size of the element that sets the property, not its children. A `gap: 0.5em` on a container with a large `fontSize` (or inherited from the parent) spaces children by that size, whatever the children's own font size. Use px, or set `fontSize` on the element that owns the `gap`.
 
-Done when: every Remotion API used in the scene file appears in this reference or the cited doc page, trim props use the 4.0.537 names, and each determinism item above was checked against the file.
+Done when: every Remotion API used in the scene file appears in this reference or the cited doc page, and trim props use the 4.0.537 names.

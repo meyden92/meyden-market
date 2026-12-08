@@ -84,6 +84,6 @@ Run from the Remotion project root:
 node "${CLAUDE_PLUGIN_ROOT}/scripts/validate-manifest.mjs" <slug>
 ```
 
-It lists every violation with its JSON path and exits 1 on failure. Validate after every edit to scenes.json.
+It lists every violation with its JSON path and exits 1 on failure. Validate after a direct edit to scenes.json; sync-script validates its own writes.
 
 Done when: validate-manifest exits 0 for the slug.

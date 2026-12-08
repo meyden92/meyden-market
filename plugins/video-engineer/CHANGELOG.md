@@ -4,6 +4,25 @@ All notable changes to video-engineer.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [semver](https://semver.org).
 
+## [0.9.0] - 2026-12-08
+
+### Changed
+
+- `run` sends only the multi-file stages (`captions`, `build`, QA fixes) to the director; the
+  single-script stages run in the conversation. The director preloads `scene-manifest` only and
+  reads other skills by path when a stage names them.
+- `block-builder` no longer preloads `music-video`; its checks before a report are one pass over
+  stills at each shot's middle and camera extremes plus `tsc`.
+- `new` dispatches researchers for `references` and `topic` only; the conversation writes
+  `research/brand.md` and `research/app.md` itself.
+- The critic starts from the contact sheet and opens single frames per scene and wherever the
+  sheet or `flags.txt` points.
+- Generated images are checked once as a contact sheet. The build plan's default check is part of
+  its completion criterion. `direction` asks for three distinct treatments without noun and
+  sketch quotas.
+- Removed duplicated rules, incident anecdotes, intensifiers and a pointer to a folder watcher
+  that does not exist. The unlit-word brightness is 40-55 % everywhere.
+
 ## [0.8.1] - 2026-12-08
 
 ### Fixed

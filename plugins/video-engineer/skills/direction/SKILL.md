@@ -17,8 +17,8 @@ Read before writing anything: `research/topic.md` (the subject's materials, vern
 Write `videos/<slug>/research/directions.md`:
 
 1. **Default.** A table with one row per compared axis (World, Made of, Device, Form, Palette, Type, Motion, Signature, Density and pace) holding what a generic run of this plugin would make for this brief: typically a dark ground with a mesh gradient, a centred headline that rises in, Ken Burns stills, fade transitions, a list scene, a CTA card. This is the baseline the treatments leave.
-2. **Inventory.** List at least ten nouns from the subject's own world, taken from `topic.md`, the brief and the brand: the objects, materials, places, tools, rituals, documents and numbers the people in it touch every day. Worlds, devices and signature moments come from this list, not from habit.
-3. **Sketch five** one-line treatments; at least two of them use a device or form you write for this subject instead of a table row. What the user already said binds every sketch: the mood, the references, a look they rejected, a medium or a quality bar they asked for ("real 3D", "show our actual app"). A sketch that contradicts it is dropped, and the bold one is bold within it. Keep the **three that differ most**: no two kept treatments share a world, a device or a form. One is the subject done excellently in the expected way; one is the bold one you would not pick first, bold in the subject's own terms.
+2. **Inventory.** List the nouns from the subject's own world, taken from `topic.md`, the brief and the brand: the objects, materials, places, tools, rituals, documents and numbers the people in it touch every day. Worlds, devices and signature moments come from this list, not from habit.
+3. **Write three** one-line treatments; at least two of them use a device or form you write for this subject instead of a table row. What the user already said binds every treatment: the mood, the references, a look they rejected, a medium or a quality bar they asked for ("real 3D", "show our actual app"). A treatment that contradicts it is rewritten, and the bold one is bold within it. The three differ most: no two treatments share a world, a device or a form. One is the subject done excellently in the expected way; one is the bold one you would not pick first, bold in the subject's own terms.
 4. **Write each kept treatment** with every axis:
 
 | Axis | What it fixes |
@@ -36,7 +36,7 @@ Write `videos/<slug>/research/directions.md`:
 | Signature | the one scene where boldness is spent, and what happens there |
 | Density and pace | how full a frame is; cut rhythm |
 
-5. **Check against the default and the ledger.** Compare on the nine axes of the Default table; an axis the brand fixes (palette, type) is left out of both checks, and all nine count when nothing is fixed. Each treatment differs from the Default on at least four of the remaining axes, and from each of the last three fingerprints on at least half of world, device, form, palette, type and transitions that can be compared. Compare with the fingerprints that exist: fewer than three are compared as they are, a `null` direction field cannot be compared, and an empty ledger skips this half of the check (say so). Revise until both hold, and note under each treatment what changed.
+5. **Check against the default and the ledger.** Compare on the nine axes of the Default table; an axis the brand fixes (palette, type) is left out of both checks, and all nine count when nothing is fixed. Each treatment differs from the Default on at least four of the remaining axes, and from each of the last three fingerprints on at least half of world, device, form, palette, type and transitions that can be compared. Compare with the fingerprints that exist: fewer than three are compared as they are, a `null` direction field cannot be compared, and an empty ledger skips this half of the check (say so). Revise until both hold.
 
 ### Made of, by job
 

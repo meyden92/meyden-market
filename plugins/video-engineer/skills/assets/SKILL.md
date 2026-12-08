@@ -36,7 +36,7 @@ Run in the main conversation; the plugin's agents carry no MCP tools. Without th
 1. `node "${CLAUDE_PLUGIN_ROOT}/scripts/image-gen.mjs" plan <slug>` (add `--scene <id>` for one scene or block, `--force` to regenerate delivered assets). It prints one JSON line per image: `file`, `endpoint_id` and `input`, with the size taken from the asset's size rule. A non-zero exit names assets whose rule the model cannot reach: report them and stop.
 2. Price the lines (`get_pricing` for the endpoint), state the count and total, and ask once. Stop on a no and run `prompts` instead.
 3. Submit all lines in one `submit_jobs` call (`endpoint_id` and `input` exactly as printed), then `wait_for_jobs`. For each result run `node "${CLAUDE_PLUGIN_ROOT}/scripts/image-gen.mjs" save <slug> <file> --url <images[0].url>`. A failed job is reported, not resubmitted in a loop.
-4. Verify every image before use (generators have returned an image from another job and have added objects the prompt did not ask for): open it and confirm it shows what its prompt describes. Regenerate a failing image once (`plan --scene <id> --force`, that image's line only); if it fails again, report it.
+4. View the generated images once as a contact sheet and confirm each matches its prompt (generators have returned an image from another job and have added objects the prompt did not ask for). Regenerate a mismatch once (`plan --scene <id> --force`, that image's line only); if it fails again, report it.
 5. Run the `check` steps.
 
 If a shader prints the art in the render (a music-video look: halftone, pixel, linocut, watercolour, ...), prompt for plain art without that treatment and follow the look's art note in `music-video/references/kit.md`; otherwise the treatment prints twice.
@@ -47,4 +47,4 @@ If a shader prints the art in the render (a music-video look: halftone, pixel, l
 2. Exit 0: report the valid count.
 3. Exit 1: report each failure from the output (missing file, no alpha, too small, name) with the file path, and the fix: regenerate or replace the file at that path. Stop. Do not edit statuses, scales or the rule to make it pass, and do not pad, resize or upscale an image.
 
-Done when: `prompts` produced `asset-prompts.md` with one block per non-screenshot asset; `generate` and `check` ended with `validate-assets.mjs` exit 0 or a reported list of failing assets, and every generated image was viewed.
+Done when: `prompts` produced `asset-prompts.md` with one block per non-screenshot asset; `generate` and `check` ended with `validate-assets.mjs` exit 0 or a reported list of failing assets, and the generated images were viewed once as a contact sheet.

@@ -8,22 +8,16 @@ user-invocable: false
 
 Run from the Remotion project root. `<slug>` is the argument; if missing and `videos/` holds one project, use it. Needs `videos/<slug>/BRIEF.md`, `SCRIPT.md` and `scenes.json` from the `new` interview. The run asks the user nothing except the cost confirmation of the audio stage and on a hard failure from the table below (see Escalation).
 
-Each stage is an existing skill or script. Do the work through the `video-engineer:director` agent so this context stays small, except image generation and the audio stage: they call MCP tools or skills that must run in the conversation that owns the video, so they run here. Its prompt contains the slug, the absolute project root, the absolute plugin root `${CLAUDE_PLUGIN_ROOT}`, the plugin data folder `${CLAUDE_PLUGIN_DATA}` and the stage list. The critic is dispatched here, not by the director, because the director's tools do not include the Agent tool.
+Each stage is an existing skill or script. Use the `video-engineer:director` agent for the multi-file stages (`captions`, `build`, QA fixes). Run the single-script stages (`sync-script`, `capture`, asset `prompts`, `render`, `cut`) here directly, together with image generation and the audio stage, which call MCP tools or skills that must run in the conversation that owns the video. The director prompt contains the slug, the absolute project root, the absolute plugin root `${CLAUDE_PLUGIN_ROOT}`, the plugin data folder `${CLAUDE_PLUGIN_DATA}` and the stage list. The critic is dispatched here, not by the director, because the director's tools do not include the Agent tool.
 
 ## Music videos
 
 A project with `blocks.json` (a song and `lyrics.txt`) instead of `SCRIPT.md` is a music video. Do not use the order below; load the `music-video` skill and follow it (scaffold from `templates/music/`, compositions `<slug>`, `<slug>-upto`, `<slug>-<blockId>`). It is interactive (the user chooses looks, approves paid calls and reviews stills), so the "asks the user nothing" rule above does not apply to it.
 
-## Process rules
-
-- Visual choices are tested on rendered stills (2 or 3 options, same frame) before building.
-- On request, render a WIP preview.
-- Studio stays open while the video is being built and fixed, so the user can preview in real time (see Studio).
-
 ## Order
 
 1. **Short-circuit.** If `out/final.mp4` is newer than `SCRIPT.md` and `scenes.json`, and each cut in `meta.cuts` has its file (`final-9x16.mp4`, `final-1x1.mp4`) newer than `final.mp4`, report that everything is current and stop.
-2. **Phase A, director:**
+2. **Phase A, here:**
    1. `sync-script`: only if `SCRIPT.md` is newer than `scenes.json`: `node "${CLAUDE_PLUGIN_ROOT}/scripts/sync-script.mjs" <slug>`. It keeps durations of scenes whose narration did not change.
    2. `capture`: only when a scene has `capture`: `node "${CLAUDE_PLUGIN_ROOT}/scripts/capture.mjs" <slug>` (reuses unchanged scenes; log in `research/app.log`). It sets the capture assets to `delivered`.
    3. `assets`: `prompts` (always, it is cheap).
@@ -35,7 +29,7 @@ A project with `blocks.json` (a song and `lyrics.txt`) instead of `SCRIPT.md` is
    1. `captions`: skip when no scene has `captions: true`; the script skips scenes whose audio did not change.
    2. `build`.
 6. **QA, here:** skip when `out/qa-passed` exists and nothing under `SCRIPT.md`, `public/` or `src/videos/<slug>/` is newer than it (`find ... -newer`). Otherwise loop at most 3 rounds, following the `qa` skill, with one change: the critic dispatch and the `scenes.json` write are done here; the fixes are done by the director (prompt: slug, paths and the critic JSON, "apply the fixes"). On a pass, `touch videos/<slug>/out/qa-passed`.
-7. **Phase B, director:** `render` (incremental by hash), then one `cut` per entry of `meta.cuts` (`9:16` and `1:1`).
+7. **Phase B, here:** `render` (incremental by hash), then one `cut` per entry of `meta.cuts` (`9:16` and `1:1`).
 8. **Stop Studio** (see Studio), and record the finished video for the next one's direction: `node "${CLAUDE_PLUGIN_ROOT}/scripts/fingerprint.mjs" add <slug> --data "${CLAUDE_PLUGIN_DATA}"`.
 9. Report: stages run and skipped, QA score and rounds, output paths and durations, entries added to `research/decisions.md`, and the music licence note if the brief names ads or broadcast.
 

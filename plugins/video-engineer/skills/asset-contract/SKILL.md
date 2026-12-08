@@ -63,7 +63,7 @@ When the user drops files into `public/img/` by hand, run the check; the validat
 - Background prompts leave the area where on-screen text sits visually calm.
 - One asset per prompt.
 - When a shader prints the art in the render (a music-video look), ask for plain art: none of the look's own treatment words (halftone, riso, dots, pixel, linocut, watercolour, ...) in the prompt. The shader would print the treatment twice.
-- Name only what the image shows. Generators add unrequested objects; look at every result.
+- Name only what the image shows. Generators add unrequested objects; check the results once as a contact sheet.
 
 ## Validation
 
@@ -81,4 +81,4 @@ It checks existence, real PNG structure, name, alpha, size per layer and that no
 
 Extruded 3D text (`TextGeometry`) needs a static TTF. A variable font loads its default instance, which is the wrong weight. Keep the TTF in `public/fonts/` and load it once; 2D text uses `@remotion/google-fonts`.
 
-Done when: every asset has a status, `validate-assets.mjs` exits 0, `asset-report.md` lists no failure, and each image was viewed and matches its prompt.
+Done when: every asset has a status, `validate-assets.mjs` exits 0, `asset-report.md` lists no failure, and the images were viewed once as a contact sheet and match their prompts.

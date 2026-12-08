@@ -32,7 +32,7 @@ one sung line per text line, in sung order
 - **minTextPx.** Smallest lyric or headline text height in full-resolution pixels (default 48 at 1080p); the critic checks against it.
 - **Materials.** Each element that must read as something real (water, fire, glass, sky, skin): what it must look like, and the reference still or plate it is built from. A procedural stand-in needs the lead's sign-off on a still.
 - **Lyric typeface.** ONE family for every lyric in the video, the treatment's. Variety only by weight, size, colour, animation, layout. Diegetic UI (HUD, counters, tickers) may use its own fonts.
-- **Lyric treatment.** Where the device puts the words in the world; free text with a soft dark shadow where they sit over the picture, no caption boxes. Boxes only where the world has them (sticker, post field). Unlit/past words stay at 38-55 % brightness or more.
+- **Lyric treatment.** Where the device puts the words in the world; free text with a soft dark shadow where they sit over the picture, no caption boxes. Boxes only where the world has them (sticker, post field). Unlit/past words stay at 40-55 % brightness or more.
 - **Refrain.** What the refrain becomes in the treatment (written, carved, rolled, sung by a figure, extruded type with its materials); no ghost copies.
 - **Music mapping.** `low` -> camera kicks, stamps; `mid` -> glow, scroll; `high` -> particles, jitter; `vocalOnsets` and word starts -> word entrances. Cuts sit on downbeats only.
 - **Motion intensity** follows section energy; record the user's choices (for example "loud bridge: bright, chaotic, peaking") here, and update this file when a choice changes.
