@@ -2,7 +2,7 @@
 
 Issues and specs for this repo live as GitHub issues.
 
-**If the `github-flow:github` skill is available, invoke it before any tracker operation and follow its rules** — it carries the organisation's issue lifecycle, pull-request conventions, and non-interactive `gh` usage, and it overrides the conventions below wherever they disagree. The conventions below are the fallback for when that skill is not installed.
+If the `github-flow:github` skill is available, use it for tracker operations — it carries the organisation's issue lifecycle, pull-request conventions, and non-interactive `gh` usage, and it overrides the conventions below wherever they disagree. The conventions below are the fallback for when that skill is not installed.
 
 Use the [`gh`](https://cli.github.com/) CLI (2.94+ for sub-issue and dependency flags) for all operations.
 

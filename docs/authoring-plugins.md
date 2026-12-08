@@ -106,6 +106,8 @@ disallowedTools: Write, Edit
 System prompt.
 ```
 
+Set `maxTurns` only to cap runaway cost, sized for the task; a cap that is hit returns partial work.
+
 Supported frontmatter: `name`, `description`, `model`, `effort`, `maxTurns`, `tools`,
 `disallowedTools`, `skills`, `memory`, `background`, `isolation` (only `"worktree"`).
 
