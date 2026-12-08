@@ -53,6 +53,9 @@ def parse_frontmatter(text):
             val = m.group(2).strip()
             if val.startswith("[") and val.endswith("]"):
                 fields[current_key] = [v.strip().strip("'\"") for v in val[1:-1].split(",") if v.strip()]
+            elif re.match(r"^[>|][+-]?[0-9]?$", val):
+                # Block scalar indicator (`>-`, `|`): the value is the indented lines below.
+                fields[current_key] = ""
             else:
                 fields[current_key] = val.strip("'\"") if val else ""
         else:

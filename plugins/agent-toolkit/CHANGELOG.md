@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.3
+
+- The validators' frontmatter parser reads YAML block scalars (`description: >-`); it kept the
+  `>-` as text, so `quick_validate.py` rejected `mods` for an angle bracket it does not contain.
+- The `create-plugin` description names the plugin directory without a `<name>` placeholder, which
+  the no-angle-brackets rule for descriptions rejected.
+
 ## 0.9.2
 
 - The `mods` description and `when_to_use` fit the 1536-character skill listing; the hooks module
