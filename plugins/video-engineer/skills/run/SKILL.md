@@ -8,7 +8,7 @@ user-invocable: false
 
 Run from the Remotion project root. `<slug>` is the argument; if missing and `videos/` holds one project, use it. Needs `videos/<slug>/BRIEF.md`, `SCRIPT.md` and `scenes.json` from the `new` interview. The run asks the user nothing except the cost confirmation of the audio stage and on a hard failure from the table below (see Escalation).
 
-Each stage is an existing skill or script. Do the work through the `video-engineer:director` agent so this context stays small, except image generation and the audio stage: they call MCP tools or skills that must run in the conversation that owns the video, so they run here. Its prompt contains the slug, the absolute project root, the absolute plugin root `${CLAUDE_PLUGIN_ROOT}`, the plugin data folder `${CLAUDE_PLUGIN_DATA}` and the stage list. The critic is dispatched here, not by the director, because subagents cannot start subagents.
+Each stage is an existing skill or script. Do the work through the `video-engineer:director` agent so this context stays small, except image generation and the audio stage: they call MCP tools or skills that must run in the conversation that owns the video, so they run here. Its prompt contains the slug, the absolute project root, the absolute plugin root `${CLAUDE_PLUGIN_ROOT}`, the plugin data folder `${CLAUDE_PLUGIN_DATA}` and the stage list. The critic is dispatched here, not by the director, because the director's tools do not include the Agent tool.
 
 ## Music videos
 

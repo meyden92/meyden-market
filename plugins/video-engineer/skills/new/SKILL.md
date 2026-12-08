@@ -3,6 +3,7 @@ name: new
 description: Start a new video. Asks what kind of video it is (narrated explainer or promo, app showcase or tutorial, lyric music video), then runs the matching interview and pipeline, loading the stage skills itself.
 argument-hint: "[direction] [--roast]"
 disable-model-invocation: true
+background: false
 ---
 
 # New video

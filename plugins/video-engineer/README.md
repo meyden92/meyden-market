@@ -33,7 +33,7 @@ The build follows the chosen treatment: the hook, the signature scene and every 
 
 A video of kind showcase or tutorial shows a running app. `/video-engineer:new` asks for the app source, how to start it, how to log in, the features to show in order, the viewport and theme, and what to hide, then writes `videos/<slug>/app.json`. You choose the cursor, highlight and zoom from rendered stills.
 
-Pipeline order: sync-script, capture, assets, voice, sound, captions, build, QA, render. Voice and sound run in the main conversation, because they call MCP tools.
+Pipeline order: sync-script, capture, assets, voice, sound, captions, build, QA, render. Voice and sound run in the main conversation, because they call MCP tools and the plugin's agents carry none.
 
 1. `scripts/capture.mjs <slug>` starts the app (or reuses one that answers), logs in once, runs each scene's `Capture:` steps and writes `public/img/<id>-<shot>.png` or `public/video/<id>-<shot>.webm` plus the element boxes in `public/capture/<id>.json`. Unchanged scenes are skipped. The app log is `videos/<slug>/research/app.log`.
 2. Scenes of type `screenshot` with `Steps:` animate a cursor, clicks, typed text, highlights, callouts, badges and zooms over the capture; `screencast` plays a recording. Steps are anchored to spoken words, whose times come from the voice stage (`public/audio/<id>.words.json`).
@@ -85,11 +85,11 @@ Generic sound effects (clicks, typing, whooshes, pops, chimes, ...) are generate
 
 The plugin needs no API keys: images and audio go through the MCP servers connected in Claude Code. Its one setting is the sound library folder (`/plugin` → video-engineer → configure).
 
-The plugin is a mod (tested with Claude Code 2.1.296). On session start it exports the sound library folder as `VIDEO_ENGINEER_SFX_LIBRARY`; scripts read only the environment. `claude plugin validate` reports:
+The plugin is a mod and needs Claude Code 2.1.301 or later (`engines` in `plugin.json`). On session start it exports the sound library folder as `VIDEO_ENGINEER_SFX_LIBRARY`; scripts read only the environment. When Claude Code refuses that write, a toast names the reason. `claude plugin validate` reports:
 
 ```
 hooks: session.start
-calls: $.env.set
+calls: $.env.set, $.ui.toast
 env writes: VIDEO_ENGINEER_SFX_LIBRARY
 ```
 

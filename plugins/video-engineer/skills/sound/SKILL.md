@@ -6,7 +6,7 @@ user-invocable: false
 
 # Sound
 
-Run in the main conversation from the Remotion project root; the MCP calls are not available to subagents. `<slug>` is the video; if it is not clear, use the only directory under `videos/` or ask which one. Load the `audio` skill first: it has the call flow, the cost rule and the sound library rules.
+Run in the main conversation from the Remotion project root; the plugin's agents carry no MCP tools. `<slug>` is the video; if it is not clear, use the only directory under `videos/` or ask which one. Load the `audio` skill first: it has the call flow, the cost rule and the sound library rules.
 
 1. Check that every scene has a non-null `audio.durationSec`. If not, run the `voice` skill first; music length depends on it.
 2. If `meta.sound.sfxDensity` is not `none`: list the library (`node "${CLAUDE_PLUGIN_ROOT}/scripts/sfx-library.mjs" list --data "${CLAUDE_PLUGIN_DATA}/sfx"`) and, for every SFX prompt a library sound covers, change that line in SCRIPT.md to `lib:<id>` and run `sync-script.mjs <slug>`. Then run `node "${CLAUDE_PLUGIN_ROOT}/scripts/audio.mjs" plan <slug> sfx --data "${CLAUDE_PLUGIN_DATA}/sfx"`; add `--loop` and `--duration <s>` only for ambience beds. It copies the library sounds, including the shared UI click and typing sounds when a scene clicks or types.

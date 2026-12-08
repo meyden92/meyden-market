@@ -4,6 +4,19 @@ All notable changes to video-engineer.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [semver](https://semver.org).
 
+## [0.8.1] - 2026-12-08
+
+### Fixed
+
+- The render guard (`guard-render.mjs`) blocks the render when it crashes or times out (`"onFailure": "block"`), instead of letting a render with unmeasured audio through.
+- A refused `$.env.set` of `VIDEO_ENGINEER_SFX_LIBRARY` shows a toast with the reason; it failed silently before (the result carries `{ deny }` from Claude Code 2.1.301).
+- The voice, sound, assets and run skills no longer say that subagents cannot use MCP tools or start subagents. Both limits come from the plugin's agents' `tools:` lists, and the text now says so.
+
+### Changed
+
+- `engines["claude-code"]` requires 2.1.301 or later.
+- The `new` skill sets `background: false`, so it stays in the conversation where Claude Code offers "Run in background" for a running skill (2.1.337).
+
 ## [0.8.0] - 2026-11-06
 
 ### Added

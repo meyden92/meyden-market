@@ -31,7 +31,7 @@ The text block is the sheet, a blank line, then the prompt, so it can be pasted 
 
 ## generate
 
-Run in the main conversation; the fal MCP calls are not available to subagents. Without the fal MCP, run `prompts` and stop.
+Run in the main conversation; the plugin's agents carry no MCP tools. Without the fal MCP, run `prompts` and stop.
 
 1. `node "${CLAUDE_PLUGIN_ROOT}/scripts/image-gen.mjs" plan <slug>` (add `--scene <id>` for one scene or block, `--force` to regenerate delivered assets). It prints one JSON line per image: `file`, `endpoint_id` and `input`, with the size taken from the asset's size rule. A non-zero exit names assets whose rule the model cannot reach: report them and stop.
 2. Price the lines (`get_pricing` for the endpoint), state the count and total, and ask once. Stop on a no and run `prompts` instead.

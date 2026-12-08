@@ -6,7 +6,7 @@ user-invocable: false
 
 # Voice
 
-Run in the main conversation from the Remotion project root; the MCP calls are not available to subagents. `<slug>` is the video; if it is not clear, use the only directory under `videos/` or ask which one. Load the `audio` skill first: it has the providers, the call flow and the cost rule.
+Run in the main conversation from the Remotion project root; the plugin's agents carry no MCP tools. `<slug>` is the video; if it is not clear, use the only directory under `videos/` or ask which one. Load the `audio` skill first: it has the providers, the call flow and the cost rule.
 
 1. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/audio.mjs" plan <slug> tts`. Nothing to generate: continue at step 4.
 2. Price the printed lines and the Scribe calls, state the total and ask. Stop on a no.
