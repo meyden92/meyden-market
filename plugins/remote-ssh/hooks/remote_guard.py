@@ -159,7 +159,10 @@ def main():
         payload = json.load(sys.stdin)
     except Exception:
         return NO_OP
-    if not isinstance(payload, dict) or payload.get("tool_name") != "Bash":
+    # Claude Code 2.1.314+ runs Bash-matching hooks on the Monitor tool's shell
+    # commands too, so the host pin and the other checks hold for a watch as well.
+    tool = payload.get("tool_name") if isinstance(payload, dict) else None
+    if tool not in ("Bash", "Monitor"):
         return NO_OP
 
     tool_input = payload.get("tool_input")
@@ -215,7 +218,8 @@ def main():
         return 0
 
     # `timeout N ...` bounds an otherwise unbounded command, so it is allowed.
-    bounded = re.search(r"\btimeout\s+\d", cmd)
+    # A Monitor watch streams by design and ends at its own deadline.
+    bounded = tool == "Monitor" or re.search(r"\btimeout\s+\d", cmd)
     for pattern, why in HANGS:
         hit = re.search(pattern, cmd, re.IGNORECASE)
         if hit and not bounded:

@@ -116,11 +116,11 @@ This is the failure that ruins a session: a command that waits for a human hangs
   REMOTE
   ```
 - Use the batch form of anything that would page or redraw: `journalctl --no-pager -n 200`, `systemctl status --no-pager nginx`, `top -b -n1`, `ps aux`, `apt-get -y`. Editors, `less`, and bare `top` have no batch form, so read files with `cat`, and change them by writing the new content through a heredoc.
-- Bound anything that streams. `tail -f` and `journalctl -f` never return; use `-n <count>`, or `timeout 20 ...` when the user genuinely wants to watch.
+- Bound anything that streams. `tail -f` and `journalctl -f` never return; use `-n <count>`. When the user genuinely wants to watch, run the follow command through the Monitor tool, which streams each line as an event and ends at its own deadline, or wrap it in `timeout 20 ...`.
 - Leave `-t` off. The TTY it allocates is exactly what lets remote programs go interactive.
 - Use `sudo -n` so a password prompt fails loudly instead of hanging. If the probe reported that sudo needs a password, say so and ask the user to run that step, since entering their password is not something to automate.
 
-A hook enforces the rules above rather than trusting them to be remembered: it runs on every Bash command, denies the hang-inducing and host-key-silencing forms, and routes destructive ones to a confirmation prompt. It fires whether or not this skill loaded, so a denial is the guard working, not a permissions glitch; read its reason and use the batch form it names.
+A hook enforces the rules above rather than trusting them to be remembered: it runs on every Bash command and every Monitor watch, denies the hang-inducing and host-key-silencing forms, and routes destructive ones to a confirmation prompt. It fires whether or not this skill loaded, so a denial is the guard working, not a permissions glitch; read its reason and use the batch form it names.
 
 ## A changed host key is a signal
 
