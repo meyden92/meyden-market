@@ -8,9 +8,9 @@ import re
 from pathlib import Path
 
 try:  # imported as part of the scripts package
-    from scripts.validate_skill import parse_frontmatter
+    from scripts.validate_skill import FOREIGN_FIELDS, KNOWN_FIELDS, parse_frontmatter
 except ImportError:  # run directly: python3 quick_validate.py <skill-dir>
-    from validate_skill import parse_frontmatter
+    from validate_skill import FOREIGN_FIELDS, KNOWN_FIELDS, parse_frontmatter
 
 def validate_skill(skill_path):
     """Basic validation of a skill"""
@@ -27,8 +27,9 @@ def validate_skill(skill_path):
     if error:
         return False, error
 
-    # Define allowed properties
-    ALLOWED_PROPERTIES = {'name', 'description', 'license', 'allowed-tools', 'metadata', 'compatibility'}
+    # Claude Code's documented fields (references/frontmatter.md) plus the
+    # agentskills.io fields it ignores; validate_skill.py owns both sets.
+    ALLOWED_PROPERTIES = KNOWN_FIELDS | FOREIGN_FIELDS
 
     # Check for unexpected properties (excluding nested keys under metadata)
     unexpected_keys = set(frontmatter.keys()) - ALLOWED_PROPERTIES

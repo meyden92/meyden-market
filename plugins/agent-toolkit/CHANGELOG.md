@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.1
+
+- **create-skill.** `quick_validate.py`, which `package_skill.py` runs before packaging, accepts
+  every field `frontmatter.md` documents (`when_to_use`, `argument-hint`, `context`,
+  `user-invocable` and the rest) instead of rejecting them. It takes its field list from
+  `validate_skill.py`, so the two validators agree; unknown fields are still rejected.
+
 ## 0.9.0
 
 The writing guidance follows Anthropic's "Unhobbling agent harnesses" (December 2026): a skill
