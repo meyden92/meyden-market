@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4
+
+- `hooks/pr_guard.py` is executable, so `check_plugin.py` passes.
+
 ## 0.1.3
 
 - Rules read at normal volume: no "ruins a session", "house rules, not suggestions" or
