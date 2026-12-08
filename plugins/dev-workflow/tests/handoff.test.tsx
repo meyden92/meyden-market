@@ -127,9 +127,11 @@ test('/clear offers a handoff written just before it', async ($, on) => {
   mock.env(on, { TMPDIR: '/tmp/x' })
   mock.store(on, {})
   on('fs.list', () => ({ value: [file('handoff-repo-20261106-123400.md', 60_000)] }))
-  on('classic.SessionStart', () => ({}))
+  on('session.cwd', () => ({ value: '/work/repo' }))
+  // Only the engine binds a conversation, so the test's bottom can only refuse the swap
+  on('session.load', () => ({ skip: 'no conversation in a test' }))
   on('ui.render', () => ({ type: 'Text', props: {}, children: ['drawn by Claude Code'] }))
-  await $.classic.SessionStart({ source: 'clear', cwd: '/work/repo' })
+  await $.session.load({ messages: [] })
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: 'Handoff from 1 min ago: handoff-repo-20261106-123400.md' })).toBeDefined()
 })

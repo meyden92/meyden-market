@@ -1,6 +1,7 @@
 ---
 name: interview
 description: Interview the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, sharpen a plan through structured questioning, or asks to be interviewed about a decision.
+background: false
 ---
 
 ## Project rules

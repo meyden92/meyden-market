@@ -143,11 +143,13 @@ export const register: Register = on => {
     return next(e)
   })
 
-  // /clear and /resume reset $.state without firing session.start
-  on('classic.SessionStart', { source: ['clear', 'resume'] }, async ($, e, next) => {
-    await findOffer($, e.cwd)
+  // /clear, /resume, /branch and /rewind reset $.state without firing session.start.
+  // A refused load keeps the state, so refreshing after it changes nothing
+  on('session.load', async ($, e, next) => {
+    const result = await next(e)
+    await findOffer($, await $.session.cwd())
     void showLedger($)
-    return next(e)
+    return result
   })
 
   on('session.compact', async ($, e, next) => {

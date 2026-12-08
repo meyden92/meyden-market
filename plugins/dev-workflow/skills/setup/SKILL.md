@@ -2,6 +2,7 @@
 name: setup
 description: Onboarding and per-repo setup for the meyden dev-workflow skills. It checks the session is running on a model strong enough, probes the machine (skill runtime, Claude Code and marketplace wiring, GitHub access, and whether the repo's language server actually answers), offers the safe fixes, scaffolds this repo's GitHub issue tracker, label vocabulary and domain doc layout, then reads back how the developer has been working and hands over the workflow. Run once per repo, and again on a new machine or when something that worked has stopped.
 disable-model-invocation: true
+background: false
 ---
 
 # Setup meyden dev-workflow skills

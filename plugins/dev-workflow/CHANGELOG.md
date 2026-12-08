@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.15.2
+
+- The handoff offer and the epic ledger line come back after `/clear`, `/resume`, `/branch` and
+  `/rewind` through the `session.load` event (Claude Code 2.1.333), which replaces the
+  `classic.SessionStart` hook that covered only `/clear` and `/resume`.
+- `interview` and `setup` set `background: false`, so they stay in the conversation where Claude
+  Code offers "Run in background" for a running skill (2.1.337).
+- `engines["claude-code"]` requires 2.1.333 or later.
+
 ## 0.14.0
 
 Ported from upstream `mattpocock/skills` 1.3.2 and later.
