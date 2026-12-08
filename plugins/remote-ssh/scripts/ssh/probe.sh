@@ -52,7 +52,7 @@ say "uptime"   "$(uptime 2>/dev/null | sed 's/^ *//')"
 if sudo -n true 2>/dev/null; then
   say "sudo" "passwordless"
 elif command -v sudo >/dev/null 2>&1; then
-  say "sudo" "PRESENT BUT NEEDS A PASSWORD -- ask the user to run privileged steps"
+  say "sudo" "present but needs a password -- ask the user to run privileged steps"
 else
   say "sudo" "not installed"
 fi

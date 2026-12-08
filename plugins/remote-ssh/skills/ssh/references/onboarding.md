@@ -5,10 +5,10 @@ Read this when the user names a target that has no `Host` block. The goal is a w
 ## First, confirm it really is unconfigured
 
 ```bash
-ssh -G <name> | head -3
+meyden-ssh pin <name>
 ```
 
-If `hostname` comes back as the alias unchanged, no `Host` block matched and the name is not configured. If it resolves to something real, the host *is* configured and this is a connection problem instead: read [troubleshooting.md](troubleshooting.md).
+It reports whether a `Host` block applies. If one does, this is a connection problem instead: read [troubleshooting.md](troubleshooting.md).
 
 Check `~/.ssh/config` for `Include` lines before concluding; hosts often live in an included fragment.
 

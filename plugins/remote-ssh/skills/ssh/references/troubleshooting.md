@@ -18,7 +18,7 @@ Read the **first** thing that went wrong, not the last line. The final message i
 | :-- | :-- | :-- |
 | `Connection timed out` | Packets dropped by a firewall, a security group, a VPN that isn't up, or a wrong address | `nc -z -w5 <host> <port>`; compare `ssh -G` hostname against what the user expects |
 | `Connection refused` | Reached the host, nothing listening on that port | Try the real port; the host is up, so the daemon is down or on a non-standard port |
-| `Could not resolve hostname` | DNS, or an alias that isn't in any config | `ssh -G <target>`; if hostname echoes the alias unchanged, no `Host` block matched |
+| `Could not resolve hostname` | DNS, or an alias that isn't in any config | `meyden-ssh pin <target>` reports whether a `Host` block applies |
 | `Permission denied (publickey)` | Key not offered, not authorized, or wrong username | See below |
 | `Permission denied (publickey,password)` | Same, but the server would take a password, which BatchMode correctly refuses to supply | Ask the user to authenticate once interactively, or install the key |
 | `Too many authentication failures` | The agent offered many keys; the server cut the connection after ~6 | Add `-o IdentitiesOnly=yes -i <the right key>` |
@@ -50,7 +50,3 @@ ssh -o BatchMode=yes -o ConnectTimeout=10 <bastion> true
 ```
 
 If that works and the full target doesn't, the failure is bastion → target: the bastion's own network reach, or its lack of the key needed for the second hop. Prefer `ProxyJump` over agent forwarding, since forwarding exposes the agent to anyone with root on the bastion.
-
-## Once it works again
-
-Re-run the probe. It reopens the multiplexed master, and a connection that just came back for an unclear reason is worth re-confirming before you make changes over it.

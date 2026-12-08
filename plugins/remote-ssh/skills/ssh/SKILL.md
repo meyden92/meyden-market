@@ -24,7 +24,7 @@ Current session state:
 
 ## Pin the host (argument: `$ARGUMENTS`)
 
-If an argument was passed, that is the host for this whole session. Run this **first, before anything else**:
+If an argument was passed, that is the host for this whole session. Pin it before other verbs:
 
 ```bash
 meyden-ssh pin $ARGUMENTS
@@ -38,7 +38,7 @@ Once pinned, the machine is settled and stays settled: every verb below acts on 
 
 **The pin names a machine, not a spelling.** `meyden-ssh pin` records the alias you gave it and, alongside it, the `HostName` that alias resolves to; the guard compares that resolved name. So a session pinned to `app1` accepts a command written against `app1.example.com`, and a skill that hardcodes one name works on a colleague's laptop where `~/.ssh/config` calls the same box something else. `meyden-ssh status` prints the resolved machine whenever it differs from the alias, so what the guard enforces is always visible.
 
-The deliberate consequence: **two aliases pointing at one machine with different accounts count as one target.** `Host prod` as `deploy@box` and `Host prod-root` as `root@box` are the same machine to the pin, and a session pinned to either accepts commands naming the other. That matches what the pin promises, one session, one machine, but it does not police which account you land on. Connections still use the alias as typed, so each block's own `User` and `IdentityFile` apply; the pin simply does not treat the account as part of the target's identity. Where that distinction matters, keep the accounts in separate sessions.
+**Two aliases pointing at one machine with different accounts count as one target.** `Host prod` as `deploy@box` and `Host prod-root` as `root@box` are the same machine to the pin. Connections still use the alias as typed, so each block's own `User` and `IdentityFile` apply, but the pin does not police which account you land on. Where that matters, keep the accounts in separate sessions.
 
 With no argument, nothing is pinned; resolve the target as below, and offer to pin it if the session is going to stay on one machine.
 
@@ -71,7 +71,7 @@ Each verb applies `BatchMode`, a connect timeout and connection multiplexing, an
 | New machine | `meyden-ssh new-host <alias> <user>@<host> [port]`, dry run, then `--write` |
 | Where am I pointed? | `meyden-ssh status` · release it with `meyden-ssh unpin` |
 
-Single-quote the remote command. Double quotes let the *local* shell expand variables and command substitutions before ssh ever sees them, so a path built from a variable silently becomes the local one.
+Reads can also go through `meyden-ssh run`.
 
 Raw `ssh` remains available for things no verb covers; the rules below still apply to it, and the hook enforces them.
 
@@ -83,15 +83,15 @@ If the request named a machine but not work that needs a shell on it ("is prod u
 
 `ssh -G <target>` prints the fully resolved settings (real hostname, user, port, `ProxyJump`, identity file) without connecting or touching the network. Use it whenever an alias is ambiguous, or later when a connection misbehaves.
 
-`ssh -G <name>` is also how you tell a **configured** host from an unknown one: if `hostname` comes back as the alias unchanged, no `Host` block matched and the name is not set up.
+`meyden-ssh pin <alias>` reports whether a `Host` block applies; an alias that resolves to itself is not reliable evidence either way.
 
 Never fall back to the alias that looks closest: on a machine with `web1`/`web1-staging`, the near-miss is production. Say plainly that the name isn't configured, list the aliases that do exist in case it's a typo, and offer to set it up. Then read [references/onboarding.md](references/onboarding.md): it covers what to ask for, generating a named keypair and `Host` block with `meyden-ssh new-host`, and the three ways the user installs the public key on the server. Password authentication can never work from here, since `BatchMode` refuses it by design and typing the user's password isn't yours to do, so a key is the destination in every case.
 
 State which host you are on in your reports. "Restarted nginx" is ambiguous the moment two hosts are in play; "restarted nginx on web1" isn't.
 
-## Probe before you act
+## Probe for host facts
 
-Once per host per session, before the first real command:
+Probe when you need host facts (OS, sudo, systemd/docker, disk); a task that does not depend on them needs no probe:
 
 ```bash
 meyden-ssh probe
@@ -103,7 +103,7 @@ The probe tells you what the host *is*, which decides how you talk to it: `syste
 
 ## Every remote command must be non-interactive
 
-This is the failure that ruins a session: a command that waits for a human hangs until the tool call times out, and you get nothing back, not even the reason.
+A command that waits for a human hangs until the tool call times out, and returns nothing, not even the reason.
 
 - Pass `-o BatchMode=yes -o ConnectTimeout=10` on every raw invocation. BatchMode turns a password or passphrase prompt into an immediate, readable failure. The verbs do this for you.
 - Wrap the remote command in **single** quotes: `ssh web1 'df -h /var'`. Double quotes let the *local* shell expand variables and command substitutions before ssh ever sees them.
@@ -175,3 +175,5 @@ Read [references/troubleshooting.md](references/troubleshooting.md) as soon as s
 - [ ] each change was verified on the host, with the evidence quoted
 - [ ] anything destructive was confirmed with the user before it ran
 - [ ] every `▶︎`, `‼️` and `❌` line the scripts printed was passed on to the user unchanged
+
+If a verb or hook fails in a way you cannot work around, report the exact message and what you tried.

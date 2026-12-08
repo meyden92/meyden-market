@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2
+
+- `probe` runs when host facts are needed, not once per host before every first command.
+- Telling a configured host from an unknown one now goes through `meyden-ssh pin`, in the skill,
+  `onboarding.md` and `troubleshooting.md`; the `ssh -G` hostname check misread an alias named
+  after its own target.
+- Dropped the re-probe after a fix, duplicated quoting advice and intensifier phrasing; `probe`
+  prints its sudo line in normal case. The skill ends with how to report a verb or hook that fails.
+
 ## 0.1.1
 
 - The guard also checks the Monitor tool's shell commands, which Claude Code 2.1.314 and later
