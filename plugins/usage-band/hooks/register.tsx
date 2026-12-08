@@ -272,7 +272,7 @@ export const register: Register = on => {
     if (answer !== 'Run it') return { deny: 'The usage-band demo guard refused this command. Ask the user before retrying.' }
     return next(e)
   }).catch(async ($, e, next) => ({
-    deny: `The usage-band demo guard failed (${next.error.kind}), so the command was not run.`,
+    deny: `The usage-band demo guard failed (${next.error.kind}), so the command was not run. Report the error to the user.`,
   }))
 
   // Demo context: Claude reads it after the prompt; the transcript does not show it

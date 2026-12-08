@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+- The demo guard's failure message tells Claude to report the error to the user.
+
 ## 0.3.1
 
 - The cache figure adds the prompt cache's state from `promptCache` (Claude Code 2.1.333): `warm`
