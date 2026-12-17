@@ -90,6 +90,29 @@ for (const surface of ['terminal', 'desktop'] as const) {
   })
 }
 
+test('leaves out the segments switched off in the plugin options', { options: { show_limits: false, show_context: true, show_turn: false, show_session: false } }, async ($, on) => {
+  mock.clock(on, { now: NOW })
+  on('session.usage', () => ({ value: USAGE }))
+  on('session.model', () => ({ value: 'claude-sonnet-5-5' }))
+  on('ui.render', () => ({ type: 'Text', props: {}, children: ['drawn by Claude Code'] }))
+  const ui = await $.ui.mount({ plugin: 'meyden-usage', surface: 'terminal', component: 'AbovePrompt', props: PROPS })
+  expect(await ui.find({ type: 'Text', text: 'ctx 84k / 200k' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /resets/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /last turn|cache/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: 'Sonnet 5.5' })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: 'drawn by Claude Code' })).toBeDefined()
+})
+
+test('draws only Claude Code\'s own rows when every segment is off', { options: { show_limits: false, show_context: false, show_turn: false, show_session: false } }, async ($, on) => {
+  mock.clock(on, { now: NOW })
+  on('session.usage', () => ({ value: USAGE }))
+  on('session.model', () => ({ value: 'claude-sonnet-5-5' }))
+  on('ui.render', () => ({ type: 'Text', props: {}, children: ['drawn by Claude Code'] }))
+  const ui = await $.ui.mount({ plugin: 'meyden-usage', surface: 'terminal', component: 'AbovePrompt', props: PROPS })
+  expect(await ui.find({ type: 'Text', text: /ctx|%/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: 'drawn by Claude Code' })).toBeDefined()
+})
+
 test('formats resets, token counts and model ids', () => {
   expect(formatReset(new Date(NOW + (2 * 1440 + 3 * 60 + 5) * 60_000).toISOString(), NOW)).toBe('2d3h')
   expect(formatReset(new Date(NOW + 9 * 60_000).toISOString(), NOW)).toBe('9m')

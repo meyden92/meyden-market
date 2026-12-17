@@ -22,6 +22,12 @@ Opus 5.5 · effort high · session 32m · $1.23
 The desktop Code tab draws SVG rings; the terminal draws `○◔◑◕●` glyphs. Nothing is drawn in
 `claude -p`, the VS Code chat panel or the Agent SDK.
 
+## Settings
+
+`/plugin` → meyden-usage → Configure switches the band's parts on and off: rate limits, context,
+last turn and cache (shown after the context figures), and session. All are on by default. With
+every part off the band draws nothing of its own.
+
 ## Context pane
 
 `/usage-context` opens a pane with the context window broken down as `/context` breaks it down:

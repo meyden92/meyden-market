@@ -201,7 +201,10 @@ async function storeDemo($: EngineInterface) {
   await say($, `store: pressed ${opened} times across all sessions`)
 }
 
-export const register: Register = on => {
+export const register: Register = (on, options) => {
+  // userConfig toggles, each true unless the user switched it off
+  const shows = (key: string) => options[key] !== false
+
   on('session.start', async ($, e, next) => {
     if (e.isInteractive) {
       // Keeps the reset countdowns current between measurements
@@ -444,7 +447,7 @@ export const register: Register = on => {
         </Text>
       )
 
-    const segments = limits.map(limit => {
+    const segments = (shows('show_limits') ? limits : []).map(limit => {
       const color = limitColor(limit.percentUsed)
       const label = limitLabel(limit.kind)
       const reset = limit.resetsAt ? ` · resets ${formatReset(limit.resetsAt, now)}` : ''
@@ -472,13 +475,14 @@ export const register: Register = on => {
     const fill = percent ?? 0
     const cache = cacheState(usage.promptCache, now)
     const color = contextColor(fill)
-    segments.push(
+    const showTurn = shows('show_turn')
+    if (shows('show_context')) segments.push(
       <Box key="context" flexDirection="row" alignItems="center" columnGap={1}>
         {icon(ring(fill, color, 'context'), `Context ${Math.round(fill)}% full`, glyph(fill), color)}
         <Text weight="bold">{percent === undefined ? '–' : `${Math.round(percent)}%`}</Text>
         <Text dimColor>{`ctx ${tokens === undefined ? '–' : formatTokens(tokens)} / ${formatTokens(window)}`}</Text>
-        {s.delta !== undefined && <Text dimColor>{`· ${formatDelta(s.delta)} last turn`}</Text>}
-        {(s.cacheRate !== undefined || cache !== undefined) && (
+        {showTurn && s.delta !== undefined && <Text dimColor>{`· ${formatDelta(s.delta)} last turn`}</Text>}
+        {showTurn && (s.cacheRate !== undefined || cache !== undefined) && (
           <Text dimColor>{`· cache ${[s.cacheRate === undefined ? undefined : `${s.cacheRate}%`, cache].filter(part => part !== undefined).join(' ')}`}</Text>
         )}
       </Box>,
@@ -489,13 +493,14 @@ export const register: Register = on => {
       `session ${formatAge(now - usage.startedAt)}`,
       usage.cost === undefined ? undefined : formatUsd(usage.cost.usd),
     ].filter(part => part !== undefined)
-    segments.push(
+    if (shows('show_session')) segments.push(
       <Box key="session" flexDirection="row" alignItems="center" columnGap={1}>
         <Text>{modelLabel(model)}</Text>
         <Text dimColor>{`· ${details.join(' · ')}`}</Text>
       </Box>,
     )
 
+    if (segments.length === 0) return next(e)
     return (
       <Box flexDirection="column">
         <Box flexDirection="row" flexWrap="wrap" columnGap={4}>

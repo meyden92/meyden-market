@@ -1,7 +1,7 @@
 {
   "name": "meyden-usage",
   "displayName": "Meyden Usage",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Shows plan rate limits (5h, 7d), context fill, model and session age in a band above the prompt, plus a /usage-demo pane that tries out what mods can do",
   "author": {
     "name": "meyden92",
@@ -19,5 +19,31 @@
   "types": "./types/index.d.ts",
   "engines": {
     "claude-code": ">=2.1.333"
+  },
+  "userConfig": {
+    "show_limits": {
+      "type": "boolean",
+      "title": "Show rate limits",
+      "description": "The 5h and 7d windows (and a gateway's spend limit) with percent used and time to reset.",
+      "default": true
+    },
+    "show_context": {
+      "type": "boolean",
+      "title": "Show context",
+      "description": "How full the context window is, in percent and tokens.",
+      "default": true
+    },
+    "show_turn": {
+      "type": "boolean",
+      "title": "Show last turn and cache",
+      "description": "Tokens the last turn added and the prompt cache state, shown after the context figures.",
+      "default": true
+    },
+    "show_session": {
+      "type": "boolean",
+      "title": "Show session",
+      "description": "Model, effort, session age and cost.",
+      "default": true
+    }
   }
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- Plugin options `show_limits`, `show_context`, `show_turn` and `show_session` switch the band's parts on and off. All default to on.
+
 ## 1.0.0
 
 - Renamed from `usage-band` to `meyden-usage`. Skills, agents and commands are now invoked as `meyden-usage:…`; install with `/plugin install meyden-usage@meyden` and replace `usage-band@meyden` in `enabledPlugins`.
