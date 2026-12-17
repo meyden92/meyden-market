@@ -1,12 +1,12 @@
 ---
 name: remotion-core
-description: Compact Remotion 4.0.537 API reference for writing scene components, compositions, timing, media, fonts, captions and render commands. Load before writing or editing any Remotion code.
+description: Compact Remotion 4.0.550 API reference for writing scene components, compositions, timing, media, fonts, captions and render commands. Load before writing or editing any Remotion code.
 user-invocable: false
 ---
 
 # Remotion core
 
-Verified against remotion.dev/docs and the installed 4.0.537 packages. Long material is in `references/`.
+Verified against remotion.dev/docs and the installed 4.0.550 packages. Long material is in `references/`.
 
 ## Compositions
 
@@ -56,7 +56,7 @@ spring({frame, fps, delay: 10, durationInFrames: 30, config: {damping: 200}});
 - Images: `<Img>` from `remotion` (waits for load, retries `maxRetries` default 2). Never a bare `<img>`.
 - Video: `<OffthreadVideo src={staticFile(...)} trimBefore={n} durationInFrames={n} volume muted playbackRate />`. Do not use `<Video>` or `<Html5Video>` from `remotion` and do not use `<Video>` from `@remotion/media`; this plugin standardises on `OffthreadVideo`.
 - Audio: `<Html5Audio src volume trimBefore durationInFrames loop playbackRate />` imported from `remotion`. `Audio` is still exported but `Html5Audio` is the documented name since the rename. `<Audio>` from `@remotion/media` exists; this plugin does not use it.
-- Trim naming in 4.0.537: `startFrom` and `endAt` are renamed to `trimBefore` and `trimAfter` (4.0.319) and cannot be combined with the new names. `trimAfter` is itself deprecated: use `durationInFrames` (4.0.530), counted in source frames from `trimBefore`.
+- Trim naming in 4.0.550: `startFrom` and `endAt` are renamed to `trimBefore` and `trimAfter` (4.0.319) and cannot be combined with the new names. `trimAfter` is itself deprecated: use `durationInFrames` (4.0.530), counted in source frames from `trimBefore`.
 - Volume: a number, or `interpolate(frame, ...)` computed in the component. The `(frame) => number` callback form still works but the docs no longer recommend it.
 - Fade in/out example and trimming: `references/timing.md`.
 
@@ -107,4 +107,4 @@ A frame must depend only on the frame number and props. Rendering runs on severa
 - Components must not depend on frames rendering in order.
 - Pitfall: `em` in `gap`, `margin` and `padding` resolves against the font size of the element that sets the property, not its children. A `gap: 0.5em` on a container with a large `fontSize` (or inherited from the parent) spaces children by that size, whatever the children's own font size. Use px, or set `fontSize` on the element that owns the `gap`.
 
-Done when: every Remotion API used in the scene file appears in this reference or the cited doc page, and trim props use the 4.0.537 names.
+Done when: every Remotion API used in the scene file appears in this reference or the cited doc page, and trim props use the 4.0.550 names.

@@ -1,6 +1,6 @@
 # Timing patterns
 
-All snippets: Remotion 4.0.537.
+All snippets: Remotion 4.0.550.
 
 ## Fade in and out of an element
 
@@ -58,7 +58,7 @@ const fixed = spring({frame, fps, durationInFrames: 40, durationRestThreshold: 0
 - Overlap two scenes by letting the second `from` be less than the first's end.
 - `Series` equivalent: sequential `Series.Sequence` entries. `offset={-10}` overlaps the previous by 10 frames. Only the last may use `durationInFrames={Infinity}`.
 
-## Audio and video trimming (4.0.537 names)
+## Audio and video trimming (4.0.550 names)
 
 ```tsx
 <Html5Audio src={staticFile('audio/vo.mp3')} trimBefore={30} durationInFrames={150} />

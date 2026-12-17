@@ -1,6 +1,6 @@
 # Captions
 
-Package: `@remotion/captions`, version equal to `remotion` (4.0.537).
+Package: `@remotion/captions`, version equal to `remotion` (4.0.550).
 
 ## Caption type
 
@@ -27,7 +27,8 @@ const {captions} = parseSrt({input: srtFileContents});
 
 - `input` is the file text. `strict: true` (4.0.530+) rejects malformed or empty files instead of skipping bad cues; default `false`.
 - Cues come back as captions with `confidence: 1` and `timestampMs` at the cue midpoint.
-- Other helpers in the package: `parseVtt`, `serializeSrt`, `ensureMaxCharactersPerLine`.
+- Other helpers in the package: `parseVtt`, `serializeSrt`, `serializeVtt`, `ensureMaxCharactersPerLine`.
+- `serializeVtt({lines})` (4.0.550+) writes a WebVTT file: `lines` is `Caption[][]`, one inner array per cue, and a cue spans its first `startMs` to its last `endMs`. Same shape as `serializeSrt`.
 
 ## createTikTokStyleCaptions
 
@@ -60,4 +61,4 @@ const page = pages.find((p) => ms >= p.startMs && ms < p.startMs + p.durationMs)
 
 ## Other sources
 
-`@remotion/openai-whisper` (`openAiWhisperApiToCaptions`) and `@remotion/install-whisper-cpp` produce `Caption[]`. ElevenLabs timestamps must be mapped to this type by the caller.
+`npx remotion whisper transcribe <media-file>` (4.0.546+) transcribes locally and writes `<media-name>-captions.json` (`--output <path>`, `--model`, `--language`; `npx remotion whisper install <model>` caches a model first). `@remotion/openai-whisper` (`openAiWhisperApiToCaptions`) and `@remotion/install-whisper-cpp` also produce `Caption[]`. ElevenLabs timestamps must be mapped to this type by the caller.

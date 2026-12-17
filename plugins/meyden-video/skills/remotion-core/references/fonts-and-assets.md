@@ -27,7 +27,7 @@ const {fontFamily} = loadFont('normal', {
 - The loader holds the render until the font is ready. `waitUntilDone()` returns a promise (4.0.135+).
 - Call `loadFont` at module level of a file the scene imports, or inside the component body. Do not call it conditionally.
 - Several fonts: load them in one module and export a `waitForFonts()` helper that awaits each `waitUntilDone()`.
-- Package version must equal the Remotion version (`4.0.537`).
+- Package version must equal the Remotion version (`4.0.550`).
 
 ## Local fonts with @remotion/fonts
 

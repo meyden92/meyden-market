@@ -4,6 +4,13 @@ All notable changes to meyden-video.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [semver](https://semver.org).
 
+## [1.0.1] - 2026-12-17
+
+### Changed
+
+- The project template pins Remotion 4.0.550 (was 4.0.537) and adds `@remotion/luts`. `remotion-core` names 4.0.550 and covers `serializeVtt()` for WebVTT files, local transcription with `npx remotion whisper transcribe`, and the `@remotion/luts` grades for the `lut` effect. Checked with a typecheck and a rendered still on 4.0.550.
+- `/meyden-video:upgrade` sets `background: false`: it asks which upstream changes to take, so it stays in the conversation.
+
 ## [1.0.0] - 2026-12-17
 
 ### Changed

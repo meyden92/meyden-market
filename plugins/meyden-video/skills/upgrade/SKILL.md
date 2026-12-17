@@ -2,6 +2,7 @@
 name: upgrade
 description: Compare the vendored files of meyden-video with their upstream repositories and the original remotion-core skill with the current Remotion docs; apply chosen updates and bump the recorded commits.
 disable-model-invocation: true
+background: false
 ---
 
 # Upgrade

@@ -1,6 +1,6 @@
 # Effects
 
-`@remotion/effects` 4.0.537 (in the project template) applies pixel effects to canvas-based components through an `effects` prop. Verified by rendering a still with `Solid`, `Img`, `paper`, `duotone` and `roughenEdges` headless. Docs: https://www.remotion.dev/docs/effects (append `.md` for markdown).
+`@remotion/effects` 4.0.550 (in the project template) applies pixel effects to canvas-based components through an `effects` prop. Verified by rendering a still with `Solid`, `Img`, `paper`, `duotone` and `roughenEdges` headless. Docs: https://www.remotion.dev/docs/effects (append `.md` for markdown).
 
 ## Usage
 
@@ -16,6 +16,7 @@ import { roughenEdges } from "@remotion/effects/roughen-edges";
 
 - Effects work only on canvas components: `Solid` (a sized colour plane, from `remotion`), `Img`, `CanvasImage`, `AnimatedImage`, `Gif`, `Video` from `@remotion/media`, `RemotionRiveCanvas`, and `@remotion/shapes` components.
 - Each effect is its own entry point: `@remotion/effects/<kebab-name>`, exporting a camelCase function. Effects apply in array order.
+- `lut({ content })` takes the text of a 3D `.cube` file. `@remotion/luts` (in the template) exports ready grades as such strings: `warm`, `cool`, `tealOrange`, `film`, `matte`, `highContrast`, `blackAndWhite`, `sepia`, `bleachBypass`, `dayForNight`, `vintage`, `moody`; `lut({ content: film })`.
 - Parameters are in `node_modules/@remotion/effects/dist/<kebab-name>.d.ts`, each documented with its range and default. Read that file before using an effect; do not guess parameter names.
 - Animate a parameter from the frame (`interpolate(frame, ...)`) for effects with a progress value (`evolve`, `tear`, `page-turn`, `light-leak`, `pixel-dissolve`). Pass a fixed `seed` wherever one exists, so every render matches.
 - `Solid` takes `style` like a `div` (`position: "absolute"` to layer it, `opacity`). An effect draws over the component's own pixels: on a flat `Solid`, an effect that samples brightness (`halftone`) gives an even pattern, so give it a gradient or an image to sample, or use the even pattern as a texture on purpose. `paper` defaults to blue-grey `colorFront` and white `colorBack`; set both to tints of the ground colour, or the ground turns grey.

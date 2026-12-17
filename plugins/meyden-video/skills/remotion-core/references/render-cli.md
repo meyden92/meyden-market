@@ -1,6 +1,6 @@
 # Render CLI
 
-Run from the Remotion project root. `npx remotion` resolves the local `@remotion/cli` 4.0.537.
+Run from the Remotion project root. `npx remotion` resolves the local `@remotion/cli` 4.0.550.
 
 ## render
 
