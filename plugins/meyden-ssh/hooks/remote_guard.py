@@ -9,7 +9,8 @@ skill loaded:
   deny  -- commands that would hang the session with nobody to answer them,
            StrictHostKeyChecking=no (which turns a real warning into silence),
            and work aimed at a host other than the one this session is pinned to
-  ask   -- destructive operations, routed to a confirmation prompt
+  ask   -- destructive operations that run on the remote host, routed to a
+           confirmation prompt that names the host and quotes the command part
 
 Everything else falls through to the normal permission flow. This never returns
 "allow": a permission rule cannot scope what runs on the far end of an ssh
@@ -26,6 +27,9 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts", "lib"))
 from pin import canonical_host, pinned_canonical, pinned_host  # noqa: E402
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from audit import record  # noqa: E402
 
 # A remote-shell invocation at a command position: start of line, after a
 # separator, or after sudo/env/nohup/time. Matching bare \bssh\b would fire on
@@ -85,12 +89,22 @@ DESTRUCTIVE = [
 
 NO_OP = 0
 
+HEREDOC_RE = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][\w-]*)\1")
+# Leading words that run the next word as the command.
+PREFIX_RE = re.compile(r"^(?:(?:sudo|env|nohup|time|timeout\s+\S+)\s+|[A-Za-z_]\w*=\S*\s+)+")
+# Where a quoted command part ends: the next shell separator.
+FRAGMENT_END = re.compile(r";|&&|\|\||\||\n")
+FRAGMENT_MAX = 160
+
 
 def emit(obj):
     sys.stdout.write(json.dumps(obj))
 
 
-def decision(kind, reason):
+def decision(kind, reason, payload=None, cmd=""):
+    if payload is not None:
+        hosts = sorted({h for h, _ in remote_segments(cmd, pinned_host(str(payload.get("session_id") or "")))})
+        record(payload, hosts, kind, reason=reason)
     emit({
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
@@ -98,6 +112,86 @@ def decision(kind, reason):
             "permissionDecisionReason": reason,
         }
     })
+
+
+def drop_heredoc_bodies(cmd):
+    """The command without heredoc bodies: their text is file content, not commands."""
+    out, closing = [], []
+    for line in cmd.split("\n"):
+        if closing:
+            if line.strip() == closing[0]:
+                closing.pop(0)
+            continue
+        out.append(line)
+        closing.extend(m.group(2) for m in HEREDOC_RE.finditer(line))
+    return "\n".join(out)
+
+
+def split_segments(cmd):
+    """Simple commands of a shell line: split at ; && || | & and newlines outside quotes."""
+    segments, cur, quote, i = [], [], None, 0
+    while i < len(cmd):
+        ch = cmd[i]
+        if quote:
+            cur.append(ch)
+            if ch == "\\" and quote == '"' and i + 1 < len(cmd):
+                cur.append(cmd[i + 1])
+                i += 1
+            elif ch == quote:
+                quote = None
+        elif ch in "'\"":
+            quote = ch
+            cur.append(ch)
+        elif ch == "\\" and i + 1 < len(cmd):
+            cur.append(cmd[i:i + 2])
+            i += 1
+        elif ch in ";\n|" or (ch == "&" and cmd[i - 1:i] != ">" and cmd[i + 1:i + 2] != ">"):
+            segments.append("".join(cur))
+            cur = []
+            if cmd[i:i + 2] in ("&&", "||"):
+                i += 1
+        else:
+            cur.append(ch)
+        i += 1
+    segments.append("".join(cur))
+    return [seg.strip() for seg in segments if seg.strip()]
+
+
+def remote_segments(cmd, pinned):
+    """(host, command part) for each part of the line that runs on a remote host.
+
+    ssh, sftp and the meyden-ssh verbs always reach a host; scp and rsync only when an
+    argument names one (host:path). Everything else runs here and stays with the normal
+    permission prompt.
+    """
+    found = []
+    for seg in split_segments(drop_heredoc_bodies(cmd)):
+        seg = PREFIX_RE.sub("", seg)
+        first = seg.split(None, 1)[0].strip("'\"") if seg else ""
+        base = first.rsplit("/", 1)[-1]
+        if base == "meyden-ssh":
+            host = re.search(r"--host\s+(\S+)", seg)
+            found.append((host.group(1) if host else pinned or "the pinned host", seg))
+        elif base in ("ssh", "sftp", "scp", "rsync"):
+            targets = extract_targets(seg)
+            if targets:
+                found.append((", ".join(sorted(targets)), seg))
+    return found
+
+
+def is_dry_run(seg):
+    return bool(re.search(r"--dry-run\b|\s-[a-zA-Z]*n[a-zA-Z]*(?=\s|$)", seg))
+
+
+def fragment(seg, match):
+    """The command part a destructive match belongs to, cut at the next separator."""
+    end = FRAGMENT_END.search(seg, match.end())
+    text = seg[match.start():end.start() if end else len(seg)].strip()
+    # Cut at the quote that closes the remote command string, keep quotes inside it
+    for q in "'\"":
+        if text.count(q) % 2:
+            text = text[:text.rindex(q)].strip()
+    return text if len(text) <= FRAGMENT_MAX else text[:FRAGMENT_MAX] + "…"
 
 
 def extract_targets(cmd):
@@ -206,6 +300,7 @@ def main():
                 "accident. If the other host is genuinely wanted, release it "
                 "first: meyden-ssh unpin"
                 % (pinned, ", ".join("'%s'" % s for s in sorted(strays))),
+                payload, cmd,
             )
             return 0
 
@@ -217,6 +312,7 @@ def main():
             "the user with its fingerprint; a CHANGED key means the host was "
             "rebuilt, moved, or is being intercepted, and is theirs to judge. "
             "Drop the flag and report what ssh actually says.",
+            payload, cmd,
         )
         return 0
 
@@ -233,16 +329,31 @@ def main():
                 f"This would hang the session: {why}. With no TTY the call blocks "
                 f"until the tool times out and returns no output at all -- not even "
                 f"the reason. Instead, {fix}.",
+                payload, cmd,
             )
             return 0
 
-    hits = [why for pattern, why in DESTRUCTIVE if re.search(pattern, cmd, re.IGNORECASE)]
+    hits = []
+    for host, seg in remote_segments(cmd, pinned):
+        rsync = seg.split(None, 1)[0].rsplit("/", 1)[-1].strip("'\"") == "rsync"
+        for pattern, why in DESTRUCTIVE:
+            m = re.search(pattern, seg, re.IGNORECASE)
+            if not m:
+                continue
+            if rsync and why.startswith("rsync --delete"):
+                if is_dry_run(seg):
+                    continue
+                dest = [t for t in seg.split() if ":" in t and not t.startswith(("-", "/", "."))]
+                part = "rsync --delete to " + (dest[-1].strip("'\"") if dest else host)
+            else:
+                part = fragment(seg, m)
+            hits.append("on %s: `%s` (%s)" % (host, part, why))
     if hits:
         decision(
             "ask",
-            "‼️ Destructive on a live remote host (" + "; ".join(hits) + "). Confirm the "
-            "exact command and the target host before this runs. If it is a delete, "
-            "list what the pattern matches first.",
+            "‼️ Destructive on the remote host\n- " + "\n- ".join(hits) + "\n"
+            "Confirm only if exactly this is meant. For a delete, list what it matches first.",
+            payload, cmd,
         )
         return 0
 

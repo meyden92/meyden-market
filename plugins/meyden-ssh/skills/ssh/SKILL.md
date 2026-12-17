@@ -147,6 +147,8 @@ An unknown (not changed) key on a first connection is ordinary: show the fingerp
 
 Before a wildcard delete, run the `ls` first and show the user what it matched. The gap between what a glob looks like it matches and what it does is where the accidents live.
 
+Give a destructive step a Bash call of its own, with a `description` that names the host and what it removes or changes ("Delete /srv/old and /srv/tmp on app1"). The user approves from that prompt, which shows your description, the whole command and the guard's quote of the destructive part; local preparation, checks and reads go in the calls before and after it.
+
 ## Verify every change on the host
 
 Exit status 0 means the command ran, not that the change took. Confirm the effect, and quote the evidence:

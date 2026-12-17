@@ -34,6 +34,42 @@ class GuardTest(unittest.TestCase):
         cmd = "\"/plugins/my cache/meyden-ssh/scripts/meyden-ssh\" run 'tail -f /var/log/x'"
         self.assertEqual(run("Bash", cmd).get("permissionDecision"), "deny")
 
+    def test_local_delete_next_to_ssh_is_not_asked(self):
+        self.assertNotIn("permissionDecision", run("Bash", "rm -rf /tmp/build; ssh -o BatchMode=yes app1 uptime"))
+
+    def test_local_rsync_is_not_remote(self):
+        self.assertEqual(run("Bash", "rsync -a ./ /tmp/copy/ && rm -rf /tmp/copy"), {})
+
+    def test_heredoc_text_is_not_a_command(self):
+        cmd = "cat > notes.md <<'E'\nreboot the box, then rm -rf the cache\nE\nssh -o BatchMode=yes app1 uptime"
+        self.assertNotIn("permissionDecision", run("Bash", cmd))
+
+    def test_rsync_delete_dry_run_is_not_asked(self):
+        self.assertNotIn("permissionDecision", run("Bash", "rsync -azn --delete ./ app1:/srv/app/"))
+        self.assertNotIn("permissionDecision", run("Bash", "rsync -az --delete --dry-run ./ app1:/srv/app/"))
+
+    def test_rsync_delete_names_host_and_target(self):
+        out = run("Bash", "rsync -az --delete --exclude=.git ./ app1:/srv/app/")
+        self.assertEqual(out.get("permissionDecision"), "ask")
+        self.assertIn("app1:/srv/app/", out["permissionDecisionReason"])
+
+    def test_remote_delete_quotes_the_command_part(self):
+        out = run("Bash", "ssh -o BatchMode=yes app1 'docker ps; rm -rf /srv/old /srv/tmp; echo done'")
+        self.assertEqual(out.get("permissionDecision"), "ask")
+        reason = out["permissionDecisionReason"]
+        self.assertIn("app1", reason)
+        self.assertIn("rm -rf /srv/old /srv/tmp", reason)
+        self.assertNotIn("echo done", reason)
+
+    def test_quoted_argument_stays_in_the_quote(self):
+        out = run("Bash", "ssh -o BatchMode=yes app1 'for d in a b; do rm -rf \"/srv/$d\" && echo gone; done'")
+        self.assertIn('rm -rf "/srv/$d"', out["permissionDecisionReason"])
+
+    def test_verb_delete_is_asked(self):
+        out = run("Bash", "/x/meyden-ssh/scripts/meyden-ssh run 'rm -rf /srv/old'")
+        self.assertEqual(out.get("permissionDecision"), "ask")
+        self.assertIn("rm -rf /srv/old", out["permissionDecisionReason"])
+
     def test_other_tools_are_ignored(self):
         self.assertEqual(run("Read", "ssh app1 tail -f x"), {})
 

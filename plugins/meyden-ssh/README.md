@@ -22,7 +22,14 @@ Run `meyden-ssh` for the full verb list, and `meyden-ssh <verb> --help` for one 
 **A guard hook** on every Bash command, whether or not the skill loaded. It denies remote
 commands that would hang the session with no TTY to answer them, denies
 `StrictHostKeyChecking=no`, denies work aimed at a host other than the pinned one, and routes
-destructive operations to a confirmation prompt.
+destructive operations that run on the remote host to a confirmation prompt. The prompt names the
+host and quotes the part of the command that deletes or changes something; local parts of the
+same command and dry runs (`rsync -n --delete`) pass to the normal permission prompt.
+
+**An audit log** of every command that reaches a remote host, in
+`~/.claude/plugins/data/<plugin id>/audit.jsonl` on this machine: one JSON line per guard
+decision (`deny`, `ask`) and per result (`ran` with exit 0, `failed` with its exit code,
+`interrupted`), with time, session, hosts and the full command. It grows until you delete it.
 
 ## The session pin
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- The guard asks only about destructive parts that run on the remote host: the remote command of `ssh`, the verbs, and `scp`/`rsync` with a `host:path`. Local parts of the same command, heredoc text, a local `rsync` and `rsync --delete` with `-n`/`--dry-run` no longer trigger a prompt. Before, any `ssh` or `rsync` in a command made every `rm -rf` in it look remote.
+- The confirmation names the host and quotes the command part, e.g. ``on app1: `rm -rf /srv/old` (recursive force delete)``, or the `host:path` an `rsync --delete` empties.
+- The skill gives a destructive step its own Bash call with a description naming host and change.
+- Audit log: `audit.jsonl` in the plugin data folder records guard decisions and the exit code of every remote command (new `PostToolUse` and `PostToolUseFailure` hooks).
+
 ## 1.0.1
 
 - `plugin.json` sets `icon` to `./logo.png` for the plugin listing.
