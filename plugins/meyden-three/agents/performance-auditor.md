@@ -11,7 +11,7 @@ You audit the performance of three.js scenes. You report; you change no file. Th
 
 Gather whichever of this evidence applies, live numbers first because they name the bottleneck cheapest:
 
-1. **Live numbers.** `${CLAUDE_PLUGIN_ROOT}/scripts/three-stats latest` returns the page's frame time, draw calls, triangles, geometry and texture counts when the page has the probe attached. If it reports no page, give the `${CLAUDE_PLUGIN_ROOT}/scripts/three-stats snippet` lines in your report as the first thing to add; do not edit the project to add them.
+1. **Live numbers.** `"${CLAUDE_PLUGIN_ROOT}/scripts/three-stats" latest` returns the page's frame time, draw calls, triangles, geometry and texture counts when the page has the probe attached. If it reports no page, give the `"${CLAUDE_PLUGIN_ROOT}/scripts/three-stats" snippet` lines in your report as the first thing to add; do not edit the project to add them.
 2. **The build.** Run the project's production build and read the bundle sizes. Note whether three is tree-shaken or imported whole, and what else is heavy.
 3. **The assets.** `npx @gltf-transform/cli inspect` on each model: triangles, texture resolution and format, mesh and material counts. Total the texture memory (width × height × 4 bytes × 1.33 with mipmaps, per uncompressed texture).
 4. **The code.** Read the render loop and scene setup for the costs the performance skill lists.

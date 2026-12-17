@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Refresh the skills for a new three.js release
 
-Run from a checkout of the marketplace that holds this plugin; the installed copy in the plugin cache is replaced on every update. `${CLAUDE_SKILL_DIR}/../..` is the plugin root.
+Run from a checkout of the marketplace that holds this plugin; the installed copy in the plugin cache is replaced on every update. `"${CLAUDE_SKILL_DIR}/../.."` is the plugin root.
 
 1. **Find the gap.** The release the skills target is `SKILLS_TARGET` in `scripts/threelib.py`. The newest release is `npm view three version`. Stop here when they match.
 2. **Read what changed.** Fetch the three.js migration guide (`https://github.com/mrdoob/three.js/wiki/Migration-Guide`) and the release notes for each release after the target. List every rename, removal, deprecation and behaviour change with its release number. Do the same for React Three Fiber, drei, `@react-three/rapier`, `@dimforge/rapier3d-compat` and `@react-three/xr` when their major or minor version moved.
@@ -17,4 +17,4 @@ Run from a checkout of the marketplace that holds this plugin; the installed cop
 7. **Run the examples.** For every skill whose examples changed, run one of them in the scratch folder and check it with the `visual-qa` loop.
 8. **Release.** Bump `version` in `.claude-plugin/plugin.json`, add a CHANGELOG entry naming the three.js release, and run `claude plugin validate --strict` on the plugin.
 
-**Done when** every change from step 2 is reflected in a skill or deliberately skipped with a stated reason, `${CLAUDE_PLUGIN_ROOT}/scripts/three-check` is silent on the new release's own examples, and the validator passes.
+**Done when** every change from step 2 is reflected in a skill or deliberately skipped with a stated reason, `"${CLAUDE_PLUGIN_ROOT}/scripts/three-check"` is silent on the new release's own examples, and the validator passes.

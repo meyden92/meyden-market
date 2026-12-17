@@ -10,7 +10,7 @@ Find the cause before changing code: read the console, then narrow with the chec
 ## First evidence
 
 1. The browser console. three.js names most failures there: shader compile logs with line numbers, deprecated API, textures that failed to load, `THREE.WebGLRenderer: Context Lost`.
-2. `${CLAUDE_PLUGIN_ROOT}/scripts/three-check <dir>`: outdated API that fails silently after an upgrade.
+2. `"${CLAUDE_PLUGIN_ROOT}/scripts/three-check" <dir>`: outdated API that fails silently after an upgrade.
 3. `renderer.info.render` after a frame: zero draw calls means nothing reached the renderer (camera, visibility, culling); a positive count with an empty picture means it drew something you cannot see (material, light, clipping, canvas size).
 4. Helpers in the scene: `AxesHelper`, `Box3Helper` around the object, `CameraHelper` on a light's shadow camera, `DirectionalLightHelper`.
 
