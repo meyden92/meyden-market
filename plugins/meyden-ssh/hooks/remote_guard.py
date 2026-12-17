@@ -167,8 +167,7 @@ def remote_segments(cmd, pinned):
     found = []
     for seg in split_segments(drop_heredoc_bodies(cmd)):
         seg = PREFIX_RE.sub("", seg)
-        first = seg.split(None, 1)[0].strip("'\"") if seg else ""
-        base = first.rsplit("/", 1)[-1]
+        base = command_name(seg)
         if base == "meyden-ssh":
             host = re.search(r"--host\s+(\S+)", seg)
             found.append((host.group(1) if host else pinned or "the pinned host", seg))
@@ -177,6 +176,16 @@ def remote_segments(cmd, pinned):
             if targets:
                 found.append((", ".join(sorted(targets)), seg))
     return found
+
+
+def command_name(seg):
+    """Base name of the program a simple command runs; a quoted path may hold spaces."""
+    import shlex
+    try:
+        words = shlex.split(seg)
+    except ValueError:
+        words = seg.split()
+    return words[0].rsplit("/", 1)[-1] if words else ""
 
 
 def is_dry_run(seg):
@@ -335,7 +344,7 @@ def main():
 
     hits = []
     for host, seg in remote_segments(cmd, pinned):
-        rsync = seg.split(None, 1)[0].rsplit("/", 1)[-1].strip("'\"") == "rsync"
+        rsync = command_name(seg) == "rsync"
         for pattern, why in DESTRUCTIVE:
             m = re.search(pattern, seg, re.IGNORECASE)
             if not m:

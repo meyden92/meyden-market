@@ -70,6 +70,12 @@ class GuardTest(unittest.TestCase):
         self.assertEqual(out.get("permissionDecision"), "ask")
         self.assertIn("rm -rf /srv/old", out["permissionDecisionReason"])
 
+    def test_verb_under_a_path_with_spaces_is_asked(self):
+        cmd = "\"/opt/Application Support/plugin_1/scripts/meyden-ssh\" run 'rm -rf /srv/old'"
+        out = run("Bash", cmd)
+        self.assertEqual(out.get("permissionDecision"), "ask")
+        self.assertIn("rm -rf /srv/old", out["permissionDecisionReason"])
+
     def test_other_tools_are_ignored(self):
         self.assertEqual(run("Read", "ssh app1 tail -f x"), {})
 

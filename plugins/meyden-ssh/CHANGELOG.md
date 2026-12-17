@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+- Plugin paths in skills are in double quotes, in `!` lines, commands and `allowed-tools` alike. A plugin synced from claude.ai lives under `~/Library/Application Support/…`, and an unquoted path split at that space: the skill failed to load because its `!` status line broke.
+- The guard reads the program name of a command with quotes, so `"…/Application Support/…/meyden-ssh" run …` counts as a remote command.
+
 ## 1.1.0
 
 - The guard asks only about destructive parts that run on the remote host: the remote command of `ssh`, the verbs, and `scp`/`rsync` with a `host:path`. Local parts of the same command, heredoc text, a local `rsync` and `rsync --delete` with `-n`/`--dry-run` no longer trigger a prompt. Before, any `ssh` or `rsync` in a command made every `rm -rf` in it look remote.
