@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Plugin paths in skills are in double quotes, in `!` lines, commands and `allowed-tools` alike. A plugin synced from claude.ai lives under `~/Library/Application Support/…`, and an unquoted path split at that space.
+
 All notable changes to meyden-video.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [semver](https://semver.org).

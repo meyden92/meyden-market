@@ -10,7 +10,7 @@ Both files live in `videos/<slug>/` under the Remotion project root. They are wr
 
 ## BRIEF.md
 
-Copy `${CLAUDE_PLUGIN_ROOT}/templates/BRIEF.md` and replace every `<...>` placeholder. The headings are fixed and parsed by later stages; keep their names and order.
+Copy `"${CLAUDE_PLUGIN_ROOT}/templates/BRIEF.md"` and replace every `<...>` placeholder. The headings are fixed and parsed by later stages; keep their names and order.
 
 - Every heading carries content from the decision log. A leaf recorded "n/a" is written as "none" with its reason.
 - **Format** states the canvas, fps, the duration band as min:ss-max:ss, the platforms, the cuts, and the safe-zone margins in px from the `platform-norms` skill.
@@ -25,7 +25,7 @@ Copy `${CLAUDE_PLUGIN_ROOT}/templates/BRIEF.md` and replace every `<...>` placeh
 
 ## SCRIPT.md
 
-Start from `${CLAUDE_PLUGIN_ROOT}/templates/SCRIPT.md`. One block per scene, in playback order:
+Start from `"${CLAUDE_PLUGIN_ROOT}/templates/SCRIPT.md"`. One block per scene, in playback order:
 
 ```markdown
 ## s03 · setup
@@ -79,7 +79,7 @@ Every scene is written in the treatment's world first (BRIEF.md Direction), from
 
 The narration decides what a scene shows; the type follows it, never the reverse.
 
-The `Data:` keys per base type are listed under `scene.data` in the `scene-manifest` skill. Every key is optional; leave out what the brief does not supply. Keys come from the base components in `${CLAUDE_PLUGIN_ROOT}/lib/scenes/<Type>.tsx`. Without `Data:`, the component reads `On screen:` (list and terminal split it on `;` or newlines; diagram splits on `→` or `->`). A `custom` scene may carry any `Data:` its component will read.
+The `Data:` keys per base type are listed under `scene.data` in the `scene-manifest` skill. Every key is optional; leave out what the brief does not supply. Keys come from the base components in `"${CLAUDE_PLUGIN_ROOT}/lib/scenes/<Type>.tsx"`. Without `Data:`, the component reads `On screen:` (list and terminal split it on `;` or newlines; diagram splits on `→` or `->`). A `custom` scene may carry any `Data:` its component will read.
 
 ### App scenes
 

@@ -6,7 +6,7 @@ user-invocable: false
 
 # scenes.json contract
 
-`videos/<slug>/scenes.json` is the only machine state of a video. The schema is `${CLAUDE_PLUGIN_ROOT}/templates/scenes.schema.json`; read it for field names, types and enums.
+`videos/<slug>/scenes.json` is the only machine state of a video. The schema is `"${CLAUDE_PLUGIN_ROOT}/templates/scenes.schema.json"`; read it for field names, types and enums.
 
 ## Rules
 

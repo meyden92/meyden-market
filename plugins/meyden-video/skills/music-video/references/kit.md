@@ -1,6 +1,6 @@
 # Music kit and template
 
-Kit: `src/lib/music/` in the project (copied from `${CLAUDE_PLUGIN_ROOT}/lib/music/`). Read-only for block builders.
+Kit: `src/lib/music/` in the project (copied from `"${CLAUDE_PLUGIN_ROOT}/lib/music/"`). Read-only for block builders.
 
 | Module | Exports |
 |---|---|
@@ -17,7 +17,7 @@ Kit: `src/lib/music/` in the project (copied from `${CLAUDE_PLUGIN_ROOT}/lib/mus
 | textures | `canvasTex`, `rnd`, `stickerTexture`, `blobTexture` |
 | fonts | `useAssetsReady` (holds `delayRender` until fonts and images are ready), `F`, `IMG`, `imgEl` |
 
-Template: `${CLAUDE_PLUGIN_ROOT}/templates/music/` holds `remotion.config.ts`, `src/videos/__SLUG__/` (`Song.tsx`, `Compositions.tsx`, `theme.ts`, `blocks/Pending.tsx`) and `videos/__SLUG__/STORYBOARD.md`. Compositions: `<slug>` (full), `<slug>-upto` (WIP preview, duration from the `upTo` prop), folder `<slug>-blocks` with `<slug>-<blockId>` per block (props `look` and `lookPalette` render the block in another look). `music-blocks.mjs --stubs` writes the block stubs and `worlds.ts`. Block code lives in `blocks/<Block>.tsx` plus an optional `blocks/<block>/` folder for its sub-files. A block renders in local frames; absolute time comes from `useT()`.
+Template: `"${CLAUDE_PLUGIN_ROOT}/templates/music/"` holds `remotion.config.ts`, `src/videos/__SLUG__/` (`Song.tsx`, `Compositions.tsx`, `theme.ts`, `blocks/Pending.tsx`) and `videos/__SLUG__/STORYBOARD.md`. Compositions: `<slug>` (full), `<slug>-upto` (WIP preview, duration from the `upTo` prop), folder `<slug>-blocks` with `<slug>-<blockId>` per block (props `look` and `lookPalette` render the block in another look). `music-blocks.mjs --stubs` writes the block stubs and `worlds.ts`. Block code lives in `blocks/<Block>.tsx` plus an optional `blocks/<block>/` folder for its sub-files. A block renders in local frames; absolute time comes from `useT()`.
 
 ## Looks
 
