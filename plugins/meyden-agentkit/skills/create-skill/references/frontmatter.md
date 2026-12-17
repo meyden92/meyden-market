@@ -4,6 +4,8 @@ Verified against https://code.claude.com/docs/en/skills#frontmatter-reference. A
 
 Booleans accept `true/false`, and since v2.1.218 also `yes/no/on/off/1/0` in any case. Still, write `true`/`false` for portability.
 
+Frontmatter over 64 KB does not load at all (v2.1.340), for skills, commands and agents alike; `validate_skill.py` reports it as an error.
+
 ## Field-by-field decision guide
 
 ### `name`

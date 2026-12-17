@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- `validate_skill.py` reports frontmatter over 64 KB as an error: Claude Code 2.1.340 and later do not load such a skill. The frontmatter reference says so too.
+- `validate_skill.py` no longer warns that `background` needs `context: fork`. Since Claude Code 2.1.337, `background: false` also keeps a skill without a fork in the conversation.
+
 ## 1.0.0
 
 - Renamed from `agent-toolkit` to `meyden-agentkit`. Skills, agents and commands are now invoked as `meyden-agentkit:…`; install with `/plugin install meyden-agentkit@meyden` and replace `agent-toolkit@meyden` in `enabledPlugins`.

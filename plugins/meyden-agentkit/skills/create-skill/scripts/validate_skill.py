@@ -4,7 +4,7 @@
 Usage: validate_skill.py <skill-dir> [<skill-dir> ...]
 
 Checks frontmatter fields, argument placeholders, file references, and
-structure per https://code.claude.com/docs/en/skills (v2.1.220).
+structure per https://code.claude.com/docs/en/skills (v2.1.340).
 Stdlib-only. Exit code 1 if any ERROR was found, else 0.
 """
 
@@ -24,6 +24,7 @@ BOOL_FIELDS = {"disable-model-invocation", "user-invocable", "background"}
 BOOL_VALUES = {"true", "false", "yes", "no", "on", "off", "1", "0"}
 EFFORT_VALUES = {"low", "medium", "high", "xhigh", "max"}
 DESC_CAP = 1536
+FRONTMATTER_CAP = 64 * 1024  # bytes; larger frontmatter does not load (v2.1.340)
 BODY_LINE_GUIDELINE = 500
 
 
@@ -146,6 +147,10 @@ def validate(skill_dir):
         errors.append(f"frontmatter: {parse_err}; Claude Code would load the body with empty metadata (no description to trigger on)")
     for problem in check_frontmatter_yaml(text):
         errors.append(f"frontmatter: {problem}")
+    if not parse_err:
+        fm_bytes = len(text.encode("utf-8")) - len(body.encode("utf-8"))
+        if fm_bytes > FRONTMATTER_CAP:
+            errors.append(f"frontmatter is {fm_bytes} bytes; Claude Code does not load a skill whose frontmatter exceeds {FRONTMATTER_CAP} bytes: move long material into the body or a bundled file")
 
     # --- field-level checks ---
     for key in fields:
@@ -187,8 +192,6 @@ def validate(skill_dir):
     is_fork = str(fields.get("context", "")) == "fork"
     if "agent" in fields and not is_fork:
         warnings.append("'agent' has no effect without 'context: fork'")
-    if "background" in fields and not is_fork:
-        warnings.append("'background' has no effect without 'context: fork'")
     if is_fork and len(body.split()) < 20:
         warnings.append("'context: fork' with a near-empty body: the body becomes the subagent's entire prompt; it needs explicit task instructions")
 
