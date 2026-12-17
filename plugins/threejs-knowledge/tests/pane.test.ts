@@ -57,7 +57,7 @@ test('the command starts the collector and opens the pane', async ($, on) => {
     presentation: { isFullscreen: true, columns: 120 },
   })
   expect(ran[0]?.[2]).toBe('start')
-  expect(ran[0]?.[1]).toMatch(/bin\/three-stats$/)
+  expect(ran[0]?.[1]).toMatch(/scripts\/three-stats$/)
   expect(opened).toBe('three-stats')
 })
 

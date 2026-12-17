@@ -21,7 +21,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}\"/bin/three-check --hook",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}\"/scripts/three-check --hook",
             "timeout": 10
           }
         ]

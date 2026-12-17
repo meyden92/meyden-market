@@ -27,11 +27,11 @@ description: "Checking a three.js scene by running it and looking: start the dev
 `three-stats` reports what the renderer does per frame.
 
 ```bash
-three-stats start     # starts the collector, prints the probe snippet
-three-stats latest    # newest sample as JSON
+${CLAUDE_PLUGIN_ROOT}/scripts/three-stats start     # starts the collector, prints the probe snippet
+${CLAUDE_PLUGIN_ROOT}/scripts/three-stats latest    # newest sample as JSON
 ```
 
-Attach the probe where the renderer is created (the snippet is dev-only and silent when the collector is off), reload the page, then read `three-stats latest`: `fps`, `frameMs`, `worstFrameMs`, `calls` (draw calls), `triangles`, `geometries`, `textures`, `programs`, `backend`, canvas size and pixel ratio. The same sample is on `window.__threeStats` for `javascript_tool`. The probe sets `renderer.info.autoReset = false` and resets the counters itself each frame, so the counts cover shadow and post-processing passes. A background tab stops rendering; the page must be visible.
+Attach the probe where the renderer is created (the snippet is dev-only and silent when the collector is off), reload the page, then read `${CLAUDE_PLUGIN_ROOT}/scripts/three-stats latest`: `fps`, `frameMs`, `worstFrameMs`, `calls` (draw calls), `triangles`, `geometries`, `textures`, `programs`, `backend`, canvas size and pixel ratio. The same sample is on `window.__threeStats` for `javascript_tool`. The probe sets `renderer.info.autoReset = false` and resets the counters itself each frame, so the counts cover shadow and post-processing passes. A background tab stops rendering; the page must be visible.
 
 Leave the probe lines in place when the user works with the `/three-stats` pane; otherwise remove them when the work is finished.
 

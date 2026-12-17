@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = int(os.environ.get("THREE_STATS_PORT", "47186"))
 BASE = "http://127.0.0.1:%d" % PORT
-PROBE = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "scripts", "probe.js")
+PROBE = os.path.join(os.path.dirname(os.path.realpath(__file__)), "probe.js")
 IDLE_SECONDS = 30 * 60
 STALE_SECONDS = 5
 

@@ -5,7 +5,8 @@ PR conventions enforced.
 
 ## What you get
 
-**`meyden-gh` on your PATH** while the plugin is enabled.
+**`meyden-gh`**, at `scripts/meyden-gh` in the plugin. It is not on PATH (claude.ai refuses plugins
+with a top-level `bin/`); the skill calls it as `${CLAUDE_PLUGIN_ROOT}/scripts/meyden-gh`.
 
 ```bash
 meyden-gh scope                 # which repositories a question here covers

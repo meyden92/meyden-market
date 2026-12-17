@@ -49,6 +49,9 @@ Workflows and further topics:
 
 ## Executables
 
+In `scripts/`, not on PATH (claude.ai refuses plugins with a top-level `bin/`). The skills, the agent
+and the hook call them as `${CLAUDE_PLUGIN_ROOT}/scripts/<name>`.
+
 | Command | Does |
 | :-- | :-- |
 | `three-check [path ...]` | Lists outdated three.js API in source files; exit 1 on findings |

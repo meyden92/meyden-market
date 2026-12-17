@@ -3,10 +3,12 @@ name: ssh
 description: Open a shell on one specific remote machine over SSH and work there, running commands on it, reading its logs, services, disk, memory and containers, copying or deploying files onto it, setting up first-time access (named keypair plus ~/.ssh/config entry), and diagnosing ssh or publickey failures. Resolves targets from ~/.ssh/config, keeps remote commands non-interactive, verifies each change, and confirms before destructive operations.
 when_to_use: Fires only when BOTH are present - a machine to act on, AND work that can only be done from a shell on it. Qualifying work - ssh, scp or rsync named outright; an ssh key, ~/.ssh/config entry or "Permission denied (publickey)" for a host; that machine's own internals (its RAM, disk, journal/journald, systemd units, containers, processes, files); copying a build to a path on it and restarting the service there. An environment word like "staging" or "prod" still qualifies once shell-only work is attached - "put dist/ in /srv/app on staging and bounce it", "grab the journal for the coolify unit", "what's eating the ram on that box" are all in scope. What does NOT qualify is a machine named with no shell-only work attached - "is X up", "why is X slow", "X returns 502" are answerable from outside and could equally mean curl, DNS or the app, and a bare environment word may cover several machines; ask which host and what to run there rather than connecting. Skip local work (this repo, local shell, local Docker), CI workflows on GitHub, and git push/clone over ssh.
 argument-hint: "[host-to-pin]"
-allowed-tools: Bash(meyden-ssh status:*), Bash(meyden-ssh pin:*), Bash(meyden-ssh probe:*), Bash(meyden-ssh logs:*), Bash(meyden-ssh svc status:*), Bash(meyden-ssh svc failed:*)
+allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/scripts/meyden-ssh status:*), Bash(${CLAUDE_PLUGIN_ROOT}/scripts/meyden-ssh pin:*), Bash(${CLAUDE_PLUGIN_ROOT}/scripts/meyden-ssh probe:*), Bash(${CLAUDE_PLUGIN_ROOT}/scripts/meyden-ssh logs:*), Bash(${CLAUDE_PLUGIN_ROOT}/scripts/meyden-ssh svc status:*), Bash(${CLAUDE_PLUGIN_ROOT}/scripts/meyden-ssh svc failed:*)
 ---
 
 # Remote work over SSH
+
+`meyden-ssh` is not on PATH. Run it as `${CLAUDE_PLUGIN_ROOT}/scripts/meyden-ssh`; every `meyden-ssh` below, in the references and in the scripts' own output means that path.
 
 Hosts configured on this machine:
 
@@ -16,7 +18,7 @@ An empty or short list is not proof a host doesn't exist: `~/.ssh/config` can pu
 
 Current session state:
 
-!`meyden-ssh status 2>&1`
+!`${CLAUDE_PLUGIN_ROOT}/scripts/meyden-ssh status 2>&1`
 
 ## Project rules
 
@@ -27,7 +29,7 @@ Current session state:
 If an argument was passed, that is the host for this whole session. Pin it before other verbs:
 
 ```bash
-meyden-ssh pin $ARGUMENTS
+${CLAUDE_PLUGIN_ROOT}/scripts/meyden-ssh pin $ARGUMENTS
 ```
 
 It checks the alias resolves to a real `Host` block and answers, *then* records the pin, so a typo fails immediately instead of halfway through the first task. If the alias isn't configured it lists the ones that are and points at `meyden-ssh new-host`; set the host up, then pin again.
@@ -94,7 +96,7 @@ State which host you are on in your reports. "Restarted nginx" is ambiguous the 
 Probe when you need host facts (OS, sudo, systemd/docker, disk); a task that does not depend on them needs no probe:
 
 ```bash
-meyden-ssh probe
+${CLAUDE_PLUGIN_ROOT}/scripts/meyden-ssh probe
 ```
 
 It returns the resolved config, OS, uptime, load, disk and memory pressure, whether `sudo` works without a password, and which of systemd/docker are present, all in one round trip. It also opens a multiplexed master connection that later calls to the same target reuse, so they connect instantly and don't re-authenticate.

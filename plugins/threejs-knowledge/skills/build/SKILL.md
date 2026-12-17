@@ -49,7 +49,7 @@ Do the task yourself unless it has parts that each need a lot of context you wou
 
 - Every object created at runtime has an owner that disposes its geometry, materials and textures.
 - Numbers that shape the look (camera, light intensities, colors, sizes) sit together at the top of the file or in one config object, so a later request to adjust them is a one-line edit.
-- The PostToolUse hook `three-check` reports outdated API in text you just wrote. Fix what it reports before continuing; `three-check <dir>` scans a whole project.
+- The PostToolUse hook `three-check` reports outdated API in text you just wrote. Fix what it reports before continuing; `${CLAUDE_PLUGIN_ROOT}/scripts/three-check <dir>` scans a whole project.
 
 ## 5. Verify by looking
 

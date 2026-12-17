@@ -4,6 +4,15 @@ All notable changes to threejs-knowledge.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [semver](https://semver.org).
 
+## [0.3.0] - 2026-12-17
+
+### Changed
+
+- `three-check` and `three-stats` moved from `bin/` to `scripts/`, because claude.ai refuses plugins
+  with a top-level `bin/`. They are no longer on PATH: the skills, `performance-auditor`, the
+  PostToolUse hook and the `/three-stats` pane call them as `${CLAUDE_PLUGIN_ROOT}/scripts/<name>`.
+  Permission rules naming the bare commands no longer match.
+
 ## [0.2.0] - 2026-12-08
 
 ### Changed

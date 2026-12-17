@@ -17,4 +17,4 @@ Run from a checkout of the marketplace that holds this plugin; the installed cop
 7. **Run the examples.** For every skill whose examples changed, run one of them in the scratch folder and check it with the `visual-qa` loop.
 8. **Release.** Bump `version` in `.claude-plugin/plugin.json`, add a CHANGELOG entry naming the three.js release, and run `claude plugin validate --strict` on the plugin.
 
-**Done when** every change from step 2 is reflected in a skill or deliberately skipped with a stated reason, `three-check` is silent on the new release's own examples, and the validator passes.
+**Done when** every change from step 2 is reflected in a skill or deliberately skipped with a stated reason, `${CLAUDE_PLUGIN_ROOT}/scripts/three-check` is silent on the new release's own examples, and the validator passes.
