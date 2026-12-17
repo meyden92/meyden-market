@@ -126,28 +126,6 @@
       "category": "media"
     },
     {
-      "name": "vinted-seller",
-      "source": "./plugins/vinted-seller",
-      "description": "Turns item photos into German Vinted listings, prices them against comparable listings on vinted.de, and fills the upload form in the browser for you to publish",
-      "keywords": [
-        "vinted",
-        "second-hand",
-        "listing",
-        "resale",
-        "pricing"
-      ],
-      "displayName": "Vinted Seller",
-      "tags": [
-        "vinted",
-        "selling"
-      ],
-      "author": {
-        "name": "meyden92"
-      },
-      "license": "UNLICENSED",
-      "category": "productivity"
-    },
-    {
       "name": "threejs-knowledge",
       "source": "./plugins/threejs-knowledge",
       "description": "Current three.js knowledge (r186, WebGL and WebGPU with TSL, React Three Fiber, physics, XR, audio, world and asset generation), five specialist agents, a hook that flags outdated three.js API, live frame stats and a visual check loop, so Claude builds, debugs and optimizes 3D scenes without being told which skill to use",
