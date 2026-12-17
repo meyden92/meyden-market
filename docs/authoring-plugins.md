@@ -42,7 +42,6 @@ name falls back to the directory name. **This marketplace requires it**, because
 
 ```json
 {
-  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "my-plugin",
   "displayName": "My Plugin",
   "version": "1.0.0",

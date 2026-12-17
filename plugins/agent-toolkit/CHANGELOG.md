@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.4
+
+- `plugin.json` drops `$schema`, which claude.ai strips with an "unrecognized key" warning on every
+  sync.
+- `init_plugin.sh` no longer writes `$schema` into a new plugin's manifest; the `create-plugin`
+  manifest reference says why.
+
 ## 0.9.3
 
 - The validators' frontmatter parser reads YAML block scalars (`description: >-`); it kept the

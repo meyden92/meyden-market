@@ -34,7 +34,6 @@ If you include a manifest, `name` is the only required field.
 
 ```json
 {
-  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "plugin-name",
   "displayName": "Plugin Name",
   "version": "1.2.0",
@@ -75,7 +74,7 @@ If you include a manifest, `name` is the only required field.
 | `engines` | object | `{ "claude-code": "<range>" }`. See [below](#engines). Needs v2.1.323+ |
 | `icon`, `documentationUrl`, `supportUrl`, `privacyPolicyUrl`, `termsOfServiceUrl` | string | Read only by Anthropic's plugin directory for its listing; Claude Code ignores them. `icon` is a path to a square PNG or JPEG in the plugin (512 to 2048 px, under 2 MB), the others `https://` URLs. Set them in `plugin.json` only: in a marketplace entry validate reports them as unknown. Before v2.1.281 validate flags them as unknown even here |
 | `types` | path | A mod's `.d.ts` contract for its `$.state` values and `$` nouns; see the `agent-toolkit:mods` skill |
-| `$schema` | string | Editor autocomplete only; ignored at load time |
+| `$schema` | string | Editor autocomplete only; ignored at load time. claude.ai strips it from a synced plugin with an "unrecognized key" warning, so leave it out of a plugin meant for claude.ai |
 
 ## Component path fields
 

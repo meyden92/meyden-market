@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.2
+
+- `plugin.json` drops `$schema`, which claude.ai strips with an "unrecognized key" warning on every
+  sync.
+
 ## 0.16.1
 
 - The `wayfinder` decision index template writes its link placeholder as `<ticket URL>`, which the

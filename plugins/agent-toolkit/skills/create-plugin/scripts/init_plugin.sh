@@ -81,7 +81,6 @@ fi
 
 cat > "$DEST/.claude-plugin/plugin.json" <<EOF
 {
-  "\$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "$NAME",
   "description": "$DESCRIPTION",
   "version": "0.1.0",
