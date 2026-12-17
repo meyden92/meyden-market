@@ -37,7 +37,7 @@ unknown rather than folded into a pass. Someone will trust the closing table on 
 ## 1. Probe the machine
 
 ```bash
-python3 ${CLAUDE_SKILL_DIR}/scripts/preflight.py --repo "${CLAUDE_PROJECT_DIR}"
+python3 "${CLAUDE_SKILL_DIR}/scripts/preflight.py" --repo "${CLAUDE_PROJECT_DIR}"
 ```
 
 Read-only: it inspects the CLI, `~/.claude/plugins` state, whether `meyden-github` and `meyden-devflow` are
@@ -89,8 +89,8 @@ Start this now so it runs while the rest of the setup happens, and read it back 
 Run both commands as background Bash commands, in one message, each redirecting its output to a file in the temp directory; read the files back in step 10:
 
 ```bash
-python3 ${CLAUDE_SKILL_DIR}/scripts/session_stats.py --models  --repo "${CLAUDE_PROJECT_DIR}" --days 30
-python3 ${CLAUDE_SKILL_DIR}/scripts/session_stats.py --hygiene --repo "${CLAUDE_PROJECT_DIR}" --days 30
+python3 "${CLAUDE_SKILL_DIR}/scripts/session_stats.py" --models  --repo "${CLAUDE_PROJECT_DIR}" --days 30
+python3 "${CLAUDE_SKILL_DIR}/scripts/session_stats.py" --hygiene --repo "${CLAUDE_PROJECT_DIR}" --days 30
 ```
 
 If a run errors or the project has no recorded history, that is the finding: record working

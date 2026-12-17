@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Plugin paths in skills are in double quotes, in `!` lines, commands and `allowed-tools` alike. A plugin synced from claude.ai lives under `~/Library/Application Support/…`, and an unquoted path split at that space.
+
 ## 1.0.1
 
 - The band's handoff offer, open interview question and red checks come back after `/resume`, a fork, a rewind and compaction (`$.state` with `lasts: 'transcript'`).
