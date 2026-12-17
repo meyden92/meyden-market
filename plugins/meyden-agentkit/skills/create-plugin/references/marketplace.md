@@ -160,7 +160,7 @@ shape. For plugins you own in your own marketplace, leave it alone.
 source of truth:
 
 ```bash
-python3 ${CLAUDE_SKILL_DIR}/scripts/sync_marketplace.py --root <marketplace-root>
+python3 "${CLAUDE_SKILL_DIR}/scripts/sync_marketplace.py" --root <marketplace-root>
 ```
 
 It adds a missing entry with `"source": "./plugins/<name>"`, mirrors `description` and `keywords`

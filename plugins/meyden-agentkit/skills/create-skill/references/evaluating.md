@@ -46,7 +46,7 @@ Organize by iteration: `<workspace>/iteration-1/`, `iteration-2/`, … The runne
 ## Phase 1: Launch the runs
 
 ```bash
-python3 ${CLAUDE_SKILL_DIR}/scripts/run_output_eval.py \
+python3 "${CLAUDE_SKILL_DIR}/scripts/run_output_eval.py" \
   --skill-path <path-to-skill> \
   --evals <path-to-skill>/evals/evals.json \
   --workspace <workspace>/iteration-<N>
@@ -105,7 +105,7 @@ Explain the assertions to the user in plain language and let them correct the se
 One command does all three:
 
 ```bash
-python3 ${CLAUDE_SKILL_DIR}/scripts/grade_runs.py <workspace>/iteration-<N>
+python3 "${CLAUDE_SKILL_DIR}/scripts/grade_runs.py" <workspace>/iteration-<N>
 ```
 
 It refreshes assertions from `evals.json`, grades every ungraded run with an isolated headless grader, normalizes and validates each `grading.json`, writes `benchmark.json` / `benchmark.md`, and opens the viewer.

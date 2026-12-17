@@ -1,7 +1,7 @@
 {
   "name": "meyden-agentkit",
   "displayName": "Meyden Agentkit",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Writing and testing Claude Code Extensions such as Skills, Plugins, Agents and Mods.",
   "author": {
     "name": "meyden92",

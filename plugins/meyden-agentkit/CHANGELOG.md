@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Plugin paths in skills are in double quotes, in `!` lines, commands and `allowed-tools` alike. A plugin synced from claude.ai lives under `~/Library/Application Support/…`, and an unquoted path split at that space.
+- `validate_skill.py` warns about a `${CLAUDE_PLUGIN_ROOT}` or `${CLAUDE_SKILL_DIR}` path without double quotes; `init_skill.sh` scaffolds the quoted form, and the references say why rule and command quote alike.
+
 ## 1.0.1
 
 - `validate_skill.py` reports frontmatter over 64 KB as an error: Claude Code 2.1.340 and later do not load such a skill. The frontmatter reference says so too.

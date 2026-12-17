@@ -44,7 +44,7 @@ description: >-
 # arguments: [arg1, arg2]
 # disable-model-invocation: true   # user-only (side effects: deploy, commit, ...)
 # user-invocable: false            # Claude-only background knowledge
-# allowed-tools: Bash(python3 \${CLAUDE_SKILL_DIR}/scripts/*)
+# allowed-tools: Bash(python3 "\${CLAUDE_SKILL_DIR}/scripts/*)
 # context: fork                    # run isolated; body becomes the subagent prompt
 # agent: Explore                   # only with context: fork
 ---
@@ -53,7 +53,8 @@ TODO: the goal, why it matters, and the completion criteria. Add ordered steps
 only where order or completeness matters. The body persists in context for the
 whole session once invoked, so every line is a recurring cost.
 
-Reference bundled files as \${CLAUDE_SKILL_DIR}/scripts/<file> and link
+Reference bundled files as "\${CLAUDE_SKILL_DIR}/scripts/<file>" (quoted: install paths
+can contain spaces) and link
 reference docs with a note on when to read them.
 EOF
 

@@ -225,6 +225,17 @@ def validate(skill_dir):
     if hint and not hint.startswith("["):
         infos.append(f"argument-hint {hint!r}: conventional format is bracketed, e.g. [issue-number]")
 
+    # --- plugin paths in double quotes ---
+    # A plugin synced from claude.ai lives under ~/Library/Application Support/..., and a bare path
+    # splits at that space: a !` line then fails and the skill does not load. allowed-tools rules
+    # match the command text, quotes included, so rule and body quote the path alike.
+    unquoted = [text.count("\n", 0, m.start()) + 1 for m in re.finditer(r'(?<!["\\])\$\{CLAUDE_(?:PLUGIN_ROOT|SKILL_DIR)\}/', text)]
+    if unquoted:
+        warnings.append(
+            "plugin path without double quotes on line(s) %s: write \"${CLAUDE_PLUGIN_ROOT}/...\" (or ${CLAUDE_SKILL_DIR}) "
+            "in commands and in allowed-tools alike; an install path with a space splits a bare one" % ", ".join(map(str, sorted(set(unquoted))[:8]))
+        )
+
     # --- file reference checks ---
     seen = set()
     for m in re.finditer(r"\[[^\]]*\]\(([^)#\s]+)\)", body):

@@ -63,10 +63,10 @@ Three directories, three lifecycles:
 - **`references/`**: _loaded_ into context when the agent reads them. Disclosed reference.
 - **`assets/`**: _used in output_: templates, fonts, boilerplate.
 
-Conventions for bundled scripts on this machine (macOS): bash/sh or python3, stdlib-only unless the user agrees to dependencies, shebang line, `chmod +x`. Reference them as `${CLAUDE_SKILL_DIR}/scripts/<name>` so paths resolve wherever the skill is installed, and mirror the exact invocation in an `allowed-tools` rule so it runs without a prompt:
+Conventions for bundled scripts on this machine (macOS): bash/sh or python3, stdlib-only unless the user agrees to dependencies, shebang line, `chmod +x`. Reference them as `"${CLAUDE_SKILL_DIR}/scripts/<name>"` so paths resolve wherever the skill is installed, and mirror the exact invocation in an `allowed-tools` rule so it runs without a prompt:
 
 ```yaml
-allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/render.py *)
+allowed-tools: Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/render.py" *)
 ```
 
 The rule and the body must match, or the grant doesn't apply and the flow breaks on a permission prompt.

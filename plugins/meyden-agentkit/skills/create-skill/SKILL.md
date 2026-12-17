@@ -3,7 +3,7 @@ name: create-skill
 description: Create Claude Code skills, edit and improve existing ones, audit frontmatter and structure against the current spec, measure a skill with evals and benchmarks, and optimize a description for triggering accuracy.
 when_to_use: Trigger phrases include "create a skill", "make this a skill", "turn this into a skill", "make this repeatable", "edit/update/improve my X skill", "why isn't my skill triggering", "my skill isn't working", "audit my skills", "review this SKILL.md", "run skill evals", "benchmark my skill".
 user-invocable: false
-allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/*), Bash(${CLAUDE_SKILL_DIR}/scripts/init_skill.sh *), Bash(python3 ${CLAUDE_SKILL_DIR}/eval-viewer/generate_review.py *), Bash(python3 -m scripts.run_loop *)
+allowed-tools: Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/*), Bash("${CLAUDE_SKILL_DIR}/scripts/init_skill.sh" *), Bash(python3 "${CLAUDE_SKILL_DIR}/eval-viewer/generate_review.py" *), Bash(python3 -m scripts.run_loop *)
 ---
 
 # Skill Creator
@@ -54,7 +54,7 @@ The vocabulary behind those terms, and the fixes, is in `meyden-agentkit:writing
 
 ## Write it
 
-Scaffold: `${CLAUDE_SKILL_DIR}/scripts/init_skill.sh <name> <personal|project|path>`, where a plugin skill takes the path `<plugin-dir>/skills`.
+Scaffold: `"${CLAUDE_SKILL_DIR}/scripts/init_skill.sh" <name> <personal|project|path>`, where a plugin skill takes the path `<plugin-dir>/skills`.
 
 A skill shapes every future session that invokes it, and a flaw in it is copied silently into all of them.
 
@@ -90,7 +90,7 @@ Check the finished skill once against these criteria; send specific failures bac
 After every draft and every edit:
 
 ```bash
-python3 ${CLAUDE_SKILL_DIR}/scripts/validate_skill.py <skill-dir>
+python3 "${CLAUDE_SKILL_DIR}/scripts/validate_skill.py" <skill-dir>
 ```
 
 It checks frontmatter against the current spec: unknown fields, invalid booleans, description length, argument placeholders, fork sanity, `allowed-tools` syntax, broken file references, script permissions.
@@ -118,7 +118,7 @@ Skills outside a plugin are plain directories; packaging is only for distributio
 For a `.skill` file (claude.ai upload, sharing):
 
 ```bash
-python3 ${CLAUDE_SKILL_DIR}/scripts/package_skill.py <skill-dir>
+python3 "${CLAUDE_SKILL_DIR}/scripts/package_skill.py" <skill-dir>
 ```
 
 Edits to a skill in an already-watched directory apply within the session. A brand-new top-level `.claude/skills/` directory needs a Claude Code restart before it is watched, so tell the user when you create one.

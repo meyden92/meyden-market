@@ -8,7 +8,7 @@ wrote, so start from the symptom, not from the manifest.
 
 ## The loop
 
-1. `python3 ${CLAUDE_SKILL_DIR}/scripts/check_plugin.py <plugin-dir>`: placement, executable bits,
+1. `python3 "${CLAUDE_SKILL_DIR}/scripts/check_plugin.py" <plugin-dir>`: placement, executable bits,
    dangling `${CLAUDE_PLUGIN_ROOT}` references, host paths, unfilled scaffolds.
 2. `claude plugin validate <plugin-dir>`: manifest and frontmatter schemas.
 3. `claude --plugin-dir ./my-plugin`: load it for one session without installing. Accepts a `.zip`;

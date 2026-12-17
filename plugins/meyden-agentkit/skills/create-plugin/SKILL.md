@@ -3,7 +3,7 @@ name: create-plugin
 description: Create Claude Code plugins inside a marketplace repo, scaffolding the plugin directory with its plugin.json manifest, bundling skills, subagents, hooks, bin/ executables, MCP and LSP servers, monitors, terminal themes, output styles and userConfig, registering the entry in .claude-plugin/marketplace.json, then linting, validating and releasing. Bootstraps a new marketplace repo when there isn't one.
 when_to_use: Trigger phrases include "create a plugin", "make/write a new plugin", "turn this skill into a plugin", "add a hook / an executable / an MCP server / user config / a theme to my plugin", "ship a color theme", "register it in the marketplace", "bump the plugin version", "release the plugin", "why won't my plugin load", "my plugin's skill doesn't show up", "validate my plugin", "set up a plugin marketplace", "package these skills so my team can install them", "share/distribute this with the team". Use whenever the work touches a .claude-plugin/plugin.json or a marketplace.json, even when the user says "skill", because a skill that needs a hook, a PATH executable, a bundled server, per-user secrets or a registered subagent has to be a plugin. For a plain skill that needs none of those, use meyden-agentkit:create-skill instead.
 argument-hint: "[what to build or change]"
-allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/init_marketplace.sh *), Bash(${CLAUDE_SKILL_DIR}/scripts/init_plugin.sh *), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/sync_marketplace.py *), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/check_plugin.py *), Bash(claude plugin validate *), Bash(claude plugin details *), Bash(claude --plugin-dir * plugin details *)
+allowed-tools: Bash("${CLAUDE_SKILL_DIR}/scripts/init_marketplace.sh" *), Bash("${CLAUDE_SKILL_DIR}/scripts/init_plugin.sh" *), Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/sync_marketplace.py" *), Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/check_plugin.py" *), Bash(claude plugin validate *), Bash(claude plugin details *), Bash(claude --plugin-dir * plugin details *)
 ---
 
 # Plugin Creator
@@ -78,7 +78,7 @@ Every branch needs it. The scripts walk up from the working directory for
 If there is no marketplace root, say so and offer to create one before doing anything else:
 
 ```bash
-${CLAUDE_SKILL_DIR}/scripts/init_marketplace.sh <marketplace-name> [target-dir]
+"${CLAUDE_SKILL_DIR}/scripts/init_marketplace.sh" <marketplace-name> [target-dir]
 ```
 
 It writes `.claude-plugin/marketplace.json`, `plugins/`, a README and a `.gitignore`, and refuses the
@@ -128,7 +128,7 @@ Schemas, minimal working examples and the traps for each: [references/components
 3. **Scaffold.** Only the components step 2 selected:
 
    ```bash
-   ${CLAUDE_SKILL_DIR}/scripts/init_plugin.sh <name> --description "<one line>" --with skills hooks bin
+   "${CLAUDE_SKILL_DIR}/scripts/init_plugin.sh" <name> --description "<one line>" --with skills hooks bin
    ```
 
    Valid `--with` values: `skills agents hooks mcp lsp bin monitors themes output-styles workflows`.
@@ -194,8 +194,8 @@ copy until the version string changes. Bump the version in `plugin.json` and add
 first, without asking, then run:
 
 ```bash
-python3 ${CLAUDE_SKILL_DIR}/scripts/check_plugin.py <marketplace-root>/plugins/<name>
-python3 ${CLAUDE_SKILL_DIR}/scripts/sync_marketplace.py --root <marketplace-root>
+python3 "${CLAUDE_SKILL_DIR}/scripts/check_plugin.py" <marketplace-root>/plugins/<name>
+python3 "${CLAUDE_SKILL_DIR}/scripts/sync_marketplace.py" --root <marketplace-root>
 claude plugin validate <marketplace-root>/plugins/<name> --strict
 claude plugin validate <marketplace-root> --strict
 ```

@@ -43,9 +43,9 @@ Tools Claude may use **without permission prompts during the turn that invokes t
 Key pattern, a bundled script without prompts (`${CLAUDE_SKILL_DIR}` substitutes in both body and allowed-tools Bash rules, ≥v2.1.129):
 
 ```yaml
-allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/render.py *)
+allowed-tools: Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/render.py" *)
 ```
-…and in the body: ``Run `python3 ${CLAUDE_SKILL_DIR}/scripts/render.py <file>` ``. Rule and body must match so the prompt-free grant actually applies.
+…and in the body: ``Run `python3 "${CLAUDE_SKILL_DIR}/scripts/render.py" <file>` ``. Rule and body must match so the prompt-free grant actually applies: the rule is compared with the command text, quotes included, so both quote the path (an install path may contain a space). A rule ending in `*` opens the quote and leaves it to the wildcard: `Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/*)`.
 
 ### `disallowed-tools`
 Tools **removed from the pool** while the skill is active (clears on next user message). Use when: an autonomous/background skill must never call something (e.g. `AskUserQuestion` in a loop skill). Skip for ordinary skills. Can't remove `EndConversation` while other tools remain.

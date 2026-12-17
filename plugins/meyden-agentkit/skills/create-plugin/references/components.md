@@ -49,12 +49,14 @@ Where they substitute *inline* depends on the component:
 | LSP servers | `command`, `args`, `env`, `workspaceFolder`, `initializationOptions`, `settings` (v2.1.288+) |
 
 In shell-form hook and monitor commands, wrap them in double quotes,
-`"${CLAUDE_PLUGIN_ROOT}"/scripts/x.sh`, so a path containing spaces survives. In exec-form hooks,
+`"${CLAUDE_PLUGIN_ROOT}"/scripts/x.sh`, so a path containing spaces survives. Skill and agent
+bodies need the same, in `!` lines and in every command Claude copies: a plugin synced from
+claude.ai lives under `~/Library/Application Support/…`, and a bare path splits at that space. In exec-form hooks,
 use `args` and each path arrives as one argument with no quoting at all.
 
 Inside a plugin skill, `${CLAUDE_SKILL_DIR}` still resolves to that skill's own folder; reach for
 `${CLAUDE_PLUGIN_ROOT}` for anything shared across the plugin, and when in doubt
-`${CLAUDE_PLUGIN_ROOT}/skills/<name>/…` is unambiguous.
+`"${CLAUDE_PLUGIN_ROOT}/skills/<name>/…"` is unambiguous.
 
 Substitution in skill bodies is **textual**, performed before the content is used. The placeholders
 are not present in the environment of a `!`…`` render command, so `'${CLAUDE_PROJECT_DIR}'` inside
@@ -292,7 +294,7 @@ Nothing in a plain skill can do this. It is the cleanest way to give Claude a ve
 skill explaining a twelve-flag invocation every session, ship `my-tool` and let the skill say
 `run my-tool --check`. It is also the only invocation form that survives an update unchanged, which
 matters for `allowed-tools` and permission rules: `Bash(my-tool check:*)` keeps working, while a
-pattern naming `${CLAUDE_PLUGIN_ROOT}/scripts/check.sh` matches a cache path containing the version
+pattern naming `"${CLAUDE_PLUGIN_ROOT}/scripts/check.sh"` matches a cache path containing the version
 and stops matching the moment you publish a new one.
 
 **A `bin/` executable is given none of the plugin path variables**: not `CLAUDE_PLUGIN_ROOT`, not
