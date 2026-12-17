@@ -8,9 +8,14 @@ import { CACHE_MS, adrRows, contextFor, epicOfBranch, issueRows, loadIssues } fr
 import { ledgerPath, ledgerStatus, summarizeLedger } from './ledger'
 import type { IssueRow } from '../types'
 
-const offer = atom({ plugin: 'meyden-devflow', key: 'offer' } as const, null as Offer | null)
-const question = atom({ plugin: 'meyden-devflow', key: 'question' } as const, null as Question | null)
-const checks = atom({ plugin: 'meyden-devflow', key: 'checks' } as const, null as CheckResult | null)
+// The band's handoff offer, open interview question and red checks are set with lasts: 'transcript',
+// so they come back on resume and fork
+const OFFER_REF = { plugin: 'meyden-devflow', key: 'offer' } as const
+const offer = atom(OFFER_REF, null as Offer | null)
+const QUESTION_REF = { plugin: 'meyden-devflow', key: 'question' } as const
+const question = atom(QUESTION_REF, null as Question | null)
+const CHECKS_REF = { plugin: 'meyden-devflow', key: 'checks' } as const
+const checks = atom(CHECKS_REF, null as CheckResult | null)
 const isChecking = atom({ plugin: 'meyden-devflow', key: 'isChecking' } as const, false)
 
 const EDIT_TOOLS = ['Edit', 'Write', 'NotebookEdit'] as const
@@ -38,14 +43,14 @@ async function findOffer($: EngineInterface, cwd: string) {
   const dir = await tempDir($)
   const repo = repoName(cwd)
   const found = newestHandoff(await $.fs.list(dir), dir, repo, await $.clock.now(), (await handledNames($))[repo])
-  await update($, offer, () => found)
+  await $.state.set(OFFER_REF, found, { lasts: 'transcript' })
 }
 
 async function settleOffer($: EngineInterface, isRead: boolean) {
   const current = await read($, offer)
   if (current === null) return
   await $.store.set('handled', { ...(await handledNames($)), [current.repo]: current.name })
-  await update($, offer, () => null)
+  await $.state.set(OFFER_REF, null, { lasts: 'transcript' })
   if (isRead) await $.prompt.submit({ text: `Read ${current.path} and continue the work it hands off.`, asUser: true })
 }
 
@@ -61,7 +66,7 @@ async function writeHandoff($: EngineInterface, focus: string) {
 async function answerQuestion($: EngineInterface, n: number) {
   const current = await read($, question)
   if (current === null) return
-  await update($, question, () => null)
+  await $.state.set(QUESTION_REF, null, { lasts: 'transcript' })
   await $.prompt.submit({ text: answerText(current, n), asUser: true })
 }
 
@@ -95,7 +100,7 @@ async function checkEdits($: EngineInterface, files: readonly string[]) {
   try {
     const result = await runChecks($, configured, files)
     $.ui.log(summary(result))
-    await update($, checks, () => (result.ok ? null : result))
+    await $.state.set(CHECKS_REF, result.ok ? null : result, { lasts: 'transcript' })
   } finally {
     await update($, isChecking, () => false)
     await showLedger($)
@@ -124,7 +129,7 @@ async function pressFix($: EngineInterface, choice: 'send' | 'fill' | 'show' | '
     await $.ui.open({ id: 'checks', title: 'Checks' })
     return
   }
-  await update($, checks, () => null)
+  await $.state.set(CHECKS_REF, null, { lasts: 'transcript' })
   if (choice === 'send') await $.prompt.submit({ text: fixPrompt(result), asUser: true })
   if (choice === 'fill') await $.prompt.fill({ text: fixPrompt(result) })
 }
@@ -176,7 +181,7 @@ export const register: Register = on => {
   // A new main turn retires the question and starts a fresh set of edited files
   on('turn.start', async ($, e, next) => {
     if (e.agentId === undefined) {
-      await update($, question, () => null)
+      await $.state.set(QUESTION_REF, null, { lasts: 'transcript' })
       edited.clear()
     }
     return next(e)
@@ -184,7 +189,7 @@ export const register: Register = on => {
 
   on('turn.complete', async ($, e, next) => {
     if (e.agentId !== undefined || e.isAborted) return next(e)
-    await update($, question, () => parseQuestion(e.answer))
+    await $.state.set(QUESTION_REF, parseQuestion(e.answer), { lasts: 'transcript' })
     if (edited.size > 0) void checkEdits($, [...edited])
     return next(e)
   })
@@ -194,7 +199,7 @@ export const register: Register = on => {
     // A digit typed as the answer, alone or followed by a remark, is sent as the full choice
     const asked = await read($, question)
     const answered = asked === null ? null : typedAnswer(asked, e.text)
-    if (answered !== null) await update($, question, () => null)
+    if (answered !== null) await $.state.set(QUESTION_REF, null, { lasts: 'transcript' })
     const text = answered ?? e.text
     // Each issue a prompt names reaches Claude once per session, with its blockers
     const blocks = await contextFor($, text, attached).catch((error: unknown) => {

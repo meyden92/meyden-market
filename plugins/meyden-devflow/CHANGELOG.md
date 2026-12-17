@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.1
+
+- The band's handoff offer, open interview question and red checks come back after `/resume`, a fork, a rewind and compaction (`$.state` with `lasts: 'transcript'`).
+- From mattpocock/skills (December 2026):
+  - `wayfinder`: with no frontier ticket left, it asks how to turn "Not yet specified" into tickets, since a map is done only when that section is empty (#1621); a Research ticket always blocks the Interview ticket that discusses its findings (#1620); a resolution goes under the map's `## Decisions so far` heading, in the GitHub tracker doc too (#1585).
+  - `interview`: done also means every fact looked up (#1574).
+  - `implement`: the review covers all commits made in the session (#1608).
+  - `code-review`: the subagent briefs drop the 400-word cap (#1605).
+  - `tdd`: new anti-pattern "mock drift" (#1580).
+  - `improve-codebase-architecture`: names the `codebase-design` skill, not a slash command (#1604).
+
 ## 1.0.0
 
 - Renamed from `dev-workflow` to `meyden-devflow`. Skills, agents and commands are now invoked as `meyden-devflow:…`; install with `/plugin install meyden-devflow@meyden` and replace `dev-workflow@meyden` in `enabledPlugins`.

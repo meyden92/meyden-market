@@ -24,7 +24,7 @@ Every implementer (you, or a subagent you start) builds the same way:
 
 ## A single ticket
 
-Implement it in this conversation and commit it. Then call the Skill tool with "meyden-devflow:code-review" to review the work, and commit the fixes on top. Before you call the ticket done, run the full test suite fresh and read its output: a result from earlier in the session, or a subagent's word, does not count.
+Implement it in this conversation and commit it. Then call the Skill tool with "meyden-devflow:code-review" to review all commits made in this session, and commit the fixes on top. Before you call the ticket done, run the full test suite fresh and read its output: a result from earlier in the session, or a subagent's word, does not count.
 
 ## A spec with tickets
 
