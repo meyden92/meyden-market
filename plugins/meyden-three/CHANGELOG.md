@@ -4,6 +4,14 @@ All notable changes to meyden-three.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [semver](https://semver.org).
 
+## [1.0.1] - 2026-12-17
+
+### Changed
+
+- Skills target three.js r187. The materials example sets `iridescenceThicknessMinimum` and `iridescenceThicknessMaximum` in place of the deprecated range array; the lighting example registers SunLight with `SunLight.registerNode(SunLightNode)`. Each skill lists the old form under Common Mistakes.
+- Outdated-API rules for the r187 changes: `ColorManagement.fromWorkingColorSpace`/`toWorkingColorSpace` and the TSL `transformedNormal*` nodes (removed), `iridescenceThicknessRange` and `renderer.library.addLight` (deprecated), `CubeUVReflectionMapping` (removed).
+- The `rgbe-loader` and `detect-support-async` rules match only calls and imports, so comments and three.js's own deprecated method no longer trigger them.
+
 ## [1.0.0] - 2026-12-17
 
 ### Changed

@@ -1,6 +1,6 @@
 [
   {"id": "examples-jsm", "since": 148, "pattern": "three/examples/jsm/", "fix": "import addons from \"three/addons/...\"; three/examples/jsm/ does not resolve under the documented import maps"},
-  {"id": "rgbe-loader", "since": 180, "pattern": "\\bRGBELoader\\b", "fix": "RGBELoader was renamed HDRLoader in r180: import { HDRLoader } from \"three/addons/loaders/HDRLoader.js\""},
+  {"id": "rgbe-loader", "since": 180, "pattern": "\\bnew RGBELoader\\(|RGBELoader\\.js", "fix": "RGBELoader was renamed HDRLoader in r180: import { HDRLoader } from \"three/addons/loaders/HDRLoader.js\""},
   {"id": "clock", "since": 183, "pattern": "\\bTHREE\\.Clock\\b|\\bnew Clock\\(", "fix": "Clock is deprecated in r183: const timer = new THREE.Timer(); timer.connect(document); then timer.update() first each frame and timer.getDelta() / timer.getElapsed()"},
   {"id": "pcf-soft", "since": 182, "pattern": "\\bPCFSoftShadowMap\\b", "fix": "PCFSoftShadowMap is deprecated in r182 and falls back with a warning: use THREE.PCFShadowMap (already soft)"},
   {"id": "canvas-shadows-bool", "since": 182, "pattern": "<Canvas\\b[^>]*\\sshadows(?=[\\s/>])(?!\\s*=)", "fix": "<Canvas shadows> selects the deprecated PCFSoftShadowMap: write <Canvas shadows=\"percentage\">"},
@@ -14,7 +14,7 @@
   {"id": "merge-buffer-geometries", "since": 151, "pattern": "\\bmergeBufferGeometries\\b", "fix": "renamed: BufferGeometryUtils.mergeGeometries([...])"},
   {"id": "multiple-render-targets", "since": 162, "pattern": "\\bWebGLMultipleRenderTargets\\b", "fix": "removed in r162: new THREE.WebGLRenderTarget(width, height, { count: n }); attachments are renderTarget.textures[i]"},
   {"id": "render-async", "since": 181, "pattern": "\\.renderAsync\\(", "fix": "renderAsync is deprecated in r181: await renderer.init() once at setup, then call render() synchronously"},
-  {"id": "detect-support-async", "since": 181, "pattern": "\\bdetectSupportAsync\\(", "fix": "deprecated in r181: await renderer.init(); ktx2Loader.detectSupport(renderer)"},
+  {"id": "detect-support-async", "since": 181, "pattern": "\\.detectSupportAsync\\(", "fix": "deprecated in r181: await renderer.init(); ktx2Loader.detectSupport(renderer)"},
   {"id": "post-processing-class", "since": 183, "pattern": "\\bnew (THREE\\.)?PostProcessing\\(", "fix": "PostProcessing was renamed RenderPipeline in r183: new THREE.RenderPipeline(renderer)"},
   {"id": "usdz-loader", "since": 179, "pattern": "\\bUSDZLoader\\b", "fix": "USDZLoader is deprecated in r179: USDLoader reads USD, USDA, USDC and USDZ"},
   {"id": "draco-decoder-config", "since": 185, "pattern": "\\.setDecoderConfig\\(", "fix": "setDecoderConfig is deprecated in r185: a plain new DRACOLoader() uses the WASM decoder"},
@@ -24,5 +24,10 @@
   {"id": "stencil-mask", "since": 0, "pattern": "\\.stencilMask\\s*=", "fix": "material.stencilMask does not exist: set stencilFuncMask and stencilWriteMask"},
   {"id": "tsl-viewport-top-left", "since": 168, "pattern": "\\bviewportTopLeft\\b", "fix": "renamed viewportUV in r168"},
   {"id": "tsl-texture-uv", "since": 172, "pattern": "\\btexture\\([^()]*\\)\\.uv\\(", "fix": "TextureNode.uv() was renamed sample() in r172: texture(map).sample(uvNode)"},
-  {"id": "pass-size-args", "since": 175, "pattern": "\\bnew SMAAPass\\(\\s*[^)\\s]|\\bnew HalftonePass\\(\\s*\\w+\\s*,\\s*\\w+\\s*,", "fix": "the width and height arguments were removed in r175: new SMAAPass(), new HalftonePass(params)"}
+  {"id": "pass-size-args", "since": 175, "pattern": "\\bnew SMAAPass\\(\\s*[^)\\s]|\\bnew HalftonePass\\(\\s*\\w+\\s*,\\s*\\w+\\s*,", "fix": "the width and height arguments were removed in r175: new SMAAPass(), new HalftonePass(params)"},
+  {"id": "color-management-working", "since": 177, "pattern": "\\bColorManagement\\.(fromWorkingColorSpace|toWorkingColorSpace)\\(", "fix": "removed in r187 (renamed in r177): ColorManagement.workingToColorSpace(color, space) and ColorManagement.colorSpaceToWorking(color, space)"},
+  {"id": "tsl-transformed-normal", "since": 177, "pattern": "\\btransformed(NormalView|NormalWorld|ClearcoatNormalView)\\b", "fix": "removed in r187 (deprecated in r177): normalView, normalWorld and clearcoatNormalView already include the transform"},
+  {"id": "iridescence-range", "since": 187, "pattern": "\\biridescenceThicknessRange\\b", "fix": "deprecated in r187: iridescenceThicknessMinimum and iridescenceThicknessMaximum (nanometers)"},
+  {"id": "library-add-light", "since": 187, "pattern": "\\.library\\.addLight\\(", "fix": "deprecated in r187: LightClass.registerNode(LightNodeClass), e.g. SunLight.registerNode(SunLightNode)"},
+  {"id": "cube-uv-mapping", "since": 187, "pattern": "\\bCubeUVReflectionMapping\\b", "fix": "removed in r187: PMREMs are cube render targets now; use the PMREMGenerator result's .texture as is"}
 ]

@@ -5,7 +5,7 @@ description: "Three.js textures: image loading, color spaces, UV channels and tr
 
 # Three.js Textures
 
-Targets three.js r186. Examples use WebGLRenderer; the WebGPU and TSL section uses WebGPURenderer.
+Targets three.js r187. Examples use WebGLRenderer; the WebGPU and TSL section uses WebGPURenderer.
 
 ## Quick Start
 

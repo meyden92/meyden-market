@@ -128,7 +128,7 @@
     {
       "name": "meyden-three",
       "source": "./plugins/meyden-three",
-      "description": "Current three.js knowledge (r186, WebGL and WebGPU with TSL, React Three Fiber, physics, XR, audio, world and asset generation), five specialist agents, a hook that flags outdated three.js API, live frame stats and a visual check loop, so Claude builds, debugs and optimizes 3D scenes without being told which skill to use",
+      "description": "Current three.js knowledge (r187, WebGL and WebGPU with TSL, React Three Fiber, physics, XR, audio, world and asset generation), five specialist agents, a hook that flags outdated three.js API, live frame stats and a visual check loop, so Claude builds, debugs and optimizes 3D scenes without being told which skill to use",
       "keywords": [
         "threejs",
         "three.js",

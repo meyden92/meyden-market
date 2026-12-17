@@ -5,7 +5,7 @@ description: "WebXR with three.js: VR and AR sessions, controllers and hands, te
 
 # WebXR
 
-Targets three.js r186. Checked against `@react-three/xr` 6.6. WebXR needs HTTPS (localhost is exempt) and a user gesture to start a session.
+Targets three.js r187. Checked against `@react-three/xr` 6.6. WebXR needs HTTPS (localhost is exempt) and a user gesture to start a session.
 
 ## Vanilla three.js
 

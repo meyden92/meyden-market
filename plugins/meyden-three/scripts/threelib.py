@@ -3,7 +3,7 @@ import json
 import os
 import re
 
-SKILLS_TARGET = 186
+SKILLS_TARGET = 187
 SOURCE_EXT = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".html", ".vue", ".svelte", ".astro", ".glsl", ".vert", ".frag")
 SKIP_DIRS = {"node_modules", ".git", "dist", "build", ".next", ".nuxt", ".output", "coverage", ".vite", ".turbo", "out"}
 THREE_HINT = re.compile(r"""from\s+["'](three|@react-three/)|import\(["']three|\bTHREE\.|["']three["']\s*:|three@\d""")

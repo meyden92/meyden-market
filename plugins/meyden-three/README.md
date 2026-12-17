@@ -19,7 +19,7 @@ Needs Claude Code 2.1.323 or later and `python3` on the PATH (hooks and executab
 
 ## Skills
 
-Topic knowledge for three.js r186, each with WebGPU/TSL coverage and a list of outdated patterns:
+Topic knowledge for three.js r187, each with WebGPU/TSL coverage and a list of outdated patterns:
 
 `fundamentals`, `geometry`, `materials`, `lighting`, `textures`, `animation`, `loaders`, `shaders`, `postprocessing`, `interaction`, `performance`, `react-three-fiber`, `asset-pipeline`
 
