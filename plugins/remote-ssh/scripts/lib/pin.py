@@ -7,7 +7,7 @@ scripts obey. Let the two derivations drift apart and the scripts act on a host
 the guard has already decided not to police -- wrong target, enforcement off.
 
 Hooks receive the session id in the PreToolUse payload and also as
-CLAUDE_CODE_SESSION_ID; both were verified identical to what a bin/ process
+CLAUDE_CODE_SESSION_ID; both were verified identical to what a Bash-tool process
 sees, including inside subagents.
 """
 from __future__ import annotations

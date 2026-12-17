@@ -27,7 +27,7 @@ async function poll($: EngineInterface) {
 
 async function startCollector($: EngineInterface) {
   try {
-    await $.process.run(['python3', `${$.plugin.root}/bin/three-stats`, 'start'], { timeoutMs: 10_000 })
+    await $.process.run(['python3', `${$.plugin.root}/scripts/three-stats`, 'start'], { timeoutMs: 10_000 })
   } catch {
     // python3 missing or the port is taken; the pane says the collector is off
   }

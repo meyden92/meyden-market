@@ -37,8 +37,11 @@ REMOTE_RE = re.compile(CMD_START + r"(ssh|scp|sftp|rsync)(?=\s|$)")
 
 # The ssh verbs wrap ssh, so `meyden-ssh logs nginx` reaches a remote host without
 # the word ssh appearing at a command position. Without this, routing through
-# the plugin would bypass every rule below -- which is backwards.
-MEYDEN_SSH_RE = re.compile(CMD_START + r"meyden-ssh\s+(\w[\w-]*)")
+# the plugin would bypass every rule below -- which is backwards. The skill
+# calls it by its full path under the plugin root, optionally quoted.
+MEYDEN_SSH_RE = re.compile(
+    CMD_START + r"(?:\"[^\"]*/meyden-ssh\"|'[^']*/meyden-ssh'|(?:[^\s\"';|&]*/)?meyden-ssh)\s+(\w[\w-]*)"
+)
 
 # ssh options that consume the following token as their value.
 OPTS_WITH_VALUE = set("-o -i -p -F -l -J -b -c -D -e -L -R -S -W -Q -m -O -B -E -I -w".split())

@@ -26,6 +26,14 @@ class GuardTest(unittest.TestCase):
     def test_monitor_still_gets_the_other_checks(self):
         self.assertEqual(run("Monitor", "ssh -o StrictHostKeyChecking=no app1 tail -f x").get("permissionDecision"), "deny")
 
+    def test_verb_by_full_path_is_guarded(self):
+        cmd = "/plugins/cache/meyden/remote-ssh/0.2.0/scripts/meyden-ssh run 'tail -f /var/log/x'"
+        self.assertEqual(run("Bash", cmd).get("permissionDecision"), "deny")
+
+    def test_verb_by_quoted_full_path_is_guarded(self):
+        cmd = "\"/plugins/my cache/remote-ssh/scripts/meyden-ssh\" run 'tail -f /var/log/x'"
+        self.assertEqual(run("Bash", cmd).get("permissionDecision"), "deny")
+
     def test_other_tools_are_ignored(self):
         self.assertEqual(run("Read", "ssh app1 tail -f x"), {})
 

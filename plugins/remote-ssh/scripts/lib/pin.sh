@@ -4,13 +4,13 @@
 #
 # One pin per Claude session, keyed on the session id. The project the pin was
 # made in is recorded alongside it and reported on mismatch, but is deliberately
-# NOT part of the key: a bin/ process only knows its cwd while a hook is given
+# NOT part of the key: a process started from the Bash tool only knows its cwd while a hook is given
 # ${CLAUDE_PROJECT_DIR}, so keying on project would let the two layers disagree
 # about which pin applies -- the scripts acting on a host the guard is not
 # policing, which is the one outcome the pin exists to prevent.
 #
 # State lives under /tmp rather than ${CLAUDE_PLUGIN_DATA} for two reasons:
-# a bin/ executable is not given CLAUDE_PLUGIN_DATA at all (only hooks are), so
+# a process started from the Bash tool is not given CLAUDE_PLUGIN_DATA at all (only hooks are), so
 # the two layers could not agree on the path; and ssh control sockets are capped
 # near 104 bytes, where the plugin data directory plus ssh's 40-character %C
 # hash lands at 102. Session state should not survive a reboot anyway.
@@ -27,7 +27,7 @@ chmod 700 "$MEYDEN_STATE_DIR" "$MEYDEN_PIN_DIR" "$MEYDEN_SOCKET_DIR" 2>/dev/null
 meyden_session_id() { printf '%s' "${CLAUDE_CODE_SESSION_ID:-}"; }
 
 # The project this process is acting in. Hooks are handed CLAUDE_PROJECT_DIR;
-# a bin/ process is not, so it falls back to the git root of the working
+# a process started from the Bash tool is not, so it falls back to the git root of the working
 # directory and finally to the directory itself.
 meyden_project_dir() {
   if [ -n "${CLAUDE_PROJECT_DIR:-}" ]; then

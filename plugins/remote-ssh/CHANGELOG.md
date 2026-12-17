@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- `meyden-ssh` moved from `bin/` to `scripts/`, because claude.ai refuses plugins with a top-level
+  `bin/`. It is no longer on PATH: the skill calls it as `${CLAUDE_PLUGIN_ROOT}/scripts/meyden-ssh`,
+  and the guard hook recognises it by that path, quoted or not. Permission rules naming the bare
+  `meyden-ssh` no longer match.
+
 ## 0.1.2
 
 - `probe` runs when host facts are needed, not once per host before every first command.

@@ -4,7 +4,8 @@ Remote work on one machine over SSH, with the host pinned per Claude session.
 
 ## What you get
 
-**`meyden-ssh` on your PATH** while the plugin is enabled.
+**`meyden-ssh`**, at `scripts/meyden-ssh` in the plugin. It is not on PATH (claude.ai refuses plugins
+with a top-level `bin/`); the skill calls it as `${CLAUDE_PLUGIN_ROOT}/scripts/meyden-ssh`.
 
 ```bash
 meyden-ssh pin web1                 # settle this session on one machine

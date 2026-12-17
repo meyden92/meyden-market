@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- `meyden-gh` moved from `bin/` to `scripts/`, because claude.ai refuses plugins with a top-level
+  `bin/`. It is no longer on PATH: the skill calls it as `${CLAUDE_PLUGIN_ROOT}/scripts/meyden-gh`.
+  Permission rules naming the bare `meyden-gh` no longer match.
+
 ## 0.1.4
 
 - `hooks/pr_guard.py` is executable, so `check_plugin.py` passes.
