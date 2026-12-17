@@ -1,6 +1,6 @@
 # Supersede the official claude-md-management plugin
 
-We are writing our own `claude-md` skill in `agent-toolkit` rather than adopting or configuring Anthropic's `claude-md-management` plugin, and uninstalling that plugin once ours ships. Two skills claiming "audit my CLAUDE.md" make triggering a coin flip, and the official one is behind the current documentation — it has no notion of `.claude/rules/`, still describes the `#` shortcut as writing to CLAUDE.md when it now writes to auto memory, and names `.claude.local.md` for a file actually called `CLAUDE.local.md`. Its quality criteria remain a useful checklist and we keep it as a reference, not a dependency.
+We are writing our own `claude-md` skill in `meyden-agentkit` rather than adopting or configuring Anthropic's `claude-md-management` plugin, and uninstalling that plugin once ours ships. Two skills claiming "audit my CLAUDE.md" make triggering a coin flip, and the official one is behind the current documentation — it has no notion of `.claude/rules/`, still describes the `#` shortcut as writing to CLAUDE.md when it now writes to auto memory, and names `.claude.local.md` for a file actually called `CLAUDE.local.md`. Its quality criteria remain a useful checklist and we keep it as a reference, not a dependency.
 
 ## Considered Options
 

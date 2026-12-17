@@ -148,12 +148,12 @@ Reference bundled files with `${CLAUDE_SKILL_DIR}` (the skill's own directory) �
 relative path, because the working directory is the user's project, not the plugin.
 
 **One skill calling another.** Write it as an explicit Skill tool call naming the fully
-qualified skill — `Call the Skill tool with "dev-workflow:codebase-design"` — not as a bare
+qualified skill — `Call the Skill tool with "meyden-devflow:codebase-design"` — not as a bare
 `/plugin:skill` mention left for the model to read as a command. The tool takes one skill per
-call, so a step needing two is two calls: `Call the Skill tool twice, for "dev-workflow:interview"
-and "dev-workflow:domain-modeling"`. This only works for model-invoked skills. A skill marked
+call, so a step needing two is two calls: `Call the Skill tool twice, for "meyden-devflow:interview"
+and "meyden-devflow:domain-modeling"`. This only works for model-invoked skills. A skill marked
 `disable-model-invocation: true` is unreachable this way, so a step that depends on one tells the
-human instead — *"tell the user to run `/dev-workflow:setup`"*. Prose that merely lists skills for
+human instead — *"tell the user to run `/meyden-devflow:setup`"*. Prose that merely lists skills for
 a person to pick from (READMEs, menus) keeps plain `/plugin:skill` labels; it is not invoking
 anything.
 
@@ -225,8 +225,8 @@ This repository has no CI. Run these by hand; nothing else catches a missed step
 
 ```bash
 # Manifests, layout, cross-references
-python3 plugins/agent-toolkit/skills/create-plugin/scripts/check_plugin.py plugins/<name>
-python3 plugins/agent-toolkit/skills/create-plugin/scripts/sync_marketplace.py --check
+python3 plugins/meyden-agentkit/skills/create-plugin/scripts/check_plugin.py plugins/<name>
+python3 plugins/meyden-agentkit/skills/create-plugin/scripts/sync_marketplace.py --check
 claude plugin validate . --strict
 claude plugin validate plugins/<name> --strict
 
@@ -236,7 +236,7 @@ git diff main...HEAD -- plugins/<name>/.claude-plugin/plugin.json | grep '"versi
 
 # Tests
 claude plugin test plugins/<name>        # plugins with a hooks module
-python3 plugins/<name>/tests/run.py      # github-flow, remote-ssh
+python3 plugins/<name>/tests/run.py      # meyden-github, meyden-ssh
 
 # Load it without installing
 claude --plugin-dir plugins/<name>

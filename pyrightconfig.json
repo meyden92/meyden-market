@@ -9,9 +9,9 @@
     "reference"
   ],
   "extraPaths": [
-    "plugins/remote-ssh/scripts/lib",
-    "plugins/github-flow/scripts/lib",
-    "plugins/github-flow/scripts/github"
+    "plugins/meyden-ssh/scripts/lib",
+    "plugins/meyden-github/scripts/lib",
+    "plugins/meyden-github/scripts/github"
   ],
   "pythonVersion": "3.11",
   "typeCheckingMode": "standard",

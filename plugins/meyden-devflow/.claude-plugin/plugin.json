@@ -1,0 +1,28 @@
+{
+  "name": "meyden-devflow",
+  "description": "Engineering workflow skills for senior engineers: an onboarding preflight, structured planning interviews, specs, tracer-bullet tickets, TDD implementation, and code review, wired to GitHub",
+  "version": "1.0.0",
+  "engines": {
+    "claude-code": ">=2.1.333"
+  },
+  "author": {
+    "name": "meyden92",
+    "email": "5308174+meyden92@users.noreply.github.com"
+  },
+  "keywords": [
+    "meyden-devflow",
+    "onboarding",
+    "preflight",
+    "planning",
+    "spec",
+    "tickets",
+    "tdd",
+    "code-review",
+    "domain-modeling",
+    "github"
+  ],
+  "dependencies": [
+    "meyden-github"
+  ],
+  "types": "./types/index.d.ts"
+}

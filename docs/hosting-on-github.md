@@ -174,7 +174,7 @@ Build it by installing directly into the target path:
 
 ```bash
 CLAUDE_CODE_PLUGIN_CACHE_DIR=/opt/claude-seed claude plugin marketplace add git@github.com:meyden92/meyden-market.git
-CLAUDE_CODE_PLUGIN_CACHE_DIR=/opt/claude-seed claude plugin install dev-workflow@meyden
+CLAUDE_CODE_PLUGIN_CACHE_DIR=/opt/claude-seed claude plugin install meyden-devflow@meyden
 ```
 
 ## Rollout checklist

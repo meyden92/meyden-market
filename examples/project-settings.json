@@ -16,6 +16,6 @@
   },
 
   "enabledPlugins": {
-    "dev-workflow@meyden": true
+    "meyden-devflow@meyden": true
   }
 }

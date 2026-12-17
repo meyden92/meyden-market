@@ -1,0 +1,45 @@
+# Changelog
+
+## 1.0.0
+
+- Renamed from `remote-ssh` to `meyden-ssh`. Skills, agents and commands are now invoked as `meyden-ssh:…`; install with `/plugin install meyden-ssh@meyden` and replace `remote-ssh@meyden` in `enabledPlugins`.
+- Project rules move from `.claude/skill-context/remote-ssh/` to `.claude/skill-context/meyden-ssh/`; move existing folders by hand.
+
+## 0.2.1
+
+- `plugin.json` drops `$schema`, which claude.ai strips with an "unrecognized key" warning on every
+  sync.
+- `hooks/hooks.json` drops `suppressOutput`: it is not a hook configuration field (only a field of a
+  hook's JSON output, where it has no effect), and claude.ai warned that it was not stored.
+
+## 0.2.0
+
+- `meyden-ssh` moved from `bin/` to `scripts/`, because claude.ai refuses plugins with a top-level
+  `bin/`. It is no longer on PATH: the skill calls it as `${CLAUDE_PLUGIN_ROOT}/scripts/meyden-ssh`,
+  and the guard hook recognises it by that path, quoted or not. Permission rules naming the bare
+  `meyden-ssh` no longer match.
+
+## 0.1.2
+
+- `probe` runs when host facts are needed, not once per host before every first command.
+- Telling a configured host from an unknown one now goes through `meyden-ssh pin`, in the skill,
+  `onboarding.md` and `troubleshooting.md`; the `ssh -G` hostname check misread an alias named
+  after its own target.
+- Dropped the re-probe after a fix, duplicated quoting advice and intensifier phrasing; `probe`
+  prints its sudo line in normal case. The skill ends with how to report a verb or hook that fails.
+
+## 0.1.1
+
+- The guard also checks the Monitor tool's shell commands, which Claude Code 2.1.314 and later
+  hand to Bash-matching hooks: the host pin, the host-key rule and the destructive-command prompt
+  now hold for a watch. A follow command (`tail -f`, `journalctl -f`) is allowed there, since a
+  watch streams by design and ends at its own deadline.
+- The skill points to the Monitor tool for watching a remote log.
+
+## 0.1.0
+
+- Split out of `tools` 0.7.0, which is gone; its history is in git. Its github skill moved to
+  `github-flow`, its powerpoint skill was dropped. The SSH skill, the session
+  pin and the guard hook move here unchanged. The executable is now `meyden-ssh <verb>` instead
+  of `meyden ssh <verb>`, and project rules are read from
+  `.claude/skill-context/remote-ssh/` instead of `.claude/skill-context/tools/`.
