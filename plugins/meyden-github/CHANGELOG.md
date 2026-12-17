@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- Plugin paths in skills are in double quotes, in `!` lines, commands and `allowed-tools` alike. A plugin synced from claude.ai lives under `~/Library/Application Support/…`, and an unquoted path split at that space.
+
 ## 1.1.0
 
 - New verb `meyden-gh branches`: lists local branches whose remote branch is gone, each with its pull request; `--apply` deletes those whose pull request was merged and prints the commit to restore each. The checked-out branch, branches in other worktrees and branches without a merged pull request stay.
