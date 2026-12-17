@@ -14,6 +14,7 @@ meyden-gh overview --table      # the backlog, paginated properly
 meyden-gh overview --mine       # assigned to you, within this repo + submodules
 meyden-gh issue status 42 doing # move the lifecycle label the project actually uses
 meyden-gh ci --pr 123           # runs, failed jobs, log tails
+meyden-gh branches --apply      # delete local branches of merged pull requests
 meyden-gh graph 464             # what blocks this, what it unblocks
 ```
 

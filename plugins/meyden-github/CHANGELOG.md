@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- New verb `meyden-gh branches`: lists local branches whose remote branch is gone, each with its pull request; `--apply` deletes those whose pull request was merged and prints the commit to restore each. The checked-out branch, branches in other worktrees and branches without a merged pull request stay.
+
 ## 1.0.0
 
 - Renamed from `github-flow` to `meyden-github`. Skills, agents and commands are now invoked as `meyden-github:…`; install with `/plugin install meyden-github@meyden` and replace `github-flow@meyden` in `enabledPlugins`.

@@ -1,7 +1,7 @@
 ---
 name: github
 description: Work with GitHub from the terminal via the `gh` CLI for pull requests, issues, sub-issues and dependencies, Actions runs and job logs, releases, labels, milestones, and raw REST/GraphQL through `gh api`. Covers the issue lifecycle, pull-request conventions and the PR description template, non-interactive usage (gh otherwise hangs on a prompt or opens an editor), JSON output and flag traps, and which writes need confirming first.
-when_to_use: Use when the thing being asked about lives on GitHub rather than in the local working tree (a pull request, an issue or ticket, a workflow run/job/build that ran in CI, a release, labels, milestones, reviews, or branch protection), even when the user never says "GitHub" or "gh". Typical phrasings, none of which name the tool - "why is the build red", "what's left in the backlog", "who can approve on main", "get me the full job log, the browser truncates it", "close those stale tickets", "open a request to merge my branch", "write up the PR description", "did the deploy workflow run on that tag". Do NOT use for work that stays on the local machine (uncommitted diffs, reviewing the working tree, commit/rebase/squash/force-push, codebase-wide renames) or for other platforms (GitLab, Jenkins, CircleCI). Being inside a GitHub-hosted repo is not on its own a reason to use this.
+when_to_use: Use when the thing being asked about lives on GitHub rather than in the local working tree (a pull request, an issue or ticket, a workflow run/job/build that ran in CI, a release, labels, milestones, reviews, or branch protection), even when the user never says "GitHub" or "gh". Typical phrasings, none of which name the tool - "why is the build red", "what's left in the backlog", "who can approve on main", "get me the full job log, the browser truncates it", "close those stale tickets", "open a request to merge my branch", "clean up the branches of merged PRs", "write up the PR description", "did the deploy workflow run on that tag". Do NOT use for work that stays on the local machine (uncommitted diffs, reviewing the working tree, commit/rebase/squash/force-push, codebase-wide renames) or for other platforms (GitLab, Jenkins, CircleCI). Being inside a GitHub-hosted repo is not on its own a reason to use this.
 allowed-tools: Bash(gh pr view:*), Bash(gh pr list:*), Bash(gh pr diff:*), Bash(gh pr checks:*), Bash(gh issue view:*), Bash(gh issue list:*), Bash(gh run list:*), Bash(gh run view:*), Bash(gh release list:*), Bash(gh release view:*), Bash(gh label list:*), Bash(gh repo view:*), Bash(gh search:*), Bash(gh auth status:*), Bash(gh api:*), Bash(${CLAUDE_PLUGIN_ROOT}/scripts/meyden-gh ci:*), Bash(${CLAUDE_PLUGIN_ROOT}/scripts/meyden-gh scope:*), Bash(${CLAUDE_PLUGIN_ROOT}/scripts/meyden-gh overview:*), Bash(${CLAUDE_PLUGIN_ROOT}/scripts/meyden-gh graph:*), Bash(${CLAUDE_PLUGIN_ROOT}/scripts/meyden-gh issue view:*), Bash(${CLAUDE_PLUGIN_ROOT}/scripts/meyden-gh issue sub list:*)
 ---
 
@@ -140,13 +140,17 @@ meyden-gh pr create epic/235-browser-block --title "..." --description-file pr.m
 meyden-gh pr merge 12 --keep-branch
 meyden-gh pr delete-branch epic/235-browser-block
 
+# Local branches whose remote branch is gone, each with its pull request
+meyden-gh branches
+meyden-gh branches --apply      # deletes those whose pull request was merged
+
 # CI triage: runs, failed jobs, log tails, in one call
 meyden-gh ci --pr 123
 ```
 
 The PR description follows [references/pr-description.md](references/pr-description.md). Its Summary section is produced with the `meyden-devflow:show-me` skill (Skill tool) when available; otherwise pick a view from the template's catalogue.
 
-`replace` refuses unless the old text matches exactly once, and `delete-branch` refuses unless the branch's head is already contained in the target. Those refusals are the feature; don't work around them by hand.
+`replace` refuses unless the old text matches exactly once, `delete-branch` refuses unless the branch's head is already contained in the target, and `branches --apply` keeps every branch without a merged pull request. Those refusals are the feature; don't work around them by hand.
 
 All of them share `scripts/lib/gh_common.py` (API transport, label-role resolution, credential scrubbing). It is imported, never invoked directly; change it only when the behaviour is meant to shift for every verb at once.
 
