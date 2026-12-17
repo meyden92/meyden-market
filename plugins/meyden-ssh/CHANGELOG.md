@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- `plugin.json` sets `icon` to `./logo.png` for the plugin listing.
+
 ## 1.0.0
 
 - Renamed from `remote-ssh` to `meyden-ssh`. Skills, agents and commands are now invoked as `meyden-ssh:…`; install with `/plugin install meyden-ssh@meyden` and replace `remote-ssh@meyden` in `enabledPlugins`.
