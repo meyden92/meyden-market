@@ -1,5 +1,4 @@
 {
-  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "release-toolkit",
   "displayName": "Release Toolkit",
   "version": "0.1.0",

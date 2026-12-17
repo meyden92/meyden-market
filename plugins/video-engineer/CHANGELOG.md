@@ -4,6 +4,13 @@ All notable changes to video-engineer.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [semver](https://semver.org).
 
+## [0.9.2] - 2026-12-17
+
+### Changed
+
+- `plugin.json` drops `$schema`, which claude.ai strips with an "unrecognized key" warning on every
+  sync.
+
 ## [0.9.1] - 2026-12-08
 
 ### Fixed

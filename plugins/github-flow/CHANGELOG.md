@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1
+
+- `plugin.json` drops `$schema`, which claude.ai strips with an "unrecognized key" warning on every
+  sync.
+- `hooks/hooks.json` drops `suppressOutput`: it is not a hook configuration field (only a field of a
+  hook's JSON output, where it has no effect), and claude.ai warned that it was not stored.
+
 ## 0.2.0
 
 - `meyden-gh` moved from `bin/` to `scripts/`, because claude.ai refuses plugins with a top-level

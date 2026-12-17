@@ -4,6 +4,13 @@ All notable changes to threejs-knowledge.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [semver](https://semver.org).
 
+## [0.3.1] - 2026-12-17
+
+### Changed
+
+- `plugin.json` drops `$schema`, which claude.ai strips with an "unrecognized key" warning on every
+  sync.
+
 ## [0.3.0] - 2026-12-17
 
 ### Changed

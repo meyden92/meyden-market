@@ -7,8 +7,7 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}\"/hooks/remote_guard.py",
-            "timeout": 10,
-            "suppressOutput": true
+            "timeout": 10
           }
         ]
       }
@@ -20,8 +19,7 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}\"/hooks/session_pin.py start",
-            "timeout": 10,
-            "suppressOutput": true
+            "timeout": 10
           }
         ]
       }
@@ -32,8 +30,7 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}\"/hooks/session_pin.py end",
-            "timeout": 10,
-            "suppressOutput": true
+            "timeout": 10
           }
         ]
       }

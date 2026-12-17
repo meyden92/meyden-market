@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3
+
+- `plugin.json` drops `$schema`, which claude.ai strips with an "unrecognized key" warning on every
+  sync.
+
 ## 0.3.2
 
 - The demo guard's failure message tells Claude to report the error to the user.
