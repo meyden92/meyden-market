@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Onboarding and per-repo setup for the meyden-devflow skills. It checks the session is running on a model strong enough, probes the machine (skill runtime, Claude Code and marketplace wiring, GitHub access, and whether the repo's language server actually answers), offers the safe fixes, scaffolds this repo's GitHub issue tracker, label vocabulary and domain doc layout, then reads back how the developer has been working and hands over the workflow. Run once per repo, and again on a new machine or when something that worked has stopped.
+description: Onboarding and per-repo setup for the meyden-devflow skills. It checks the session is running on a model strong enough, probes the machine (skill runtime, the Claude Code CLI, GitHub access, and whether the repo's language server actually answers), offers the safe fixes, scaffolds this repo's GitHub issue tracker, label vocabulary and domain doc layout, then reads back how the developer has been working and hands over the workflow. Run once per repo, and again on a new machine or when something that worked has stopped.
 disable-model-invocation: true
 background: false
 ---
@@ -41,9 +41,10 @@ unknown rather than folded into a pass. Someone will trust the closing table on 
 python3 "${CLAUDE_SKILL_DIR}/scripts/preflight.py" --repo "${CLAUDE_PROJECT_DIR}"
 ```
 
-Read-only: it inspects the CLI, `~/.claude/plugins` state, whether `meyden-github` and `meyden-devflow` are
-installed and enabled, SSH and `gh` auth, this project's `.claude/settings.json`, what else is
-loaded at user scope, and the file extensions present in the repo. It changes nothing.
+Read-only: it inspects the runtime and the CLI, SSH and `gh` auth, this project's
+`.claude/settings.json`, and the file extensions present in the repo. It changes nothing. It does
+not look at installed plugins or marketplaces: those come from the developer's claude.ai account
+and leave no reliable trace on the machine.
 
 **Before anything else it checks the model this session is running on**, read from the
 session's own transcript. These skills hand you a repo you have just met and expect you to hold a
@@ -58,13 +59,12 @@ setup done badly costs the rest of the week. Do not offer to continue anyway, an
 a user saying "just carry on" as a reason to skip the restart. Offer instead to have the
 commands ready for them to paste.
 
-Otherwise the run continues and five blocks come back:
+Otherwise the run continues and four blocks come back:
 
 - **status lines**: one per check, `OK` / `WARN` / `FAIL` / `SKIP`
 - **FIXES**: numbered, each tagged `AUTO` (a command that can be run for the developer) or
   `MANUAL` (something only they can do)
 - **PROJECT-SETTINGS**: the settings this project's `.claude/settings.json` is missing, for step 8
-- **OTHER-EXTENSIONS**: user-scope plugins and personal skills that load in every session, for step 4
 - **LSP-PROBES**: one sample file per detected language, for step 3
 
 One flag exists for when the default is wrong: `--github-host <host>`. The script otherwise
@@ -100,8 +100,8 @@ habits as unknown in step 10 rather than inventing a pattern.
 
 ## 3. Prove the language servers answer
 
-The script confirms that a plugin is installed and its binary is on PATH. Neither of those
-shows that the server *answers*: the official LSP plugins ship no binary, they only declare a
+The script confirms that the server binary is on PATH. That does not show that the server
+*answers*: the official LSP plugins ship no binary, they only declare a
 command to launch, and a server can start and still fail to resolve the project or index it.
 
 For each entry under LSP-PROBES, spawn `meyden-devflow:lsp-prober` once, passing every target
@@ -116,16 +116,15 @@ applicable and move on.
 
 **Done when** every LSP-PROBES entry carries a WORKING, BROKEN, or UNKNOWN verdict.
 
-## 4. Offer the machine fixes, and read what else is loaded
+## 4. Offer the machine fixes
 
 **AUTO fixes**: collect them into one `AskUserQuestion` with `multiSelect: true`, one option
-per fix, labelled with what it changes (`add the meyden marketplace`, `enable meyden-github`). Two
-things belong in each description: the command itself, and what it touches. Appending to
-`~/.zshrc` and installing a plugin deserve different levels of thought.
+per fix, labelled with what it changes (`add github.com to known_hosts`, `install gh`). Two
+things belong in each description: the command itself, and what it touches. Loading a key into
+the agent and installing a package deserve different levels of thought.
 
-Ask once. Then run the approved commands in the order the script listed them, since the
-marketplace has to exist before a plugin installs from it. Report a fix that fails with its
-error and carry on to the rest.
+Ask once. Then run the approved commands in the order the script listed them. Report a fix that
+fails with its error and carry on to the rest.
 
 **MANUAL fixes**: these go in the closing table, at two lines at most: the action, and where
 to do it. A new developer reading "add your public key at https://github.com/settings/keys" can
@@ -133,29 +132,9 @@ act immediately; a paragraph about SSH agents sends them to search for the URL.
 
 Re-run the step 1 probe once after applying any fix, and build the table from that second run,
 so it reflects the machine as it now stands. Re-probing the language servers is worth it only
-if a fix installed a server or its plugin.
+if a fix installed a server.
 
-**OTHER-EXTENSIONS**: every plugin and personal skill listed there loads in *every* session
-alongside ours, so read the list and judge whether anything competes. Namespacing keeps slash
-commands apart; auto-firing skills are matched on their descriptions and do not have that
-protection. What matters:
-
-- A line tagged `OVERLAPS OURS`: the same component name exists in two places. Name the pair.
-- A skill that covers the same ground under a different name: another issue-tracker or GitHub
-  wrapper, another code-review or planning skill, a second time tracker. `feature-dev` and a
-  `code-reviewer` agent are the sort of thing to mention; a language server or a design skill is
-  not.
-- Anything at user scope the developer may not know is enabled.
-
-Report what you find as one or two sentences and, where something genuinely competes, say which
-of the two should win for this repo. **Do not disable or uninstall anything**: the developer
-chose to install it, and this skill is not the place to reverse that. Offer, at most, to raise it
-again later.
-
-If nothing overlaps, one line saying so is the whole report.
-
-**Done when** every AUTO fix has been applied, declined, or has failed with its error recorded,
-and the extensions list has been read and judged.
+**Done when** every AUTO fix has been applied, declined, or has failed with its error recorded.
 
 ## 5. Explore the repository
 
@@ -177,9 +156,9 @@ If no remote points at GitHub, stop and tell the user: these skills track work e
 GitHub Issues, so the repo needs a GitHub remote (or the user's explicit go-ahead to configure
 the tracker doc anyway, e.g. for a repo about to be pushed).
 
-Whether `meyden-github` is available was already answered in step 1. Don't re-check it. If its row
-came back FAIL and the fix was declined, say so and stop: every tracker operation goes through
-its `github` skill, and there is no fallback.
+Check that `meyden-github:github` is among the skills available in this session. If it is
+missing, say so and stop: every tracker operation goes through it, and there is no fallback.
+The developer adds the `meyden-github` plugin in their claude.ai account.
 
 ## 6. Present findings and confirm
 
@@ -346,7 +325,7 @@ the developer asked for.
 
 | Area | Check | Status | Detail |
 | :-- | :-- | :-- | :-- |
-| Claude Code | meyden-github | ✅ working | 0.1.0, enabled |
+| Claude Code | claude CLI | ✅ working | 2.1.352 at `~/.local/bin/claude` |
 | GitHub | ssh-agent | ❌ not working | Run: `ssh-add --apple-use-keychain ~/.ssh/id_ed25519` |
 | Language server | typescript-lsp | ✅ working | 47 symbols returned from `src/index.ts` |
 | Repo config | issue tracker | ✅ working | wrote `docs/agents/issue-tracker.md` |
@@ -407,7 +386,7 @@ only credibility this report has.
 ### How to use what they just installed
 
 Close by handing over the workflow. Keep it short (this is a map, not a manual) and cover only
-plugins the probe found installed.
+plugins available in this session.
 
 **The flow, one session per box:**
 

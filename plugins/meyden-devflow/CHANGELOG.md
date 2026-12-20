@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5
+
+- `setup` no longer checks local marketplaces and installed plugins. Plugins now come from the claude.ai account and leave no reliable trace in `~/.claude/plugins`, so the probe kept proposing to add the meyden marketplace and install plugins that were already available. Dropped: the meyden and official marketplace checks, the `meyden-github`/`meyden-devflow` install checks, `CLAUDE_CODE_PLUGIN_KEEP_MARKETPLACE_ON_FAILURE`, the user-scope extension overlap report and the LSP plugin install check. The language-server check now looks only at the server binary; the LSP probe shows whether it answers. Step 5 checks that `meyden-github:github` is available in the session instead.
+
 ## 1.0.4
 
 - `setup` writes default agent guidelines (`skills/setup/agent-guidelines.md`) into a new `CLAUDE.md`, with language, status labels, checks and toolchain filled in for the repo. An existing `CLAUDE.md` or `AGENTS.md` is offered the sections it lacks; sections it already has stay untouched.

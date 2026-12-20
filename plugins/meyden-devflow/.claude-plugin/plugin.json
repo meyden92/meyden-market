@@ -1,7 +1,7 @@
 {
   "name": "meyden-devflow",
   "description": "Engineering workflow skills for senior engineers: an onboarding preflight, structured planning interviews, specs, tracer-bullet tickets, TDD implementation, and code review, wired to GitHub",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "engines": {
     "claude-code": ">=2.1.333"
   },

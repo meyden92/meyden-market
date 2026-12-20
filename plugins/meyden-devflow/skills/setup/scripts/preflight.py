@@ -31,7 +31,6 @@ HOME = Path.home()
 CLAUDE_DIR = HOME / ".claude"
 PLUGIN_DIR = CLAUDE_DIR / "plugins"
 PROJECTS_DIR = CLAUDE_DIR / "projects"
-OFFICIAL_MARKETPLACE = "claude-plugins-official"
 
 # These skills hand the model a repo it has just met and expect it to hold a
 # multi-step plan while reading unfamiliar code. Below this bar the failure is
@@ -48,17 +47,6 @@ MODEL_FAMILY = re.compile(r"^(opus|fable|sonnet|haiku)(?:-(\d+))?")
 REQUIRED_PROJECT_SETTINGS = {
     "autoMemoryEnabled": False,
     "attribution": {"commit": "", "pr": ""},
-}
-
-# The marketplace these skills ship from, and the plugins that have to be live
-# for them to work. meyden-github is a declared dependency of meyden-devflow, so a fresh
-# install pulls it in: this check catches machines set up before that
-# dependency existed, and anyone who disabled it afterwards.
-MEYDEN_MARKETPLACE = "meyden"
-MEYDEN_MARKETPLACE_SOURCE = "git@github.com:meyden92/meyden-market.git"
-MEYDEN_PLUGINS = {
-    "meyden-github": "every GitHub operation runs through its `github` skill",
-    "meyden-devflow": "the plugin these skills live in",
 }
 
 # The GitHub host every meyden repo lives on. Deliberately NOT derived from the
@@ -316,44 +304,7 @@ def check_runtime():
 # Claude Code
 # --------------------------------------------------------------------------
 
-def enabled_plugins(repo):
-    """Merged `enabledPlugins` map, later scopes overriding earlier ones."""
-    merged = {}
-    for settings in (HOME / ".claude" / "settings.json",
-                     repo / ".claude" / "settings.json",
-                     repo / ".claude" / "settings.local.json"):
-        merged.update((read_json(settings) or {}).get("enabledPlugins") or {})
-    return merged
-
-
-def check_meyden_plugins(repo, known, installed):
-    """The marketplace and plugins these skills themselves are made of."""
-    if MEYDEN_MARKETPLACE in known:
-        add("OK", "Claude Code", "meyden marketplace", f"{MEYDEN_MARKETPLACE} added")
-    else:
-        # Every meyden plugin install fails until this exists, so nothing below
-        # can pass either: one fix unblocks the whole group.
-        add("FAIL", "Claude Code", "meyden marketplace",
-            f"{MEYDEN_MARKETPLACE} not added: the meyden plugins are installed from here",
-            f"claude plugin marketplace add {MEYDEN_MARKETPLACE_SOURCE}", "AUTO")
-
-    enabled = enabled_plugins(repo)
-    for plugin, why in MEYDEN_PLUGINS.items():
-        plugin_id = f"{plugin}@{MEYDEN_MARKETPLACE}"
-        scopes = installed.get(plugin_id) or []
-        version = next((s.get("version") for s in scopes if s.get("version")), None)
-        if not scopes:
-            add("FAIL", "Claude Code", plugin, f"not installed: {why}",
-                f"claude plugin install {plugin_id}", "AUTO")
-        elif not enabled.get(plugin_id):
-            add("FAIL", "Claude Code", plugin,
-                f"{version or 'installed'} but disabled: {why}",
-                f"claude plugin enable {plugin_id}", "AUTO")
-        else:
-            add("OK", "Claude Code", plugin, f"{version or 'installed'}, enabled")
-
-
-def check_claude(repo):
+def check_claude():
     claude = shutil.which("claude")
     if not claude:
         add("FAIL", "Claude Code", "claude CLI", "not on PATH",
@@ -363,30 +314,6 @@ def check_claude(repo):
     rc, out = run([claude, "--version"], timeout=30)
     version = out.split()[0] if rc == 0 and out else "unknown"
     add("OK", "Claude Code", "claude CLI", f"{version} at {claude}")
-
-    known = read_json(PLUGIN_DIR / "known_marketplaces.json") or {}
-
-    if OFFICIAL_MARKETPLACE in known:
-        add("OK", "Claude Code", "official marketplace", f"{OFFICIAL_MARKETPLACE} added")
-    else:
-        add("WARN", "Claude Code", "official marketplace",
-            "not added: the official LSP plugins live here",
-            f"claude plugin marketplace add anthropics/{OFFICIAL_MARKETPLACE}", "AUTO")
-
-    installed = (read_json(PLUGIN_DIR / "installed_plugins.json") or {}).get("plugins", {})
-    check_meyden_plugins(repo, known, installed)
-
-    if os.environ.get("CLAUDE_CODE_PLUGIN_KEEP_MARKETPLACE_ON_FAILURE"):
-        add("OK", "Claude Code", "marketplace resilience",
-            "CLAUDE_CODE_PLUGIN_KEEP_MARKETPLACE_ON_FAILURE set")
-    else:
-        profile = "~/.zshrc" if "zsh" in os.environ.get("SHELL", "") else "~/.bashrc"
-        add("WARN", "Claude Code", "marketplace resilience",
-            "CLAUDE_CODE_PLUGIN_KEEP_MARKETPLACE_ON_FAILURE unset: a failed refresh "
-            "(network down) drops the local marketplace clone",
-            f"echo 'export CLAUDE_CODE_PLUGIN_KEEP_MARKETPLACE_ON_FAILURE=1' >> {profile}",
-            "AUTO")
-    return installed
 
 
 # --------------------------------------------------------------------------
@@ -510,66 +437,6 @@ def check_project_settings(repo):
 
 
 # --------------------------------------------------------------------------
-# Other user-scope extensions: what else is loaded in every session
-# --------------------------------------------------------------------------
-
-def components(root):
-    """Skill, command and agent names provided by a plugin or config directory."""
-    root = Path(root)
-    return {
-        "skills": sorted(p.parent.name for p in root.glob("skills/*/SKILL.md")),
-        "commands": sorted(p.stem for p in root.glob("commands/*.md")),
-        "agents": sorted(p.stem for p in root.glob("agents/*.md")),
-    }
-
-
-def check_other_extensions(repo, installed):
-    """User-scope plugins and personal skills that load alongside ours.
-
-    Namespacing keeps slash commands apart, but an auto-firing skill competes
-    with ours on description alone, so name overlap is the signal worth having.
-    """
-    enabled = enabled_plugins(repo)
-    ours, others = {}, []
-    for plugin_id, scopes in installed.items():
-        name, _, marketplace = plugin_id.partition("@")
-        scope = next((s for s in scopes if s.get("scope") == "user"), None)
-        if not scope:
-            continue
-        entry = {
-            "id": plugin_id, "name": name,
-            "version": scope.get("version") or "unknown",
-            "enabled": bool(enabled.get(plugin_id)),
-            **components(scope.get("installPath") or ""),
-        }
-        if marketplace == MEYDEN_MARKETPLACE:
-            ours[name] = entry
-        else:
-            others.append(entry)
-
-    personal = components(CLAUDE_DIR)
-    if any(personal.values()):
-        others.append({"id": "~/.claude", "name": "personal (~/.claude)",
-                       "version": "-", "enabled": True, **personal})
-
-    def names(entry):
-        return {n for kind in ("skills", "commands", "agents") for n in entry[kind]}
-
-    our_names = set().union(*(names(e) for e in ours.values())) if ours else set()
-    for entry in others:
-        entry["overlap"] = sorted(names(entry) & our_names)
-
-    clashing = [e for e in others if e["overlap"] and e["enabled"]]
-    if clashing:
-        add("WARN", "Extensions", "name overlap",
-            "; ".join(f"{e['name']} also provides {', '.join(e['overlap'])}" for e in clashing))
-    else:
-        add("OK", "Extensions", "name overlap",
-            f"{len(others)} other user-scope extension(s), no skill name shared with ours")
-    return others
-
-
-# --------------------------------------------------------------------------
 # Language servers
 # --------------------------------------------------------------------------
 
@@ -610,7 +477,7 @@ def detect_languages(repo):
     return counts, samples
 
 
-def check_lsp(repo, installed):
+def check_lsp(repo):
     live = live_lsp_catalog()
     table = live or FALLBACK_LSP
     source = "official marketplace catalog" if live else "built-in table"
@@ -640,17 +507,12 @@ def check_lsp(repo, installed):
     probes = []
     for plugin, n in per_plugin.most_common(3):
         cfg = table[plugin]
-        key = next((k for k in installed if k.split("@")[0] == plugin), None)
         binary = shutil.which(cfg["command"])
         label = f"{plugin} ({n} files, via {source})"
 
-        if not key:
+        if not binary:
             add("FAIL", "Language server", plugin,
-                f"{n} matching file(s) but the plugin is not installed",
-                f"claude plugin install {plugin}@{OFFICIAL_MARKETPLACE}", "AUTO")
-        elif not binary:
-            add("FAIL", "Language server", plugin,
-                f"plugin installed but `{cfg['command']}` is not on PATH: the plugin "
+                f"`{cfg['command']}` is not on PATH: the {plugin} plugin "
                 f"ships no binary, it only points at one",
                 cfg["install"], "AUTO")
         else:
@@ -696,11 +558,10 @@ def main():
 
     check_platform()
     check_runtime()
-    installed = check_claude(repo) or {}
+    check_claude()
     check_github(repo, host)
     missing_settings = check_project_settings(repo)
-    extensions = check_other_extensions(repo, installed)
-    probes = check_lsp(repo, installed)
+    probes = check_lsp(repo)
     localize_fixes()
 
     if args.json:
@@ -708,8 +569,7 @@ def main():
                           "platform": platform.system(), "macos": IS_MACOS,
                           "session": {"model": model, "source": source},
                           "results": results, "lsp_probes": probes,
-                          "missing_project_settings": missing_settings,
-                          "extensions": extensions}, indent=2))
+                          "missing_project_settings": missing_settings}, indent=2))
         return 0
 
     if not IS_MACOS:
@@ -738,17 +598,6 @@ def main():
     if missing_settings:
         print("\nPROJECT-SETTINGS  (merge into .claude/settings.json)")
         print(json.dumps(missing_settings, indent=2))
-
-    if extensions:
-        print("\nOTHER-EXTENSIONS")
-        for e in extensions:
-            state = "enabled" if e["enabled"] else "disabled"
-            print(f"- {e['name']} {e['version']} ({state})")
-            for kind in ("skills", "commands", "agents"):
-                if e[kind]:
-                    print(f"    {kind}: {', '.join(e[kind])}")
-            if e["overlap"]:
-                print(f"    OVERLAPS OURS: {', '.join(e['overlap'])}")
 
     if probes:
         print("\nLSP-PROBES")
