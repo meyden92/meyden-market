@@ -39,7 +39,6 @@ OFFICIAL_MARKETPLACE = "claude-plugins-official"
 # briefed too thinly, a spec that reads well and does not match the codebase.
 REQUIRED_FAMILIES = ("opus", "fable")
 REQUIRED_MAJOR = 5
-REQUIRED_EFFORTS = ("high", "xhigh", "max")
 
 MODEL_FAMILY = re.compile(r"^(opus|fable|sonnet|haiku)(?:-(\d+))?")
 
@@ -188,7 +187,7 @@ def read_json(path):
 
 
 # --------------------------------------------------------------------------
-# Session: the model and effort level this skill is being run with
+# Session: the model this skill is being run with
 # --------------------------------------------------------------------------
 
 def session_transcript():
@@ -200,8 +199,8 @@ def session_transcript():
 
 
 def last_assistant(path):
-    """(model, effort) from the newest assistant turn. Both None if there is none."""
-    model = effort = None
+    """The model of the newest assistant turn, None if there is none."""
+    model = None
     try:
         with open(path) as f:
             for line in f:
@@ -211,10 +210,9 @@ def last_assistant(path):
                     continue
                 if rec.get("type") == "assistant":
                     model = (rec.get("message") or {}).get("model") or model
-                    effort = rec.get("effort") or effort
     except OSError:
         pass
-    return model, effort
+    return model
 
 
 def model_meets_bar(model):
@@ -229,9 +227,9 @@ def model_meets_bar(model):
 
 
 def check_session():
-    """(model, effort, source, ok): the gate the skill refuses to run below."""
+    """(model, source, ok): the gate the skill refuses to run below."""
     transcript = session_transcript()
-    model, effort = last_assistant(transcript) if transcript else (None, None)
+    model = last_assistant(transcript) if transcript else None
     source = "this session"
 
     if not model:
@@ -239,12 +237,9 @@ def check_session():
         # defaults are what the session will have started with.
         settings = read_json(CLAUDE_DIR / "settings.json") or {}
         model = settings.get("model")
-        effort = os.environ.get("CLAUDE_EFFORT") or settings.get("effortLevel")
         source = "configured default, no transcript yet"
 
-    effort = (effort or os.environ.get("CLAUDE_EFFORT") or "").lower()
-    ok = model_meets_bar(model) and effort in REQUIRED_EFFORTS
-    return model or "unknown", effort or "unknown", source, ok
+    return model or "unknown", source, model_meets_bar(model)
 
 
 # --------------------------------------------------------------------------
@@ -685,21 +680,18 @@ def main():
     url = origin_url(repo)
     host = args.github_host or DEFAULT_GITHUB_HOST
 
-    model, effort, source, session_ok = check_session()
+    model, source, session_ok = check_session()
     if not session_ok:
         # Nothing else is reported: a run below the bar is one the developer is
         # being asked to abandon, and a table of findings invites them to act on
         # it instead of restarting.
         print("SESSION")
         print(f"model: {model}  ({source})")
-        print(f"effort: {effort}")
-        print("verdict: BLOCKED. These skills need Opus 5 or Fable 5 "
-              f"at {'/'.join(REQUIRED_EFFORTS)} effort")
+        print("verdict: BLOCKED. These skills need Opus 5 or Fable 5")
         print("action:")
         print("  1. /model opus            (or: /model fable)")
-        print("  2. /effort high")
-        print("  3. /clear")
-        print("  4. /meyden-devflow:setup")
+        print("  2. /clear")
+        print("  3. /meyden-devflow:setup")
         return 2
 
     check_platform()
@@ -714,7 +706,7 @@ def main():
     if args.json:
         print(json.dumps({"repo": str(repo), "github_host": host,
                           "platform": platform.system(), "macos": IS_MACOS,
-                          "session": {"model": model, "effort": effort, "source": source},
+                          "session": {"model": model, "source": source},
                           "results": results, "lsp_probes": probes,
                           "missing_project_settings": missing_settings,
                           "extensions": extensions}, indent=2))
@@ -732,7 +724,7 @@ def main():
 
     print(f"repo: {repo}")
     print(f"github host: {host}" + (f"  (origin: {url})" if url else ""))
-    print(f"session: {model} at {effort} effort  ({source})")
+    print(f"session: {model}  ({source})")
     print()
     for r in results:
         print(f"[{r['status']:<4}] {r['category']} · {r['name']}: {r['detail']}")

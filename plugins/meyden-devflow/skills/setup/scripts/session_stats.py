@@ -27,7 +27,6 @@ HISTORY = HOME / ".claude" / "history.jsonl"
 
 # Mirrors the bar the preflight gate enforces, so both speak about the same line.
 GOOD_FAMILIES = ("opus", "fable")
-GOOD_EFFORTS = ("high", "xhigh", "max")
 
 # A session past either of these has almost certainly outlived the task it
 # started on. Hours matters more than prompts: one prompt can drive an hour of
@@ -60,9 +59,9 @@ def cutoff_ms(days):
     return (time.time() - days * 86400) * 1000
 
 
-def meets_bar(model, effort):
+def meets_bar(model):
     name = (model or "").removeprefix("claude-").split("-")[0]
-    return name in GOOD_FAMILIES and (effort or "").lower() in GOOD_EFFORTS
+    return name in GOOD_FAMILIES
 
 
 # --------------------------------------------------------------------------
@@ -107,7 +106,7 @@ def models_report(repo, days):
             "effort": effort,
             "turns": sum(turns.values()),
             "mixed": len(turns) > 1,
-            "meets_bar": meets_bar(model, effort),
+            "meets_bar": meets_bar(model),
         })
 
     turns_by_model = Counter()
@@ -193,7 +192,7 @@ def print_models(r):
     if not r["session_count"]:
         print("  no sessions recorded: nothing to judge")
         return
-    print(f"  meeting the bar (opus/fable 5 at high+): "
+    print(f"  meeting the bar (opus/fable 5): "
           f"{r['sessions_meeting_bar']}/{r['session_count']}")
     print("  assistant turns by model:  "
           + ", ".join(f"{k} {v}" for k, v in r["turns_by_model"].items()))

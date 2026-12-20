@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- `setup` checks only that the session runs on Opus 5 or Fable 5. The effort level no longer blocks the run, and the working-habits readout judges sessions by model alone; effort is still listed for information.
+
 ## 1.0.2
 
 - Plugin paths in skills are in double quotes, in `!` lines, commands and `allowed-tools` alike. A plugin synced from claude.ai lives under `~/Library/Application Support/…`, and an unquoted path split at that space.

@@ -44,14 +44,13 @@ Read-only: it inspects the CLI, `~/.claude/plugins` state, whether `meyden-githu
 installed and enabled, SSH and `gh` auth, this project's `.claude/settings.json`, what else is
 loaded at user scope, and the file extensions present in the repo. It changes nothing.
 
-**Before anything else it checks the model and effort level this session is running on**, read
-from the session's own transcript. These skills hand you a repo you have just met and expect you
-to hold a multi-step plan while reading unfamiliar code; below Opus 5 or Fable 5 at high effort
-the failure is not a refusal but a plausible-looking one: steps quietly skipped, sub-agents
+**Before anything else it checks the model this session is running on**, read from the
+session's own transcript. These skills hand you a repo you have just met and expect you to hold a
+multi-step plan while reading unfamiliar code; below Opus 5 or Fable 5 the failure is not a refusal but a plausible-looking one: steps quietly skipped, sub-agents
 briefed too thinly, a spec that reads well and does not match the codebase.
 
 If the output is a `SESSION` block ending in `BLOCKED`, the script has exited with status 2 and
-run no other check. **Stop the skill there.** Relay the model, the effort level, and the four
+run no other check. **Stop the skill there.** Relay the model and the three
 numbered actions as they are printed, tell the user plainly why the bar exists, and do nothing
 else: no probing, no exploring, no writing. A restart on the right model costs a minute; a
 setup done badly costs the rest of the week. Do not offer to continue anyway, and do not treat
@@ -354,11 +353,11 @@ Read the two output files from step 2.
 Two questions, answered from the data and nothing else. Where the numbers do not support a
 claim, say so rather than reaching for the generic advice.
 
-**Model and effort.** `--models` gives turns by model, turns by effort, and a per-session
-verdict. The bar is Opus 5 or Fable 5 at high effort or above. Judge on the share of *turns*,
-not the share of sessions: a one-turn session on Haiku is noise, a 400-turn session at medium
-effort is the whole picture. If most work already clears the bar, say so in one line and name the
-exceptions. If it does not, be specific about the cost: at medium effort these skills skip steps
+**Model.** `--models` gives turns by model, turns by effort, and a per-session verdict. The
+bar is Opus 5 or Fable 5; effort is reported for information only. Judge on the share of
+*turns*, not the share of sessions: a one-turn session on Haiku is noise, a 400-turn session on
+Sonnet is the whole picture. If most work already clears the bar, say so in one line and name the
+exceptions. If it does not, be specific about the cost: on a weaker model these skills skip steps
 in long procedures and brief sub-agents too thinly, so a spec or a ticket set comes back
 plausible and wrong, and the time lost is in the review that catches it, or in the week that
 does not.
