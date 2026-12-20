@@ -48,7 +48,7 @@ own opening and closing steps on through the project rules below.
 
 ## Per-repo setup
 
-Run `/meyden-devflow:setup` once per repo and again on a new machine. It first checks the session runs on Opus 5 or Fable 5, then probes the machine (runtime, marketplace and plugin wiring, GitHub access, language servers) and offers the fixes in one prompt. It writes `docs/agents/issue-tracker.md` (all tracker operations go through the `meyden-github:github` skill) and `docs/agents/domain.md`, audits the repo's status and `ready-for-agent` labels, adds an `## Agent skills` block to `CLAUDE.md`/`AGENTS.md`, and merges `autoMemoryEnabled: false` and blank `attribution` into `.claude/settings.json`. It closes with a status table, a readout of how you have been working, and the workflow handover.
+Run `/meyden-devflow:setup` once per repo and again on a new machine. It first checks the session runs on Opus 5 or Fable 5, then probes the machine (runtime, marketplace and plugin wiring, GitHub access, language servers) and offers the fixes in one prompt. It writes `docs/agents/issue-tracker.md` (all tracker operations go through the `meyden-github:github` skill) and `docs/agents/domain.md`, audits the repo's status and `ready-for-agent` labels, writes default agent guidelines into a new `CLAUDE.md` (or offers the missing sections of an existing one), adds an `## Agent skills` block to `CLAUDE.md`/`AGENTS.md`, and merges `autoMemoryEnabled: false` and blank `attribution` into `.claude/settings.json`. It closes with a status table, a readout of how you have been working, and the workflow handover.
 
 `CONTEXT.md` (domain glossary) and `docs/adr/` (architecture decision records) are created lazily in the working repo: git-tracked, never scaffolded up front.
 

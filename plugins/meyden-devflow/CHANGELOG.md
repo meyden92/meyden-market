@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4
+
+- `setup` writes default agent guidelines (`skills/setup/agent-guidelines.md`) into a new `CLAUDE.md`, with language, status labels, checks and toolchain filled in for the repo. An existing `CLAUDE.md` or `AGENTS.md` is offered the sections it lacks; sections it already has stay untouched.
+
 ## 1.0.3
 
 - `setup` checks only that the session runs on Opus 5 or Fable 5. The effort level no longer blocks the run, and the working-habits readout judges sessions by model alone; effort is still listed for information.

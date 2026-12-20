@@ -26,7 +26,8 @@ Four jobs, in one pass:
 - **Steps 1 to 4: the machine.** Can this developer run the meyden-devflow skills at all? Read-only
   probe, then the fixes they approve.
 - **Steps 5 to 8: the repository.** The per-repo configuration the other skills assume: a GitHub
-  issue tracker, a label vocabulary, a domain doc layout, and the project's Claude settings.
+  issue tracker, a label vocabulary, a domain doc layout, the agent guidelines in `CLAUDE.md`,
+  and the project's Claude settings.
 - **Step 9: the report.** One table covering both.
 - **Step 10: the developer.** How they have actually been working, and how to use what they
   just installed.
@@ -164,7 +165,8 @@ user, then write.
 Look at the current repo to understand its starting state. Read whatever exists; don't assume:
 
 - `git remote -v` and `.git/config`: which GitHub repository is this?
-- `AGENTS.md` and `CLAUDE.md` at the repo root: does either exist? Is there already an `## Agent skills` section in either?
+- `AGENTS.md` and `CLAUDE.md` at the repo root: does either exist? Is there already an `## Agent skills` section in either? Which sections of [agent-guidelines.md](./agent-guidelines.md) does it already cover, matched by meaning rather than heading?
+- How the app runs locally: dev server command, database, whether it is a web app checked in a browser. This fills the guidelines' `## Toolchain` section.
 - `CONTEXT.md` and `CONTEXT-MAP.md` at the repo root
 - `docs/adr/` and any `src/*/docs/adr/` directories
 - `docs/agents/`: does this skill's prior output already exist?
@@ -210,9 +212,29 @@ no file changed:
 
 Leave the file out when the repo has no check commands.
 
+**Section D: Agent guidelines.** [agent-guidelines.md](./agent-guidelines.md) is the default
+`CLAUDE.md` body. Fill its placeholders for this repo:
+
+- `<language>` and the four closing headings (`<blocked-on-you>`, `<changed>`, `<found>`,
+  `<how-to-test>`) and `<proposal>`: in the language the user writes in, e.g. German with real
+  umlauts and `ß`, and **Blockiert auf dich**, **Geändert**, **Gefunden**, **So testest du es**,
+  `Vorschlag`.
+- `<doing-label>` and `<testing-label>`: the doing and testing status labels step 7 settles;
+  the draft shows them as placeholders, and step 8 writes the final names.
+- `<e2e-clause>`: ` and the e2e suite (plus a new spec where the change earns one)` when the repo
+  has an e2e suite, otherwise empty.
+- `<toolchain>`: how to run the app and check a change, from exploration (local database, dev
+  server, the in-app browser for a web app). Drop the section when there is nothing to say.
+- Drop the TypeScript sub-list under `## Coding` when the repo has no TypeScript.
+
+When neither `CLAUDE.md` nor `AGENTS.md` exists, the filled template is the new file. When one
+exists, offer the template sections it does not cover yet in one `AskUserQuestion` with
+`multiSelect: true`, one option per section. Never rewrite a section the file already has.
+
 Show the user a draft of:
 
 - `checks.json`, when Section C proposed one
+- The filled agent guidelines, or the sections the user chose to add
 - The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 8 for selection rules)
 - The contents of `docs/agents/issue-tracker.md` and `docs/agents/domain.md`
 
@@ -252,9 +274,11 @@ proposed one, even when the names differ.
 
 **Pick the file to edit:**
 
-- If `CLAUDE.md` exists, edit it.
-- Else if `AGENTS.md` exists, edit it.
-- If neither exists, ask the user which one to create: don't pick for them.
+- If `CLAUDE.md` exists, edit it: append the guideline sections chosen in Section D before
+  `## Agent skills`.
+- Else if `AGENTS.md` exists, edit it the same way.
+- If neither exists, ask the user which one to create (don't pick for them), and write the filled
+  agent guidelines from Section D into it.
 
 Never create `AGENTS.md` when `CLAUDE.md` already exists (or vice versa). Always edit the one that's already there.
 
