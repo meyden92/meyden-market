@@ -1,6 +1,3 @@
-// A handoff this session can pick up, shown in the band until it is read or dismissed
-export type Offer = { repo: string; name: string; path: string; writtenAt: number }
-
 // The interview question the last reply asked, shown in the band until it is answered
 export type Question = { title: string; open: number | null; choices: string[]; recommended: number | null }
 
@@ -25,7 +22,6 @@ export type LedgerSummary = {
 declare module 'claude-code' {
   interface PluginState {
     'meyden-devflow': {
-      offer: Offer | null
       question: Question | null
       checks: CheckResult | null
       isChecking: boolean

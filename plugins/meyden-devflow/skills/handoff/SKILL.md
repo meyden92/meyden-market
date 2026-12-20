@@ -16,8 +16,6 @@ Write a handoff document summarising the current conversation so a fresh agent c
 echo "${TMPDIR:-/tmp}/handoff-$(basename "$PWD" | tr -c 'A-Za-z0-9_\n-' '_')-$(date -u +%Y%m%d-%H%M%S).md"
 ```
 
-The next session in this directory offers that file above the prompt, so keep the name exactly as printed.
-
 Start the document with the date and time you wrote it, and tell the next agent that every claim was true then but may have moved on: check any state (branches, PRs, issues) before acting on it.
 
 Include a "suggested skills" section in the document, which suggests skills that the agent should invoke.

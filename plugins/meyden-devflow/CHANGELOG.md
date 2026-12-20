@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+- The mod no longer writes a handoff before compaction and no longer offers handoffs above the prompt. `/meyden-devflow:handoff` still writes one on request; read it in the next session yourself.
+
 ## 1.1.0
 
 - New role agents with fixed model and effort: `architect` (opus/high), `code-reviewer` (opus/high), `debugger` (opus/xhigh), `qa` (sonnet/medium), `researcher` (sonnet/medium), `explorer` (haiku/high), `docs-writer` (haiku/low). `architect`, `code-reviewer` and `explorer` are read-only.

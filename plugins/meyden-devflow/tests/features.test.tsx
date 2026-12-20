@@ -134,3 +134,9 @@ test('red checks after an edit offer a fix round in the band', async ($, on) => 
   expect(sent[0]).toContain('expected 2, got 3')
   expect(await ui.find({ key: 'fix-send' })).toBeUndefined()
 })
+
+test('yields the band to a survey', async ($, on) => {
+  on('ui.render', () => ({ type: 'Text', props: {}, children: ['survey'] }))
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal', props: { ...PROPS, hasSurvey: true } })
+  expect(await ui.find({ type: 'Text', text: 'survey' })).toBeDefined()
+})

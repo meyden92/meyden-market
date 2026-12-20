@@ -37,7 +37,7 @@ Bug fix or single small change? Skip the spec and the epic: `/meyden-devflow:to-
 | `research` | Background agent reads primary sources, writes a cited markdown file |
 | `improve-codebase-architecture` | Periodic scan for deepening opportunities, presented as an HTML report |
 | `wizard` | Generates an interactive bash script walking a human through manual setup steps |
-| `handoff` | Compacts the session into a document a fresh agent can continue from; the next session offers it (see [Mod](#mod)) |
+| `handoff` | Compacts the session into a document a fresh agent can continue from |
 | `session-start` | Opens a session: restores the clock, pulls, surfaces open issues, proposes a first task |
 | `session-end` | Closes a session: lands the work, verifies the push actually landed, stops the clock |
 | `retro` | Retrospective on a session: proposes environment improvements, preferring a deterministic check over a written rule |
@@ -88,18 +88,13 @@ Project rules may add to or override the defaults a skill sets; they never autho
 
 The plugin carries a hooks module (`hooks/register.tsx`) that runs inside Claude Code 2.1.287 or later.
 
-**Handoff**
-
-- Before every `/compact` and every automatic compaction of the main conversation it writes a handoff to `$TMPDIR/handoff-<repo>-<UTC time>.md`, through a model fork that adds nothing to the transcript. Its first line dates it and tells the next agent to check branches, PRs and issues before trusting its claims. Values that look like keys, tokens, private keys and `password=` assignments are redacted; the redaction is pattern-based, so read a handoff before sharing it. A dim transcript line names the file.
-- When a session starts, and after `/clear` or `/resume`, the band above the prompt offers the newest handoff of the same directory written in the last 24 hours, whether the mod or `/meyden-devflow:handoff` wrote it. **1 Read** sends `Read <path> and continue the work it hands off.` as your prompt; **2 Dismiss** hides it. A handoff read or dismissed is not offered again (`$.store` key `handled`, one file name per repo).
-
-The band draws in the terminal and the desktop Code tab. The compaction handoff also runs in `claude -p` and cloud sessions. On machines with managed settings or a Team or Enterprise login, the built-in guard skips a user-installed mod's `session.compact` and `classic.SessionStart` hooks, so there the handoff before compaction and the offer after `/clear` do not run.
+The band draws in the terminal and the desktop Code tab.
 
 **Interview answers**
 
 - When the main conversation's last reply ends with an `interview` question (`❓ **<title>** · <n> open`, numbered choices, `➡️ <number> – <why>`), the band shows the title, how many decisions are still open, and one button per choice, the recommended one marked with ★.
 - A digit typed into the empty prompt sends `<n> – <choice>` as your answer. A digit followed by text, such as `2 but with a 5 min TTL`, sends the choice with your remark on the next line. Any other reply is sent as typed.
-- The band hides while Claude works and once the question is answered. While a question is open, the handoff offer stays hidden so the two do not share digit keys. A question without numbered choices gets no band.
+- The band hides while Claude works and once the question is answered. A question without numbered choices gets no band.
 
 **Issue and ADR autocomplete**
 
@@ -124,9 +119,8 @@ The band draws in the terminal and the desktop Code tab. The compaction handoff 
 Tested with Claude Code 2.1.332. The module registers these hooks and makes these calls:
 
 ```
-hooks: session.start, classic.SessionStart{source=clear|resume}, session.compact, tool.call{tool=Edit|Write|NotebookEdit}, tool.call{tool=Bash|Edit|Write}, turn.start, turn.complete, prompt.submit, prompt.autocomplete{token=/"^#[^#\\s]*$"/}, prompt.autocomplete{token=/"^@?(?:docs\\/)?adr\\/"/i}, ui.render{component=AbovePrompt}, ui.render{component=Pane, requestId=checks}
-calls: $.clock.now, $.env.get (via tempDir), $.fs.exists (via adrFiles, readChecks, showLedger), $.fs.list (via adrFiles, findOffer), $.fs.read (via readChecks, showLedger), $.fs.write (via writeHandoff), $.model.fork (via writeHandoff), $.process.run (via currentBranch, ghJson, runChecks, showLedger), $.prompt.fill (via pressFix), $.prompt.submit (via answerQuestion, pressFix, settleOffer), $.session.cwd (via writeHandoff), $.state.get, $.state.set, $.store.get (via handledNames), $.store.set (via settleOffer), $.ui.close (via closeChecksPane), $.ui.log, $.ui.open (via pressFix), $.ui.resolve, $.ui.status (via checkEdits, showLedger)
-env reads: TEMP, TMPDIR
+hooks: session.start, classic.SessionStart{source=clear|resume}, tool.call{tool=Edit|Write|NotebookEdit}, tool.call{tool=Bash|Edit|Write}, turn.start, turn.complete, prompt.submit, prompt.autocomplete{token=/"^#[^#\\s]*$"/}, prompt.autocomplete{token=/"^@?(?:docs\\/)?adr\\/"/i}, ui.render{component=AbovePrompt}, ui.render{component=Pane, requestId=checks}
+calls: $.clock.now, $.fs.exists (via adrFiles, readChecks, showLedger), $.fs.list (via adrFiles), $.fs.read (via readChecks, showLedger), $.process.run (via currentBranch, ghJson, runChecks, showLedger), $.prompt.fill (via pressFix), $.prompt.submit (via answerQuestion, pressFix), $.state.get, $.state.set, $.ui.close (via closeChecksPane), $.ui.log, $.ui.open (via pressFix), $.ui.resolve, $.ui.status (via checkEdits, showLedger)
 ```
 
 No `userConfig`.

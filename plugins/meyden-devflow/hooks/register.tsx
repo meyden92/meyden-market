@@ -1,17 +1,14 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
-import type { CheckResult, Offer, Question } from '../types'
+import type { CheckResult, Question } from '../types'
 import { CHECKS_PATH, fixPrompt, readChecks, runChecks, summary } from './checks'
-import { formatAge, handoffHeader, handoffName, handoffPrompt, joinPath, newestHandoff, redact, repoName } from './handoff'
 import { answerText, parseQuestion, typedAnswer } from './interview'
 import { CACHE_MS, adrRows, contextFor, epicOfBranch, issueRows, loadIssues } from './issues'
 import { ledgerPath, ledgerStatus, summarizeLedger } from './ledger'
 import type { IssueRow } from '../types'
 
-// The band's handoff offer, open interview question and red checks are set with lasts: 'transcript',
+// The band's open interview question and red checks are set with lasts: 'transcript',
 // so they come back on resume and fork
-const OFFER_REF = { plugin: 'meyden-devflow', key: 'offer' } as const
-const offer = atom(OFFER_REF, null as Offer | null)
 const QUESTION_REF = { plugin: 'meyden-devflow', key: 'question' } as const
 const question = atom(QUESTION_REF, null as Question | null)
 const CHECKS_REF = { plugin: 'meyden-devflow', key: 'checks' } as const
@@ -29,39 +26,6 @@ let issuesAt = 0
 let isLoadingIssues = false
 const attached = new Set<number>()
 const edited = new Set<string>()
-
-async function tempDir($: EngineInterface) {
-  return (await $.env.get('TMPDIR')) ?? (await $.env.get('TEMP')) ?? '/tmp'
-}
-
-// $.store 'handled': repo -> the name of the last handoff read or dismissed there
-async function handledNames($: EngineInterface) {
-  return ((await $.store.get('handled')) ?? {}) as Record<string, string>
-}
-
-async function findOffer($: EngineInterface, cwd: string) {
-  const dir = await tempDir($)
-  const repo = repoName(cwd)
-  const found = newestHandoff(await $.fs.list(dir), dir, repo, await $.clock.now(), (await handledNames($))[repo])
-  await $.state.set(OFFER_REF, found, { lasts: 'transcript' })
-}
-
-async function settleOffer($: EngineInterface, isRead: boolean) {
-  const current = await read($, offer)
-  if (current === null) return
-  await $.store.set('handled', { ...(await handledNames($)), [current.repo]: current.name })
-  await $.state.set(OFFER_REF, null, { lasts: 'transcript' })
-  if (isRead) await $.prompt.submit({ text: `Read ${current.path} and continue the work it hands off.`, asUser: true })
-}
-
-async function writeHandoff($: EngineInterface, focus: string) {
-  const reply = await $.model.fork({ prompt: handoffPrompt(focus) })
-  if (!reply.isAnswered) return `No handoff before compaction: ${String(reply.reason)}`
-  const now = await $.clock.now()
-  const path = joinPath(await tempDir($), handoffName(repoName(await $.session.cwd()), now))
-  await $.fs.write(path, handoffHeader(now) + redact(reply.text).text)
-  return `Handoff written before compaction: ${path}`
-}
 
 async function answerQuestion($: EngineInterface, n: number) {
   const current = await read($, question)
@@ -140,7 +104,6 @@ async function closeChecksPane($: EngineInterface) {
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    await findOffer($, e.cwd)
     if (e.isInteractive) {
       void refreshIssues($)
       void showLedger($)
@@ -152,16 +115,8 @@ export const register: Register = on => {
   // A refused load keeps the state, so refreshing after it changes nothing
   on('session.load', async ($, e, next) => {
     const result = await next(e)
-    await findOffer($, await $.session.cwd())
     void showLedger($)
     return result
-  })
-
-  on('session.compact', async ($, e, next) => {
-    if (e.agentId === undefined && (e.trigger === 'manual' || e.trigger === 'auto')) {
-      $.ui.log(await writeHandoff($, e.instructions ?? '').catch(error => `No handoff before compaction: ${failed(error)}`))
-    }
-    return next(e)
   })
 
   on('tool.call', { tool: EDIT_TOOLS }, async ($, e, next) => {
@@ -219,7 +174,7 @@ export const register: Register = on => {
     return { suggestions: [...(await next(e)).suggestions, ...adrRows(await adrFiles($), e.token, ADR_DIR)] }
   })
 
-  // The band: an open interview question first, then red checks, the handoff offer
+  // The band: an open interview question first, then red checks
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.props.hasSurvey) return next(e)
     const { Box, Text, Button } = $.ui.resolve(e)
@@ -264,21 +219,7 @@ export const register: Register = on => {
       )
     }
 
-    const current = await read($, offer)
-    if (current === null) return next(e)
-    const age = formatAge((await $.clock.now()) - current.writtenAt)
-    return (
-      <Box flexDirection="column">
-        <Box flexDirection="row" columnGap={2}>
-          <Box flexShrink={1} minWidth={0}>
-            <Text wrap="truncate-end">{`Handoff from ${age} ago: ${current.name}`}</Text>
-          </Box>
-          <Button key="read" label="Read" hotkey="1" plain onPress={() => settleOffer($, true)} />
-          <Button key="dismiss" label="Dismiss" hotkey="2" plain onPress={() => settleOffer($, false)} />
-        </Box>
-        {await next(e)}
-      </Box>
-    )
+    return next(e)
   })
 
   on('ui.render', { component: 'Pane', requestId: 'checks' }, async ($, e) => {
