@@ -62,7 +62,7 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 ### 4. Spawn both sub-agents in parallel
 
-Issue both sub-agent calls together, in the foreground, on the most capable model the Agent tool offers, and aggregate the reports they return.
+Issue both sub-agent calls together, in the foreground, each as a `meyden-devflow:code-reviewer` agent, and aggregate the reports they return. Pass no `model` or `effort`: the agent sets both.
 
 **Standards sub-agent prompt** includes:
 

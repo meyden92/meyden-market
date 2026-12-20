@@ -89,7 +89,20 @@ Ask of every change: which pieces must change with it? Those change in the same 
 ## Subagents and models
 
 - The main loop orchestrates: diagnosis, planning, user dialogue, conclusions. Heavy reads go to subagents, which return a structured summary. What a few tool calls finish stays in the main loop, and so do literal edits at known positions.
-- Set `model` and `effort` explicitly on every spawn, chosen separately. Rough guidance, not a rulebook — pick what fits the job:
+- Work that fits a role goes to that role's agent, spawned without `model` or `effort`: the agent sets both, and a value on the spawn overrides it.
+
+  | Role | Agent |
+  | :-- | :-- |
+  | Design before implementing: modules, interfaces, data flow | `meyden-devflow:architect` |
+  | Review a diff | `meyden-devflow:code-reviewer` |
+  | A failure whose cause is unclear after a first attempt | `meyden-devflow:debugger` |
+  | Write or run tests, check against acceptance criteria | `meyden-devflow:qa` |
+  | Facts outside the repository: docs, APIs, specs | `meyden-devflow:researcher` |
+  | Find and map code when only the answer matters | `meyden-devflow:explorer` |
+  | Update docs after a finished change | `meyden-devflow:docs-writer` |
+
+  The primary developer is the main loop itself, not an agent. A skill that names its own models (`implement`) follows its own table.
+- Every other spawn sets `model` and `effort` explicitly, chosen separately. Rough guidance, not a rulebook — pick what fits the job:
   - Model by how hard the judgement is: haiku when the answer is found rather than reasoned out (search, lookup), sonnet for clear specs, tests and routine review, opus when a wrong call would be costly and hard to spot.
   - Effort by how much reasoning each step needs: usually low or medium; raise it when a run came back shallow or wrong.
 - Parallelize independent work in small waves — session limits are tight. Give each subagent its own files and scope; merge and reconcile results in the main loop, checking each subagent's evidence before building on its conclusion.

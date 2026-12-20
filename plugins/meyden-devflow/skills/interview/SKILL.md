@@ -37,6 +37,6 @@ Format each question like so, as the last thing in your reply:
 
 Every answer reshapes the tree: it settles a decision, pushes the frontier outward, and can prune branches you had planned to ask about. Recompute the frontier after each answer and pick the next question from what is actually open now. There is no cap on the number of questions; the tree decides how many it takes.
 
-Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), look it up yourself, or dispatch a sub-agent with a fresh context window when the search is broad. Don't ask the user for anything you could look up yourself. The _user decisions_ are the user's. Put each to them and wait.
+Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), look it up yourself, or dispatch a `meyden-devflow:explorer` agent with a fresh context window when the search is broad (a `meyden-devflow:researcher` agent when the fact lives outside the repository). Don't ask the user for anything you could look up yourself. The _user decisions_ are the user's. Put each to them and wait.
 
 The session is done when the frontier is empty: every branch of the design tree visited, every call listed, every fact looked up, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.

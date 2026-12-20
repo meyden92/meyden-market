@@ -8,7 +8,7 @@ description: Investigate a question against high-trust primary sources and captu
 !`bash "${CLAUDE_PLUGIN_ROOT}/scripts/lib/context.sh" research "${CLAUDE_PROJECT_DIR}"`
 
 
-Spin up a **background agent** to do the research, so you keep working while it reads. Start it with a fresh context window.
+Spin up a **background** `meyden-devflow:researcher` agent to do the research, so you keep working while it reads. Start it with a fresh context window and pass no `model` or `effort`: the agent sets both.
 
 Its job:
 

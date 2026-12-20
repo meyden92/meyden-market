@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- New role agents with fixed model and effort: `architect` (opus/high), `code-reviewer` (opus/high), `debugger` (opus/xhigh), `qa` (sonnet/medium), `researcher` (sonnet/medium), `explorer` (haiku/high), `docs-writer` (haiku/low). `architect`, `code-reviewer` and `explorer` are read-only.
+- Skills start these agents and otherwise work as before: `code-review` runs both axes on `code-reviewer`, `research` on `researcher`, `improve-codebase-architecture` explores with `explorer`, `codebase-design` designs it twice with `architect`, `interview` looks up facts with `explorer` or `researcher`. `implement` is unchanged.
+- The agent guidelines (`Subagents and models`) map each role to its agent and say to spawn it without `model` or `effort`. `setup` offers only missing sections, so a repo that already has this section keeps the old text: copy the new section from `skills/setup/agent-guidelines.md` by hand.
+
 ## 1.0.5
 
 - `setup` no longer checks local marketplaces and installed plugins. Plugins now come from the claude.ai account and leave no reliable trace in `~/.claude/plugins`, so the probe kept proposing to add the meyden marketplace and install plugins that were already available. Dropped: the meyden and official marketplace checks, the `meyden-github`/`meyden-devflow` install checks, `CLAUDE_CODE_PLUGIN_KEEP_MARKETPLACE_ON_FAILURE`, the user-scope extension overlap report and the LSP plugin install check. The language-server check now looks only at the server binary; the LSP probe shows whether it answers. Step 5 checks that `meyden-github:github` is available in the session instead.

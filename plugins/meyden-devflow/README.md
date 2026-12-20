@@ -46,6 +46,23 @@ Bug fix or single small change? Skip the spec and the epic: `/meyden-devflow:to-
 sensible minimum; the point is that each project, and each developer, bolts its
 own opening and closing steps on through the project rules below.
 
+## Agents
+
+Role agents with a fixed model and effort. Claude picks them by their description; the skills below start them directly, and the agent guidelines `setup` writes map each role to its agent.
+
+| Agent | Model / effort | Started by |
+| :-- | :-- | :-- |
+| `architect` | opus / high, read-only | `codebase-design` (design it twice) |
+| `code-reviewer` | opus / high, read-only | `code-review` (both axes) |
+| `debugger` | opus / xhigh | — |
+| `qa` | sonnet / medium | — |
+| `researcher` | sonnet / medium | `research`, `interview`, and `wayfinder` through `research` |
+| `explorer` | haiku / high, read-only | `improve-codebase-architecture`, `interview` |
+| `docs-writer` | haiku / low | — |
+| `lsp-prober` | session model | `setup` |
+
+`implement` keeps its own model table for implementers and reviewers.
+
 ## Per-repo setup
 
 Run `/meyden-devflow:setup` once per repo and again on a new machine. It first checks the session runs on Opus 5 or Fable 5, then probes the machine (runtime, Claude Code CLI, GitHub access, language servers) and offers the fixes in one prompt. It writes `docs/agents/issue-tracker.md` (all tracker operations go through the `meyden-github:github` skill) and `docs/agents/domain.md`, audits the repo's status and `ready-for-agent` labels, writes default agent guidelines into a new `CLAUDE.md` (or offers the missing sections of an existing one), adds an `## Agent skills` block to `CLAUDE.md`/`AGENTS.md`, and merges `autoMemoryEnabled: false` and blank `attribution` into `.claude/settings.json`. It closes with a status table, a readout of how you have been working, and the workflow handover.
