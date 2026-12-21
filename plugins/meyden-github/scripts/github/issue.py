@@ -22,10 +22,14 @@ Usage (repo defaults to the current directory's git remote):
     meyden-gh issue comment <number> (--body "..." | --body-file f | -)
     meyden-gh issue append  <number> (--body "..." | --body-file f | -) [--separator ---]
     meyden-gh issue replace <number> --old-file old.md --new-file new.md
-    meyden-gh issue status  <number> (todo|doing|testing|done)
+    meyden-gh issue status  <number>... (todo|doing|testing|done)
+    meyden-gh issue close   <number>... [--reason completed|not_planned] [--comment "..."]
     meyden-gh issue link    <number> <target> [--type blocked_by|blocks]
     meyden-gh issue sub     (list|create|add|detach) <parent> [child] [--title ...]
     meyden-gh issue view    <number>
+
+`status` and `close` take several numbers and read all of them before
+writing to any.
 
 `-` reads the body from stdin and is the only thing that does: without it
 stdin is left alone, so a body-less call returns at once even when no
@@ -248,27 +252,20 @@ def cmd_replace(args) -> int:
     return 0
 
 
-def cmd_status(args) -> int:
-    """Move an issue to a lifecycle stage using the project's own label names.
+def fetch_issues(repo, numbers: list[int]) -> list[dict]:
+    """Read every issue of a batch before anything is written.
 
-    The stage is fixed by the workflow; the label name is not. A project that
-    calls it `Status: Doing` and one that calls it `In Arbeit` both work, and
-    neither gets a second near-duplicate label created behind its back.
+    A typo or a PR number in the middle of a batch then stops the call with
+    nothing changed, instead of leaving the first half moved and the rest not.
     """
-    labels = fetch_labels(args.repo)
-    lifecycle = resolve_lifecycle(labels)
-    target = lifecycle.get(args.stage)
-    if not target:
-        known = ", ".join(f"{k}={v}" for k, v in lifecycle.items()) or "none"
-        die(
-            f"This repository has no label for the {args.stage!r} stage "
-            f"(recognised: {known}).\n"
-            f"Repository labels: {', '.join(labels) or 'none'}\n"
-            "Creating one is a project-wide change: ask first, then add it by name."
-        )
+    return [fetch_issue(repo, number) for number in numbers]
 
-    path = f"repos/{repo_path(args.repo)}/issues/{args.number}"
-    issue = fetch_issue(args.repo, args.number)
+
+def set_stage(repo, issue: dict, stage: str, lifecycle: dict[str, str]) -> None:
+    """Move one issue to a stage and print what its labels are now."""
+    number = issue["number"]
+    target = lifecycle[stage]
+    path = f"repos/{repo_path(repo)}/issues/{number}"
     current = [entry["name"] for entry in issue.get("labels", [])]
 
     # Drop the other lifecycle labels explicitly. GitHub has no scoped-label
@@ -290,11 +287,63 @@ def cmd_status(args) -> int:
     updated = api(path)
     now = [entry["name"] for entry in updated.get("labels", [])]
     if target not in now:
-        die(f"Label {target!r} did not stick: labels are still {now}.")
-    print(f"#{args.number} -> {args.stage} ({target})")
+        die(f"#{number}: label {target!r} did not stick: labels are still {now}.")
+    print(f"#{number} -> {stage} ({target})")
     if stale:
         print(f"  removed: {', '.join(stale)}")
     print(f"  labels now: {', '.join(now) or 'none'}")
+
+
+def cmd_status(args) -> int:
+    """Move issues to a lifecycle stage using the project's own label names.
+
+    The stage is fixed by the workflow; the label name is not. A project that
+    calls it `Status: Doing` and one that calls it `In Arbeit` both work, and
+    neither gets a second near-duplicate label created behind its back.
+    """
+    labels = fetch_labels(args.repo)
+    lifecycle = resolve_lifecycle(labels)
+    if args.stage not in lifecycle:
+        known = ", ".join(f"{k}={v}" for k, v in lifecycle.items()) or "none"
+        die(
+            f"This repository has no label for the {args.stage!r} stage "
+            f"(recognised: {known}).\n"
+            f"Repository labels: {', '.join(labels) or 'none'}\n"
+            "Creating one is a project-wide change: ask first, then add it by name."
+        )
+
+    for issue in fetch_issues(args.repo, args.numbers):
+        set_stage(args.repo, issue, args.stage, lifecycle)
+    return 0
+
+
+def cmd_close(args) -> int:
+    """Close issues the user signed off: `done` label first, then the close.
+
+    The label goes first because a closed issue still carrying `Testing`
+    keeps showing in the Testing column. A repository with no `done` label
+    gets none created: the close goes ahead and the output says so.
+    """
+    lifecycle = resolve_lifecycle(fetch_labels(args.repo))
+    issues = fetch_issues(args.repo, args.numbers)
+    if "done" not in lifecycle:
+        print("NOTE: this repository has no label for the 'done' stage; closing without one.")
+
+    for issue in issues:
+        number = issue["number"]
+        path = f"repos/{repo_path(args.repo)}/issues/{number}"
+        if "done" in lifecycle:
+            set_stage(args.repo, issue, "done", lifecycle)
+        if args.comment:
+            api(f"{path}/comments", method="POST", raw_fields={"body": args.comment})
+        closed = api(
+            path,
+            method="PATCH",
+            raw_fields={"state": "closed", "state_reason": args.reason},
+        )
+        if closed.get("state") != "closed":
+            die(f"#{number}: close did not stick, state is {closed.get('state')!r}.")
+        print(f"#{number} closed ({args.reason}): {issue_url(closed)}")
     return 0
 
 
@@ -479,11 +528,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--new-file", required=True)
     p.set_defaults(func=cmd_replace)
 
-    p = sub.add_parser("status", help="move to a lifecycle stage")
+    p = sub.add_parser("status", help="move one or more issues to a lifecycle stage")
     target_args(p)
-    p.add_argument("number", type=int)
+    p.add_argument("numbers", type=int, nargs="+", metavar="number")
     p.add_argument("stage", choices=sorted(LIFECYCLE_SYNONYMS))
     p.set_defaults(func=cmd_status)
+
+    p = sub.add_parser("close", help="set done, then close one or more issues")
+    target_args(p)
+    p.add_argument("numbers", type=int, nargs="+", metavar="number")
+    p.add_argument("--reason", default="completed", choices=("completed", "not_planned"))
+    p.add_argument("--comment", help="posted on each issue before it closes")
+    p.set_defaults(func=cmd_close)
 
     p = sub.add_parser("link", help="record a dependency between two issues")
     target_args(p)

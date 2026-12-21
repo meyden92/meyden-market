@@ -86,5 +86,25 @@ class ParserAcceptsDash(unittest.TestCase):
             self.assertIsNone(load_issue_module().read_body(args))
 
 
+class ParserTakesSeveralNumbers(unittest.TestCase):
+    """`status` and `close` take a batch, so several issues are one call."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.parser = load_issue_module().build_parser()
+
+    def test_status_takes_numbers_then_stage(self):
+        args = self.parser.parse_args(["status", "20", "21", "22", "done"])
+        self.assertEqual((args.numbers, args.stage), ([20, 21, 22], "done"))
+
+    def test_status_still_takes_one_number(self):
+        args = self.parser.parse_args(["status", "42", "doing"])
+        self.assertEqual((args.numbers, args.stage), ([42], "doing"))
+
+    def test_close_takes_numbers_and_defaults_to_completed(self):
+        args = self.parser.parse_args(["close", "20", "21", "-R", "o/r"])
+        self.assertEqual((args.numbers, args.reason, args.repo), ([20, 21], "completed", "o/r"))
+
+
 if __name__ == "__main__":
     unittest.main()

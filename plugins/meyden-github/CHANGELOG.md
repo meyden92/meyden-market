@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2
+
+- `meyden-gh issue status` takes several issue numbers (`issue status 20 21 22 done`) and reads all of them before writing to any, so a wrong number stops the call with nothing changed.
+- New verb `meyden-gh issue close <n...> [--reason completed|not_planned] [--comment "..."]`: sets the `done` label, then closes each issue. Without a `done` label in the repository it closes and says so.
+- The skill routes writes that hit several issues through one call.
+
 ## 1.1.1
 
 - Plugin paths in skills are in double quotes, in `!` lines, commands and `allowed-tools` alike. A plugin synced from claude.ai lives under `~/Library/Application Support/…`, and an unquoted path split at that space.

@@ -64,7 +64,7 @@ The label *names* differ per project (`In Arbeit`, `Status: Doing`, `workflow::D
 
 **3. Never write `Closes` / `Fixes` / `Resolves #N` in a PR body or in a commit that lands on the default branch.** It reads as a cross-reference and acts as an action: the issue closes on merge, the acceptance test never happens, and nobody notices until someone opens the issue later. Write `Part of #N` instead, or `Bezug: #N` on a German-language project. Both `meyden-gh pr` and the guard hook refuse these keywords, the hook even on a raw `gh pr create`; if one slips through anyway, reopen the issue rather than treating it as done.
 
-**4. Closing is two steps in order:** set the `done` label, then close.
+**4. Closing is two steps in order:** set the `done` label, then close. `meyden-gh issue close <n...>` does both, in that order.
 
 **5. Every commit references its issue** as `#NNN`. If no issue exists, create one first: "commit without an issue" is not an option to offer. In code comments, `#NNN` is only ever a supplement to a self-explanatory comment, never a bare number standing alone. Mind rule 3: a closing keyword in front of the `#NNN` turns the reference into an auto-close.
 
@@ -101,6 +101,8 @@ Reach for a bare `gh api issues` and you get the account-wide answer with no sco
 
 Run these rather than rebuilding the same sequence inline. They go through `gh api`, with no token handling and no hand-built pagination. They exist for the traps they handle (pagination, read-back, the closing-keyword guard, scope); for anything else, `gh` or `gh api` directly is fine. Omit `-R` to act on the current repository; pass `-R owner/repo` to work on another.
 
+**A write that hits several issues is one call.** `issue status` and `issue close` take several numbers and read all of them before writing to any; `gh issue edit 20 21 22 --add-label X --remove-label Y` covers any other label or assignee change for a batch. Body writes (`update`, `comment`, `append`, `replace`) differ per issue and stay one call each.
+
 ```bash
 # Issues: writes go through argv, so bodies with backticks, $, umlauts and
 # code fences arrive byte-for-byte instead of being mangled by the shell.
@@ -109,6 +111,8 @@ meyden-gh issue comment 42 --body-file solution.md
 meyden-gh issue append 42 --body-file plan-part.md
 meyden-gh issue replace 42 --old-file old.md --new-file new.md
 meyden-gh issue status 42 doing
+meyden-gh issue status 20 21 22 testing          # several issues, one call
+meyden-gh issue close 20 21 22 --comment "..."   # done label, then close; only after sign-off (rule 2)
 
 # Dependencies: native blocked-by/blocking relationships
 meyden-gh issue link 42 37 --type blocked_by     # 42 is blocked by 37
