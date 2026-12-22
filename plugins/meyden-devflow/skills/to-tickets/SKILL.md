@@ -1,7 +1,6 @@
 ---
 name: to-tickets
-description: Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published to GitHub Issues as an epic with native sub-issues and edges as native blocking links.
-disable-model-invocation: true
+description: Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published to GitHub Issues as an epic with native sub-issues and edges as native blocking links. Use when to-spec has published an epic, when a spec-planning session converged on a bug fix or single small change and the user confirmed it, or when the user asks for tickets.
 ---
 
 # To Tickets
@@ -75,27 +74,18 @@ Give each line of the spec's **Review Focus** to the ticket that owns the code i
 
 **Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change (rename a column, retype a shared symbol) whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory), each batch its own ticket blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in a ticket blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify ticket; green is promised only there.
 
-### 5. Quiz the user
+### 5. Settle the breakdown
 
-Present the proposed breakdown as a numbered list. For each ticket, show:
+The breakdown is yours: how many tickets, what goes into each, their edges, and the mapping onto the inventory. The user has confirmed the work or asked for its tickets, and that covers the writes in step 6, so go from here to publishing without asking.
 
-- **Title**: short descriptive name
-- **Status**: keep #n / revise #n (and what changes) / new
-- **Blocked by**: which other tickets (if any) must complete first
-- **What it delivers**: the end-to-end behaviour this ticket makes work
+Check the draft and rework it until every line holds:
 
-Below it, list the obsolete tickets, each with a proposed fate: close with a note naming what supersedes it, or leave open because it still stands on its own. A revision to a ticket already in progress gets called out, since someone is building against its current text.
+- [ ] Every requirement and decision in the spec or plan has a ticket that owns it.
+- [ ] Every ticket fits one fresh context window and is verifiable on its own. Split one that is too big; merge one that proves nothing alone into its neighbour.
+- [ ] Every blocking edge is genuine: the blocked ticket uses something its blocker produces.
+- [ ] Every open inventory ticket is keep, revise or obsolete.
 
-Ask the user:
-
-- Does the granularity feel right? (too coarse / too fine)
-- Are the blocking edges correct: does each ticket only depend on tickets that genuinely gate it?
-- Should any tickets be merged or split further?
-- Is the mapping onto existing tickets right, and what happens to each obsolete one?
-
-Send a PushNotification that the breakdown is ready for approval before you wait.
-
-**Done when** the user has approved the breakdown.
+Where the spec leaves a point open, decide it and record the decision with its reason: in the epic under "Decisions taken during planning", or in the ticket when there is no epic.
 
 ### 6. Publish the tickets to the configured tracker
 
@@ -105,12 +95,12 @@ Send a PushNotification that the breakdown is ready for approval before you wait
 
 The epic's body carries what the tickets can't: what the whole thing delivers, the decisions taken while planning and why, and the shape of the passes. It is an index, not a store: it gists and links, it does not restate the tickets.
 
-Publish the approved plan against the inventory to GitHub Issues, following `docs/agents/issue-tracker.md`, in dependency order (blockers first) so each ticket's blocking edges can reference real identifiers:
+Publish the breakdown against the inventory to GitHub Issues, following `docs/agents/issue-tracker.md`, in dependency order (blockers first) so each ticket's blocking edges can reference real identifiers:
 
 - **new**: create an issue as a native sub-issue of the epic
 - **revise**: edit the existing issue in place (title, body, blocking links), then add a comment stating what changed and why
 - **keep**: leave it as it is, apart from blocking links to tickets that are new in this round
-- **obsolete**: close only what the user approved closing, each after a comment naming what supersedes it
+- **obsolete**: when a slice supersedes it, comment which one, remove the agent-grabbable label and detach it from the epic, so `/meyden-devflow:implement` does not build it. It stays open, because closing an issue is the user's call. One that still stands on its own stays as it is
 
 The epic is an **ordinary issue** with an `[Epic] ` title prefix, and each ticket is attached as its **native sub-issue** (`--parent <epic>`). Blocking edges between tickets are a **separate** relation from that membership: native `blocked-by` dependencies, written explicitly; use both, never one in place of the other. Apply the label that marks a ticket agent-grabbable, and any workstream or priority labels the project already uses, reading its existing vocabulary rather than inventing names. The `github` skill holds the mechanics.
 
@@ -120,7 +110,7 @@ Do NOT close any pre-existing issue the plan came from.
 
 **A ticket body is a blueprint.** A developer, or a fresh agent context, must be able to implement the slice without re-deriving the design: which existing modules it extends, which prior art it imitates, every decision planning took about this slice, and what must be true when it is done. A title plus a checklist is not a ticket. Write the sections in the project's language (e.g. `## Problem` / `## Lösungsplan` / `## Akzeptanzkriterien` on a German project).
 
-**Done when** every inventory ticket is kept, revised, or handled as the user decided, every new issue covers work that no existing ticket covered, and every published ticket meets that bar. If you cannot write a ticket's implementation plan, you have not read enough code; go back to it rather than publish a vague ticket that sends an agent off to invent structure the codebase already has.
+**Done when** every inventory ticket is kept, revised, or handled as obsolete, every new issue covers work that no existing ticket covered, and every published ticket meets that bar. If you cannot write a ticket's implementation plan, you have not read enough code; go back to it rather than publish a vague ticket that sends an agent off to invent structure the codebase already has.
 
 <issue-template>
 
@@ -186,4 +176,11 @@ In both templates, avoid specific file paths or code snippets: they go stale fas
 
 ### 7. Hand over
 
-Tell the user to `/clear` and run `/meyden-devflow:implement <epic>`: it runs the whole epic on its own and comes back with a pull request. For a single ticket, `/meyden-devflow:implement <ticket>`.
+Send a PushNotification that the tickets are published, then report to the user:
+
+- each ticket with its link, whether it is kept, revised or new, what blocks it, and what it delivers
+- the points you decided because the spec left them open
+- every ticket already in progress that you revised or made obsolete, since someone is building against its old text
+- the superseded tickets still open, for the user to close
+
+End by telling the user to `/clear` and run `/meyden-devflow:implement <epic>`: it runs the whole epic on its own and comes back with a pull request. For a single ticket, `/meyden-devflow:implement <ticket>`.

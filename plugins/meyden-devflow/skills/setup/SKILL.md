@@ -399,7 +399,7 @@ plugins available in this session.
 Say plainly that the boxes are sessions: `spec-planning`, `to-spec` and `to-tickets` share one,
 because each builds on that conversation, and `/clear` before `implement` is the point.
 `to-tickets` exists so each ticket is small enough to fit one fresh context. Given an epic,
-`implement` runs the epic on its own: an implementer and a reviewer per ticket, decisions recorded as rulings instead of questions, and a pull request that lists them. The user's turns are the spec, the ticket breakdown and the pull request.
+`implement` runs the epic on its own: an implementer and a reviewer per ticket, decisions recorded as rulings instead of questions, and a pull request that lists them. The user types `spec-planning` and `implement`; `to-spec` and `to-tickets` start by themselves once the plan and the spec are confirmed. The user's turns are the plan, the spec and the pull request.
 
 Then, briefly:
 

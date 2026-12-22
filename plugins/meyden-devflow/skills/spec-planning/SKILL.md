@@ -18,9 +18,7 @@ Neither the glossary entries nor the ADRs are ever a ticket. A planning session 
 
 ## When the interview converges
 
-Close the session by proposing the next step, **never straight to tickets**. Both skills are user-invoked: tell the user to run them, do not call them.
+Play the agreed plan back, name the step the user's confirmation starts, and ask whether it fits. Once they confirm, take that step in the same turn:
 
-1. `/meyden-devflow:to-spec`: synthesise the session into a spec first and publish it. The spec is where the session's detail survives; tickets cut directly from a conversation come out shallow, and the implementer inherits the gaps.
-2. `/meyden-devflow:to-tickets`: then break the published spec into tickets, each carrying the full what/how/where the spec makes possible.
-
-Exception: a bug fix or a single small change needs no spec and no epic: propose `/meyden-devflow:to-tickets` directly, which publishes one detailed ticket linked to the issue that prompted it.
+- **A feature**: call the Skill tool with "meyden-devflow:to-spec". The spec is where the session's detail survives; tickets cut directly from a conversation come out shallow, and the implementer inherits the gaps. `to-spec` goes on to the tickets itself.
+- **A bug fix or a single small change** needs no spec and no epic: call the Skill tool with "meyden-devflow:to-tickets", which publishes one detailed ticket linked to the issue that prompted it.

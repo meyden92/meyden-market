@@ -1,7 +1,6 @@
 ---
 name: to-spec
-description: "Turn the current conversation into a spec and publish it to the project issue tracker: no interview, just synthesis of what you've already discussed."
-disable-model-invocation: true
+description: "Turn the current conversation into a spec, publish it to the project issue tracker once the user confirms it, and carry on to its tickets: no interview, just synthesis of what you've already discussed. Use when the user has confirmed the plan a spec-planning session converged on, or asks for a spec of what was discussed."
 ---
 
 ## Project rules
@@ -34,7 +33,7 @@ Read the modules the feature touches and the ones next to them, until you can na
 
 Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
 
-**Done when** the user has confirmed the seams match their expectations.
+**Done when** every behaviour the feature adds is testable through a seam you have named.
 
 ### 3. Check whether this work already has a spec
 
@@ -42,11 +41,9 @@ Look for the issue the conversation started from, or a spec or `[Epic]` issue co
 
 **Done when** you can name the existing spec or epic this revises, or can say where you looked and that none exists.
 
-### 4. Write and publish the spec
+### 4. Write the spec
 
-Write the spec using the template below, then publish it to the project issue tracker. For a revision, update the existing issue and add a comment summarising what changed and why; otherwise create a new issue. Apply the `ready-for-agent` label: it marks the issue as fully specified and agent-grabbable.
-
-A spec that will be broken into several tickets is an **epic**, and should be published as one rather than as a plain issue, so the tickets `/meyden-devflow:to-tickets` produces have a parent to hang from. Consult the `github` skill for what that requires. A spec small enough to implement as a single unit stays a plain issue.
+Write the spec using the template below.
 
 <spec-template>
 
@@ -113,8 +110,21 @@ Any further notes about the feature.
 
 </spec-template>
 
-**Done when** the published spec would let a fresh agent, holding no memory of this conversation, implement the feature without re-deriving a decision taken here: what to build, which existing modules it extends, which prior art it imitates, and what must be true when it is done. A section that leaves them guessing sends them off to invent structure the codebase already has; go back to the code and write the answer down rather than publishing.
+**Done when** the spec would let a fresh agent, holding no memory of this conversation, implement the feature without re-deriving a decision taken here: what to build, which existing modules it extends, which prior art it imitates, and what must be true when it is done. A section that leaves them guessing sends them off to invent structure the codebase already has; go back to the code and write the answer down before you show the spec.
 
-### 5. Hand over
+### 5. Confirm and publish
 
-Send a PushNotification naming the published spec, then tell the user to run `/meyden-devflow:to-tickets` next in this session: the spec's context is still here, so the ticket breakdown is the second approval in the same sitting, and `/meyden-devflow:implement` runs without them after it. A spec small enough for one unit goes straight to `/meyden-devflow:implement`.
+Show the user the spec in brief: what gets built, the decisions and constraints that shape it, the seams, what is out of scope, and whether it becomes a new issue or revises an existing one. Mark what you settled yourself, since they have not seen it yet. Send a PushNotification that the spec is ready, then ask whether it fits.
+
+This is the user's last decision before the pull request. Their confirmation is their request for the writes that follow, here and in `to-tickets`. An objection changes the spec: show what changed and ask again.
+
+Once they confirm, publish the spec to the project issue tracker. For a revision, update the existing issue and add a comment summarising what changed and why; otherwise create a new issue. Apply the `ready-for-agent` label: it marks the issue as fully specified and agent-grabbable.
+
+A spec that will be broken into several tickets is an **epic**, and should be published as one rather than as a plain issue, so its tickets have a parent to hang from. Consult the `github` skill for what that requires. A spec small enough to implement as a single unit stays a plain issue.
+
+**Done when** the issue carries the spec the user confirmed.
+
+### 6. Carry on
+
+- **An epic**: call the Skill tool with "meyden-devflow:to-tickets" and the issue number in the same turn, while the spec's context is still here.
+- **A single unit**: tell the user to `/clear` and run `/meyden-devflow:implement <issue>`.

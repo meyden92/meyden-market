@@ -42,8 +42,8 @@ For a feature too big for one session:
 | Step | Skill | What happens |
 | --- | --- | --- |
 | 1. Plan | `/meyden-devflow:spec-planning` | A structured interview sharpens the plan. Questions come in numbered rounds with a recommended answer each — answer by number, push back, say "I don't know". Glossary terms and ADRs are written as they resolve. |
-| 2. Spec | `/meyden-devflow:to-spec` | **Same conversation, don't clear it.** Synthesises the discussion into a spec — no new questions — agrees the test seams with you, and publishes it as a GitHub issue labelled `ready-for-agent`. |
-| 3. Tickets | `/meyden-devflow:to-tickets` | Splits the spec into tracer-bullet tickets: narrow vertical slices through every layer, each demoable alone, each sized to one context window, published as sub-issues of an epic with GitHub blocking links between them. You approve the breakdown before anything is published. |
+| 2. Spec | `/meyden-devflow:to-spec` | **Same conversation, starts when you confirm the plan.** Synthesises the discussion into a spec, shows you its key points and test seams, and once you confirm publishes it as a GitHub issue labelled `ready-for-agent`. |
+| 3. Tickets | `/meyden-devflow:to-tickets` | **Starts when you confirm the spec.** Splits it into tracer-bullet tickets: narrow vertical slices through every layer, each demoable alone, each sized to one context window, published as sub-issues of an epic with GitHub blocking links between them. The agent decides the breakdown, publishes it and reports it to you; closing superseded tickets stays with you. |
 | 4. Build | `/meyden-devflow:implement #NN` | One ticket per **fresh** session: clear context, implement test-first at the pre-agreed seams, self-review, commit, clear again. Closing the ticket is your job — the agent never closes tickets. |
 | 5. Review | `/meyden-devflow:code-review` | Two independent axes in parallel sub-agents: Standards (repo conventions + a fixed code-smell baseline) and Spec (does the diff match the originating issue). Findings are leads, not a loop-until-clean gate. |
 

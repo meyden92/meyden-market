@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+
+- `to-spec` and `to-tickets` can be started by the agent. Once you confirm the plan, `spec-planning` runs `to-spec` (for a bug fix or small change, `to-tickets`); once you confirm the spec, `to-spec` publishes it and runs `to-tickets`. You still start `implement` yourself.
+- `to-spec` asks once, before publishing, and shows the spec's key points with the test seams. Before, it asked only about the seams.
+- `to-tickets` no longer asks you to approve the breakdown. It checks the draft against fixed criteria, publishes, and reports the tickets and the points it decided.
+- `to-tickets` no longer closes superseded tickets. It comments on them, removes the agent-grabbable label, detaches them from the epic and lists them for you to close.
+
 ## 1.2.0
 
 - The mod no longer writes a handoff before compaction and no longer offers handoffs above the prompt. `/meyden-devflow:handoff` still writes one on request; read it in the next session yourself.

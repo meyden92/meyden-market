@@ -4,7 +4,7 @@ Part of `implement`, for a spec with tickets. An epic's tickets are not a list o
 
 ## Who decides what
 
-The user approved the spec and the ticket breakdown before this run, and the pull request is the next place they look. Between the two, run the whole epic yourself. Invoking `implement` is the user's request for the writes the run makes: status labels and ruling comments on the epic's issues, pushing the epic branch, and opening its pull request.
+The user approved the spec before this run, `to-tickets` cut it into tickets on its own, and the pull request is the next place they look. Between the two, run the whole epic yourself. Invoking `implement` is the user's request for the writes the run makes: status labels and ruling comments on the epic's issues, pushing the epic branch, and opening its pull request.
 
 Stop and ask only for:
 
