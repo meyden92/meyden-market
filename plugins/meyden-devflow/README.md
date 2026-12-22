@@ -29,7 +29,7 @@ Bug fix or single small change? Skip the spec and the epic: `spec-planning` goes
 | `codebase-design` | Shared vocabulary for deep modules: interface, depth, seam, adapter, leverage, locality |
 | `to-spec` | Conversation → spec issue (labelled `ready-for-agent`) with Global Constraints and a Review Focus, or a revision of the existing spec in place; asks for confirmation before publishing, then starts `to-tickets` |
 | `to-tickets` | Spec → vertical-slice tickets with Interfaces and Verification, as native sub-issues with GitHub blocking links; decides the breakdown without asking; reconciles with existing tickets (keep, revise, new, obsolete) on a re-plan and leaves closing to you |
-| `implement` | Build one ticket, or run a whole epic on its own: per ticket an implementer, a reviewer and a capped fix loop, one `Refs #<n>` commit per ticket on `epic/<n>-<slug>` (in a worktree if you want), progress in a ledger inside `.git`, then a whole-branch review and a pull request listing every ruling |
+| `implement` | Build one ticket, or run a whole epic on its own: per ticket an implementer, a reviewer and a capped fix loop, one `Refs #<n>` commit per ticket on `epic/<n>-<slug>` (in a worktree if you want), progress in a ledger inside `.git`, then a whole-branch review and a pull request listing every ruling. Once you order the merge of verified work or call it finished, it closes the finished tickets and the epic and cleans up their labels |
 | `tdd` | Rules of the red → green loop; tests only at pre-agreed seams |
 | `code-review` | Standards axis (Fowler smell baseline, repo overrides) + Spec axis, in parallel sub-agents |
 | `wayfinder` | Multi-session planning: a map issue with decision tickets, worked one per session |

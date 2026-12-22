@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0
+
+- `implement` closes issues after your sign-off. When you tell it to merge verified work, or say a ticket or epic is finished, it closes the finished tickets and the epic and cleans up their labels through `meyden-github` (1.2.0 or later). Blocked tickets and their epic stay open. Before, closing was always left to you.
+
 ## 1.3.0
 
 - `to-spec` and `to-tickets` can be started by the agent. Once you confirm the plan, `spec-planning` runs `to-spec` (for a bug fix or small change, `to-tickets`); once you confirm the spec, `to-spec` publishes it and runs `to-tickets`. You still start `implement` yourself.

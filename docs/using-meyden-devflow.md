@@ -44,7 +44,7 @@ For a feature too big for one session:
 | 1. Plan | `/meyden-devflow:spec-planning` | A structured interview sharpens the plan. Questions come in numbered rounds with a recommended answer each — answer by number, push back, say "I don't know". Glossary terms and ADRs are written as they resolve. |
 | 2. Spec | `/meyden-devflow:to-spec` | **Same conversation, starts when you confirm the plan.** Synthesises the discussion into a spec, shows you its key points and test seams, and once you confirm publishes it as a GitHub issue labelled `ready-for-agent`. |
 | 3. Tickets | `/meyden-devflow:to-tickets` | **Starts when you confirm the spec.** Splits it into tracer-bullet tickets: narrow vertical slices through every layer, each demoable alone, each sized to one context window, published as sub-issues of an epic with GitHub blocking links between them. The agent decides the breakdown, publishes it and reports it to you; closing superseded tickets stays with you. |
-| 4. Build | `/meyden-devflow:implement #NN` | One ticket per **fresh** session: clear context, implement test-first at the pre-agreed seams, self-review, commit, clear again. Closing the ticket is your job — the agent never closes tickets. |
+| 4. Build | `/meyden-devflow:implement #NN` | One ticket per **fresh** session: clear context, implement test-first at the pre-agreed seams, self-review, commit, clear again. The ticket stays open until you sign it off: tell the agent to merge verified work, or say it is finished, and it closes the finished tickets and the epic and cleans up their labels. |
 | 5. Review | `/meyden-devflow:code-review` | Two independent axes in parallel sub-agents: Standards (repo conventions + a fixed code-smell baseline) and Spec (does the diff match the originating issue). Findings are leads, not a loop-until-clean gate. |
 
 For a change that fits one session, skip the middle: interview, then
@@ -169,7 +169,7 @@ documents the *domain*.)
   agent wrote with unearned certainty. Push back, change scope, say "I don't know".
 - **One ticket, one fresh session.** Context discipline is a feature of the method, not an
   inconvenience.
-- **You close tickets.** The agent implements; frontier visibility on the GitHub board is
-  yours to maintain.
+- **You sign off, the agent closes.** Green tests alone close nothing. Your merge order for
+  verified work, or "it's finished", does; the agent then names every ticket it left open.
 - **Specs are disposable, ADRs are not.** Never copy durable decisions only into a spec —
   make sure they landed in `CONTEXT.md` or an ADR during planning.

@@ -29,3 +29,7 @@ Implement it in this conversation and commit it. Then call the Skill tool with "
 ## A spec with tickets
 
 Before any other step of an epic run, read [epic.md](epic.md) and follow it: it holds who decides what, the ledger, the subagents and the run itself.
+
+## After the user's sign-off
+
+When the user tells you to merge the pull request, or says the ticket or epic is finished, closing the issues is part of that request. Call the Skill tool with "meyden-github:github" and follow its **Close out finished work** workflow in the same turn, without being asked for it. After an epic run, the ledger says which tickets are finished: those with a `complete` line. A `blocked` ticket stays open, and so does its epic.
