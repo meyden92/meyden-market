@@ -19,12 +19,15 @@ const git = (stdout: string) => ({ value: { exitCode: 0, stdout, stderr: '', isS
 
 test('summarizes a running, a finished and a stopped ledger', () => {
   const running = summarizeLedger(LEDGER)
-  expect(running).toEqual({ epic: 40, total: 4, done: 1, blocked: 0, current: { ticket: 42, round: 2 }, rulings: 1, end: null })
+  expect(running).toEqual({ epic: 40, total: 4, done: 1, blocked: 0, active: [{ ticket: 42, stage: 'fix', round: 2 }], rulings: 1, end: null })
   expect(running === null ? '' : ledgerStatus(running)).toBe('Epic #40 · 1/4 tickets · #42 fix round 2/5 · 1 ruling')
 
   const parked = `${LEDGER}\nTicket #42: parked: retry count — Ruling: the spec fixes it at 3\nTicket #42: complete (commits def5678..0a1b2c3, 1 parked)\nTicket #43: start (base 0a1b2c3, implementer sonnet)`
   const building = summarizeLedger(parked)
   expect(building === null ? '' : ledgerStatus(building)).toBe('Epic #40 · 2/4 tickets · #43 building · 2 rulings')
+
+  const parallel = summarizeLedger(`${LEDGER}\nTicket #43: start (base def5678, slot 1, implementer sonnet)\nTicket #44: start (base def5678, epic tree, implementer opus)\nTicket #43: integrated (0a1b2c3)`)
+  expect(parallel === null ? '' : ledgerStatus(parallel)).toBe('Epic #40 · 1/4 tickets · #42 fix round 2/5, #43 in review, #44 building · 1 ruling')
 
   const finished = summarizeLedger(`${parked}\nTicket #43: blocked — needs the payment API key\nTicket #44: complete (commits 1..2, review clean)\nFinished: PR #57`)
   expect(finished === null ? '' : ledgerStatus(finished)).toBe('Epic #40 · 3/4 tickets · 1 blocked · PR #57 · 2 rulings')

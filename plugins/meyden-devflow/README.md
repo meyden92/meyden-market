@@ -10,11 +10,11 @@ Adapted from [Matt Pocock's skills](https://github.com/mattpocock/skills) (MIT).
 /meyden-devflow:spec-planning   plan through an interview; glossary + ADRs written as you go
   → to-spec                     starts when you confirm the plan: spec, published as a GitHub issue
   → to-tickets                  starts when you confirm the spec: tracer-bullet tickets with blocking edges
-/meyden-devflow:implement       a ticket, or a whole epic on its own: implementer and review per ticket, rulings instead of questions, a pull request at the end
+/meyden-devflow:implement       a ticket, or a whole epic on its own: independent tickets built at the same time, a review per ticket, rulings instead of questions, a pull request at the end
 /meyden-devflow:code-review     two-axis review: repo standards + spec fidelity
 ```
 
-You decide at three points: the plan (`spec-planning`), the spec (`to-spec`) and the pull request. `to-tickets` settles the breakdown on its own and reports it. You start `implement` after a `/clear`; it runs without asking, records every decision it takes on your behalf as a ruling, lists them all in the pull request, and sends a notification when it finishes or has to stop.
+You decide at three points: the plan (`spec-planning`), the spec (`to-spec`) and the pull request. `to-tickets` settles the breakdown on its own and reports it. You start `implement` after a `/clear`; it runs without asking, records every decision it takes on your behalf as a ruling, lists them all in the pull request, and sends a notification when it finishes or has to stop. It then asks once whether to merge; your yes also closes the issues and removes the branch and the worktree.
 
 Bug fix or single small change? Skip the spec and the epic: `spec-planning` goes straight to `to-tickets`, or run `/meyden-devflow:to-tickets` yourself. It publishes one detailed ticket linked to the issue that prompted it, then `/meyden-devflow:implement`.
 
@@ -28,8 +28,8 @@ Bug fix or single small change? Skip the spec and the epic: `spec-planning` goes
 | `domain-modeling` | Glossary (`CONTEXT.md`) and ADR discipline; files created lazily in the working repo |
 | `codebase-design` | Shared vocabulary for deep modules: interface, depth, seam, adapter, leverage, locality |
 | `to-spec` | Conversation → spec issue (labelled `ready-for-agent`) with Global Constraints and a Review Focus, or a revision of the existing spec in place; asks for confirmation before publishing, then starts `to-tickets` |
-| `to-tickets` | Spec → vertical-slice tickets with Interfaces and Verification, as native sub-issues with GitHub blocking links; decides the breakdown without asking; reconciles with existing tickets (keep, revise, new, obsolete) on a re-plan and leaves closing to you |
-| `implement` | Build one ticket, or run a whole epic on its own: per ticket an implementer, a reviewer and a capped fix loop, one `Refs #<n>` commit per ticket on `epic/<n>-<slug>` (in a worktree if you want), progress in a ledger inside `.git`, then a whole-branch review and a pull request listing every ruling. Once you order the merge of verified work or call it finished, it closes the finished tickets and the epic and cleans up their labels |
+| `to-tickets` | Spec → vertical-slice tickets, cut so that many can be built at the same time, with Interfaces and Verification, as native sub-issues with GitHub blocking links; decides the breakdown without asking; reconciles with existing tickets (keep, revise, new, obsolete) on a re-plan and leaves closing to you |
+| `implement` | Build one ticket, or run a whole epic on its own: up to four tickets at a time, each with an implementer, a reviewer and a capped fix loop, `Refs #<n>` commits on `epic/<n>-<slug>` (in a worktree if you want), progress in a ledger inside `.git`, then a whole-branch review and a pull request listing every ruling. It ends with one question; your yes merges, closes the finished tickets and the epic, and removes the branch and the worktree |
 | `tdd` | Rules of the red → green loop; tests only at pre-agreed seams |
 | `code-review` | Standards axis (Fowler smell baseline, repo overrides) + Spec axis, in parallel sub-agents |
 | `wayfinder` | Multi-session planning: a map issue with decision tickets, worked one per session |
@@ -84,6 +84,8 @@ Committed files come first, personal `*.local.md` files last: a rule you keep to
 
 Project rules may add to or override the defaults a skill sets; they never authorise skipping a confirmation or publishing without user approval. Each file is size-capped at 8 KB. Keep them short.
 
+`implement` reads two settings from its rules: `parallel: <n>` sets how many tickets are in progress at once (default 4), and `worktree: always` or `worktree: never` answers its question at the start of an epic. Tickets that would get in each other's way in one folder get a temporary worktree each; `never` rules that out, so they run one after the other.
+
 ## Mod
 
 The plugin carries a hooks module (`hooks/register.tsx`) that runs inside Claude Code 2.1.287 or later.
@@ -114,7 +116,7 @@ The band draws in the terminal and the desktop Code tab.
 
 **Epic progress**
 
-- While `/meyden-devflow:implement` runs an epic, the line under the prompt shows its progress, read from the run's ledger (`.git/meyden-devflow/epic-<n>/ledger.md`) after each command that writes it: `Epic #40 · 3/7 tickets · #44 fix round 2/5 · 2 rulings`. It shows on the epic branch only, and ends with the pull request number or the reason the run stopped.
+- While `/meyden-devflow:implement` runs an epic, the line under the prompt shows its progress, read from the run's ledger (`.git/meyden-devflow/epic-<n>/ledger.md`) after each command that writes it: `Epic #40 · 3/7 tickets · #44 fix round 2/5, #45 building · 2 rulings`. It shows on the epic branch only, and ends with the pull request number or the reason the run stopped.
 
 Tested with Claude Code 2.1.332. The module registers these hooks and makes these calls:
 

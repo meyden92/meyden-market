@@ -53,12 +53,19 @@ Break the work into **tracer bullet** tickets.
 
 - Each slice cuts a narrow but COMPLETE path through every layer (schema, API, UI, tests): vertical, NOT a horizontal slice of one layer
 - A completed slice is demoable or verifiable on its own
-- Each slice is sized to fit in a single fresh context window
+- Each slice is one behaviour at one seam. Split a bigger one when its halves can be built side by side; halves that can only follow each other stay one ticket, because the split would add a handover and a review and save no time
 - Any prefactoring should be done first
 
 </vertical-slice-rules>
 
-Give each ticket its **blocking edges**: the other tickets that must complete before it can start. A ticket with no blockers can start immediately. Together the tickets and their edges form a **task graph**, not a list of steps; `/meyden-devflow:implement` walks it frontier by frontier.
+Give each ticket its **blocking edges**: the other tickets that must land before it can start. Together the tickets and their edges form a **task graph**, not a list of steps. `/meyden-devflow:implement` builds every unblocked ticket at the same time, so a run takes as long as the **longest chain** in the graph, however many tickets there are.
+
+**Cut for width.** Shape the graph so that many tickets can start early:
+
+- **An edge names what it carries**: the symbol, table or behaviour the blocked ticket uses and its blocker produces. A preferred order, a higher priority, a shared file or CI that would be nice to have first carries nothing and is no edge; `implement` handles shared files itself.
+- **The contract lands first.** When several slices need the same types, schema, interface or app shell, the first ticket builds exactly that, with one thin path through it that proves it works. The others then depend on that ticket alone and start together.
+- **A small need moves up.** When a ticket waits for a whole slice but uses one symbol from it, move that symbol into the contract ticket or an earlier ticket both can build on, and drop the edge.
+- **Separate the files where the design allows it.** Tickets that keep their code in modules of their own can share a working tree; tickets that all edit one central file pay for a merge each.
 
 Map every slice onto the inventory. Each slice is one of:
 
@@ -81,8 +88,9 @@ The breakdown is yours: how many tickets, what goes into each, their edges, and 
 Check the draft and rework it until every line holds:
 
 - [ ] Every requirement and decision in the spec or plan has a ticket that owns it.
-- [ ] Every ticket fits one fresh context window and is verifiable on its own. Split one that is too big; merge one that proves nothing alone into its neighbour.
-- [ ] Every blocking edge is genuine: the blocked ticket uses something its blocker produces.
+- [ ] Every ticket is verifiable on its own and fits one fresh context window. Merge one that proves nothing alone into its neighbour.
+- [ ] Every blocking edge names what it carries, and the blocked ticket's **Consumes** lists it.
+- [ ] The longest chain is written down, and for each of its edges you tried to move the need up or split the blocker. What is left is a chain where every ticket needs the substance of the one before.
 - [ ] Every open inventory ticket is keep, revise or obsolete.
 
 Where the spec leaves a point open, decide it and record the decision with its reason: in the epic under "Decisions taken during planning", or in the ticket when there is no epic.
@@ -103,8 +111,6 @@ Publish the breakdown against the inventory to GitHub Issues, following `docs/ag
 - **obsolete**: when a slice supersedes it, comment which one, remove the agent-grabbable label and detach it from the epic, so `/meyden-devflow:implement` does not build it. It stays open, because closing an issue is the user's call. One that still stands on its own stays as it is
 
 The epic is an **ordinary issue** with an `[Epic] ` title prefix, and each ticket is attached as its **native sub-issue** (`--parent <epic>`). Blocking edges between tickets are a **separate** relation from that membership: native `blocked-by` dependencies, written explicitly; use both, never one in place of the other. Apply the label that marks a ticket agent-grabbable, and any workstream or priority labels the project already uses, reading its existing vocabulary rather than inventing names. The `github` skill holds the mechanics.
-
-Work the **frontier**: any ticket whose blockers are all done. For a purely linear chain that means top to bottom.
 
 Do NOT close any pre-existing issue the plan came from.
 
@@ -128,10 +134,10 @@ A numbered list of implementation steps a developer can follow without further d
 
 ## Interfaces
 
-- **Consumes:** what this ticket uses from existing code or from the tickets that block it, by symbol name with its parameter and return types.
+- **Consumes:** what this ticket uses from existing code or from the tickets that block it, by symbol name with its parameter and return types. For a blocker's symbol, name the ticket.
 - **Produces:** what later tickets rely on, by symbol name with its parameter and return types.
 
-An implementer sees only its own ticket: this section is how it learns the names and types its neighbours use. Two tickets that disagree here are caught before the build starts.
+An implementer sees only its own ticket: this section is how it learns the names and types its neighbours use. Two tickets that disagree here are caught before the build starts, and the modules named here decide which tickets can share a working tree.
 
 ## Verification
 
@@ -162,7 +168,7 @@ The choices that shaped the breakdown and the reason each won. This is the part 
 
 ## Shape of the work
 
-How the children group: passes, phases, or the sequence the frontier will walk.
+The waves: which tickets can be built at the same time, wave by wave, and the longest chain with the reason it cannot be shorter.
 
 ## Global Constraints
 
@@ -179,8 +185,9 @@ In both templates, avoid specific file paths or code snippets: they go stale fas
 Send a PushNotification that the tickets are published, then report to the user:
 
 - each ticket with its link, whether it is kept, revised or new, what blocks it, and what it delivers
+- how many tickets can start at once, and the longest chain
 - the points you decided because the spec left them open
 - every ticket already in progress that you revised or made obsolete, since someone is building against its old text
 - the superseded tickets still open, for the user to close
 
-End by telling the user to `/clear` and run `/meyden-devflow:implement <epic>`: it runs the whole epic on its own and comes back with a pull request. For a single ticket, `/meyden-devflow:implement <ticket>`.
+End by telling the user to `/clear` and run `/meyden-devflow:implement <epic>`: it builds the epic with several agents at once and comes back with a pull request. For a single ticket, `/meyden-devflow:implement <ticket>`.

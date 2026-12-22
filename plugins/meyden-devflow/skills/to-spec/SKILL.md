@@ -77,7 +77,7 @@ A list of implementation decisions that were made. Include:
 - Technical clarifications from the developer
 - Architectural decisions
 - Schema changes
-- API contracts
+- The **shared contracts**: the types, schema, API and interfaces that more than one part of the feature uses, each with its exact signature. `/meyden-devflow:to-tickets` lands them first so the parts behind them can be built at the same time; a contract left vague here makes those parts wait for each other
 - Specific interactions
 
 Name modules, interfaces and symbols by their domain names rather than by file path: paths and snippets go stale fast, names survive.

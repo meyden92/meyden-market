@@ -18,9 +18,9 @@ When the user passes a ticket reference, fetch it (and its spec, if any) from th
 Every implementer (you, or a subagent you start) builds the same way:
 
 - Call the Skill tool with "meyden-devflow:tdd" where possible, at pre-agreed seams.
-- Run typechecking regularly, single test files regularly, and the full test suite once at the end.
+- Run typechecking regularly, single test files regularly, and the full test suite once at the end; in an epic run the full suite runs after integration instead.
 - Keep the RED and GREEN output of each test cycle: it is the evidence the review reads.
-- Commit to the current branch.
+- Commit to the branch checked out where you build.
 
 ## A single ticket
 
@@ -30,6 +30,17 @@ Implement it in this conversation and commit it. Then call the Skill tool with "
 
 Before any other step of an epic run, read [epic.md](epic.md) and follow it: it holds who decides what, the ledger, the subagents and the run itself.
 
-## After the user's sign-off
+## Sign-off
 
-When the user tells you to merge the pull request, or says the ticket or epic is finished, closing the issues is part of that request. Call the Skill tool with "meyden-github:github" and follow its **Close out finished work** workflow in the same turn, without being asked for it. After an epic run, the ledger says which tickets are finished: those with a `complete` line. A `blocked` ticket stays open, and so does its epic.
+An epic run that opened its pull request, or a single ticket built on a branch of its own, ends with one question to the user. Before it, list in a few lines what to try out, plus the rulings and blocked tickets that deserve a look. The question names every action it covers, for example: "Merge PR #57 into main, close the finished tickets and epic #40, and delete the epic branch and its worktree?"
+
+A yes, an order to merge, or the word that the work is finished is the sign-off, and all of this follows from it without another question:
+
+1. **Checks.** Wait for the pull request's checks in a background command. Fix a red one on the branch, push and wait again; after three red rounds report instead of merging.
+2. **Merge** the pull request through `meyden-github:github`, with the merge method the repository uses: `meyden-gh pr merge <n> --method <method>`. Without `--keep-branch` it deletes the branch on GitHub, which is right for a finished epic; pass the flag while a ticket is blocked.
+3. **Close the issues** by its **Close out finished work** workflow. After an epic run the ledger says which tickets are finished: those with a `complete` line. A `blocked` ticket stays open, and so does its epic.
+4. **Clean up,** unless a ticket is blocked: then the epic's branch and worktree stay. Leave the worktree (ExitWorktree with `keep`) and `git worktree remove` it. Delete the local branch with `git branch -D` once its tip equals the merged pull request's `headRefOid`. A worktree the session was started in stays; name it in the report. When git refuses, or the two commits differ, report what is there instead of forcing it.
+
+**Done when** the pull request is merged, and every issue, branch and worktree of the work is closed or gone, or named in your report with the reason it stays.
+
+Feedback instead of a yes is work on the same branch; ask again once it is in.

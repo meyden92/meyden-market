@@ -7,12 +7,23 @@ The four prompts an epic run sends to its subagents. Fill the `[PLACEHOLDERS]` f
 ```
 description: "Implement ticket #[T]"
 prompt: |
-  You implement ticket #[T] of epic #[EPIC] in [REPO_DIR], on branch [BRANCH].
+  You implement ticket #[T] of epic #[EPIC] in [REPO_DIR], on branch [BRANCH]. Every file you
+  change and every command you run is inside that directory; start each command with a `cd`
+  into it.
 
   Read ticket #[T] first (`gh issue view [T] --json title,body`) and the code it touches as it
   stands now on this branch. The ticket is your requirements, with the exact values to use
   verbatim.
   [ONE LINE ON WHERE THIS TICKET FITS; ANY RULING OR INTERFACE THE TICKET CANNOT KNOW]
+
+  Built at the same time by others:
+  [NEIGHBOURS]
+  Keep your changes to code they also touch small and local, so both merge. Where a neighbour
+  builds in this same directory, its uncommitted changes are in your `git status`: leave them
+  alone, and when you need a file it has changed, stop and report NEEDS_CONTEXT with the file.
+
+  Tests that need a lock, because only one run at a time can use what they use:
+  [LOCKS]
 
   Global Constraints:
   [GLOBAL_CONSTRAINTS]
@@ -21,8 +32,9 @@ prompt: |
      project has no label for that stage the command refuses; go on without it.
   2. Build it test first, at the seams the ticket's Verification section names: call the Skill tool with
      "meyden-devflow:tdd" for the rules of the loop. Run typechecking and the focused test while
-     you work, and the full suite once before you commit.
-  3. Commit with a message ending `Refs #[T]` (for a batch, one commit per ticket, each with
+     you work, and all tests of the modules you changed before you commit. The full suite runs
+     after your work is integrated.
+  3. Commit your own files by name (`git add <files>`, then `git commit -- <files>`) with a message ending `Refs #[T]` (for a batch, one commit per ticket, each with
      its own number).
   4. Read your own diff once before you report: everything in the ticket done, nothing beyond
      it, names that say what things do, the codebase's existing patterns followed.
@@ -35,8 +47,8 @@ prompt: |
   costs less than unsure work.
 
   Write your full report to [W]/ticket-[T]-report.md: what you built, files changed, the RED
-  and GREEN evidence (command, relevant output) for each test cycle, the full-suite result,
-  each acceptance criterion and Review Focus item the ticket owns with the test that proves
+  and GREEN evidence (command, relevant output) for each test cycle, the result of the last
+  test run, each acceptance criterion and Review Focus item the ticket owns with the test that proves
   it, and any concern.
 
   Then reply with no more than 15 lines:
@@ -66,6 +78,8 @@ prompt: |
   [GLOBAL_CONSTRAINTS]
   The implementer's report (claims, not facts): [W]/ticket-[T]-report.md
   The diff: [W]/ticket-[T]-review-0.diff (commit list, stat, full diff with context)
+  The code: [REPO_DIR]. Other tickets are being built and land there while you review; judge
+  only what the diff changes.
 
   Read the diff file once; it is your view of the change. Look at code outside it only to
   check a concrete risk you can name (a changed contract, shared state), and name the risk and
@@ -132,25 +146,29 @@ prompt: |
 ```
 description: "Fix the final review findings of epic #[EPIC]"
 prompt: |
-  You fix the findings of the whole-branch review of epic #[EPIC] in [REPO_DIR], on branch
-  [BRANCH]. Every ticket has landed; this is the one fix pass before the pull request.
+  You fix findings of the whole-branch review of epic #[EPIC] in [REPO_DIR], on branch
+  [BRANCH]. Every ticket has landed; this is the one fix pass before the pull request. Every
+  file you change and every command you run is inside that directory.
 
-  Findings to fix: [W]/final-findings.md
+  Your findings, from [W]/final-findings.md: [GROUP]
+  Fixed at the same time by others: [NEIGHBOURS]
+  Commit your own files by name, and leave uncommitted changes that are not yours alone.
+  Tests that need a lock: [LOCKS]
   Global Constraints:
   [GLOBAL_CONSTRAINTS]
 
   Check each finding against the code before you act on it. Fix what is right, one finding at a
   time: for a behaviour change, a failing test first (call the Skill tool with
   "meyden-devflow:tdd"), then the fix. Where a finding is wrong for this codebase, say why with
-  evidence instead of complying. Run typechecking and the tests covering each change, and the
-  full suite once at the end.
+  evidence instead of complying. Run typechecking and the tests covering each change. The full
+  suite runs after all fixes are integrated.
 
   Commit per finding or per group of related findings, each message ending `Refs #<ticket>` for
   the ticket the code belongs to, or `Refs #[EPIC]` when it spans tickets.
 
   Do all of this yourself, in this context.
 
-  Write your report to [W]/final-report.md: per finding, fixed (commit, covering tests, command,
+  Append your report to [W]/final-report.md: per finding, fixed (commit, covering tests, command,
   output) or contested (reason). Then reply with no more than 15 lines: status (DONE |
   DONE_WITH_CONCERNS | BLOCKED), commits, one line of test result, concerns.
 ```

@@ -14,7 +14,8 @@ export type LedgerSummary = {
   total: number
   done: number
   blocked: number
-  current: { ticket: number; round: number } | null
+  // Tickets in progress in start order; round 0 means no fix round yet
+  active: { ticket: number; stage: 'building' | 'review' | 'fix'; round: number }[]
   rulings: number
   end: { isFinished: boolean; text: string } | null
 }

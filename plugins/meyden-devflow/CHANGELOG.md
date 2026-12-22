@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.0
+
+- `implement` builds an epic's independent tickets at the same time, up to four, or `parallel: <n>` from the project rules. Before, it built one ticket after the other even when none waited for another.
+- Tickets share the epic's working tree when they change different files and don't break each other's checks. Only the others get a worktree and branch of their own, which the run merges and removes itself. With `worktree: never` in the project rules there are no extra worktrees.
+- A ticket no longer waits for the review of the ticket before it, only for its code to land. Reviews run beside the building, and the final fixes run in parallel too.
+- Implementers run the tests of the modules they changed. The full suite runs after integration (when it takes under two minutes) and always before and after the final fixes. Tests that need a fixed port or a shared database wait for each other through a lock.
+- After the pull request, `implement` asks one question. A yes waits for the checks, merges, closes the finished issues, and deletes the epic's branch and worktree.
+- `to-tickets` cuts for width: shared types and interfaces land in the first ticket, every blocking link names what it carries, and the longest chain is shortened before publishing. `to-spec` writes those shared contracts down with exact signatures.
+- The line under the prompt shows every ticket in progress. The ledger has new lines, so finish a run started with 1.4.0 before updating.
+
 ## 1.4.0
 
 - `implement` closes issues after your sign-off. When you tell it to merge verified work, or say a ticket or epic is finished, it closes the finished tickets and the epic and cleans up their labels through `meyden-github` (1.2.0 or later). Blocked tickets and their epic stay open. Before, closing was always left to you.
