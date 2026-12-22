@@ -37,7 +37,7 @@ Reading GitHub state is safe, so run it freely and without asking. A write is di
 
 **Did the user ask for this specific write?** If they did ("open a PR for this branch", "close issue #42", "comment on #3 saying X"), carry it out. Say which repository and which object you're acting on, then report the resulting URL. Re-asking "shall I?" when they just told you to is obstructive, not careful.
 
-If they didn't, don't do it. Never post a comment, approve a PR, or file an issue as a helpful side effect of a read-only question. Scope doesn't expand on its own either: a request to comment is not a request to approve, and a request to open a PR is not a request to merge it.
+If they didn't, don't do it. Never post a comment, approve a PR, or file an issue as a helpful side effect of a read-only question. Scope doesn't expand on its own either: a request to comment is not a request to approve, and a request to open a PR is not a request to merge it. The one write that follows from another is closing out finished work: the user's sign-off covers it (rule 2).
 
 **Is it irreversible or high-blast-radius?** These deserve an explicit confirmation *even when the user asked*, because being wrong is expensive and the wording is often looser than the action:
 
@@ -60,7 +60,12 @@ A project may add to these in its own `CONTEXT.md` (see **Project rules** above)
 
 The label *names* differ per project (`In Arbeit`, `Status: Doing`, `workflow::Doing` are all the same stage). Never guess and never create one: `meyden-gh issue status <n> doing` resolves the project's own vocabulary and refuses if the project has no label for that stage. GitHub has no scoped-label exclusivity, so a stale status label does not fall off by itself: the verb removes it; a raw `gh issue edit --add-label` does not.
 
-**2. Never close an issue without explicit user confirmation.** Green tests, a clean deploy and a commit that says "manually verified" are all insufficient. Wait for the user to say it works.
+**2. The user's sign-off closes an issue, and you do the closing without being asked.** Either of these is a sign-off:
+
+- The user says the ticket or epic is finished, or that it works.
+- The user tells you to merge its PR, and the work is verified: the test suite, an e2e run or your own check of the behaviour came back green, before or after the merge.
+
+On a sign-off, run **Close out finished work** (see Common workflows) in the same turn. Without one the issue stays in `testing`, however green the tests and the deploy are.
 
 **3. Never write `Closes` / `Fixes` / `Resolves #N` in a PR body or in a commit that lands on the default branch.** It reads as a cross-reference and acts as an action: the issue closes on merge, the acceptance test never happens, and nobody notices until someone opens the issue later. Write `Part of #N` instead, or `Bezug: #N` on a German-language project. Both `meyden-gh pr` and the guard hook refuse these keywords, the hook even on a raw `gh pr create`; if one slips through anyway, reopen the issue rather than treating it as done.
 
@@ -221,6 +226,16 @@ gh api repos/{owner}/{repo}/pulls/123/comments -f body="This ignores the error r
   -f path=src/api.go -F line=42 -f side=RIGHT
 gh pr comment 123 -b "Build is green."      # top-level, for non-line-anchored notes
 ```
+
+**Close out finished work.** Runs on every sign-off (rule 2):
+
+1. **Collect the candidates**: the open issues the PR's body and commits reference (`gh pr view <n> --json state,body,commits`) and, for an epic, the epic and its sub-issues (`meyden-gh issue sub list <epic>`).
+2. **Pick the finished ones.** An issue is finished when the user said so, or when its work is in the merged PR and its acceptance criteria are met. Judge the criteria by the work: an unticked checkbox alone is no reason to keep an issue open. Blocked or partly done tickets, and issues the PR only mentions, stay open.
+3. **Settle the verification.** When the only check runs after the merge, close once it is green. If it is red, or nothing was checked and the user did not call the work finished, leave the issues in `testing`.
+4. **Close them in one call**: `meyden-gh issue close <n...>` sets the `done` label and removes the old status label. Then remove the other workflow labels the closed issues still carry, such as `ready-for-agent` or the project's blocked label: `gh issue edit <n...> --remove-label "<label>"`. Type, priority and area labels stay.
+5. **Close the epic last**, the same way, once it has no open sub-issue.
+
+**Done when** every candidate is either closed without a leftover workflow label or named in your report with the reason it stays open.
 
 **Triage a CI failure.** A fixed sequence (runs → failed jobs → logs), so use the verb:
 

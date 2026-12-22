@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- Your order to merge a pull request now counts as sign-off for its issues when the work was verified (test suite, e2e or the agent's own check, before or after the merge). Saying that a ticket or epic is finished counts on its own. Green tests without either still close nothing.
+- New workflow "Close out finished work": on a sign-off the agent closes the finished issues without being asked, sets the `done` label, removes the old status label, `ready-for-agent` and blocked labels, closes the epic once it has no open sub-issue, and names every issue it left open with the reason.
+
 ## 1.1.2
 
 - `meyden-gh issue status` takes several issue numbers (`issue status 20 21 22 done`) and reads all of them before writing to any, so a wrong number stops the call with nothing changed.

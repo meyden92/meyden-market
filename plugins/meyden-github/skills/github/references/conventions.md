@@ -14,15 +14,17 @@ Boards are organised into columns by label. An issue whose label says `Todo` whi
 
 **Exception:** a project with no status labels at all. Don't create them; say which stage you'd have set and move on. Adding a label is a project-wide change that reshapes everyone's board.
 
-## 2. Never close without user confirmation
+## 2. Closing follows the user's sign-off
 
-**Rule:** green tests, a clean deploy, and a commit saying "manually verified" are all insufficient. Wait for the user to confirm.
+**Rule:** close when the user calls the work finished, or tells you to merge it and it was verified green. Then close without being asked. Green tests, a clean deploy, or a commit saying "manually verified" are no sign-off by themselves.
 
 The failure this prevents is specific: an issue was closed on the strength of passing tests and a correct image SHA, and the user immediately found a real behavioural inconsistency in the UI that no test covered. Automated tests verify what someone thought to assert. User-visible inconsistency is exactly the class they miss.
 
 **How to handle "tests pass, it's deployed":** don't offer three options. Say what was verified and ask them to check the specific thing in the UI. Then wait.
 
-**Exception:** the user has already confirmed, in this session, for this issue. Their "passt" is the gate, not a particular phrasing.
+**Why a merge order counts:** the rule once asked for a separate confirmation per issue. Users who had ordered the merge of tested work then had to ask for the closing as well, every time, and finished issues sat in the Testing column. Whoever orders the merge of verified work has accepted it. The meaning is the gate, not a particular phrasing: "passt" counts too.
+
+**If a defect turns up after closing:** reopen the issue and set it back to `doing`.
 
 ## 3. Closing keywords in PR bodies
 
