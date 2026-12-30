@@ -1,11 +1,11 @@
 ---
 name: react-three-fiber
-description: "Building three.js scenes from React with React Three Fiber and drei: renderer setup, the scene graph as JSX, frame-loop, state and loading hooks, pointer events, and adaptive performance, on WebGL or with WebGPU and TSL. Use when writing React components that render three.js."
+description: "React components that render three.js: React Three Fiber, drei, useFrame, Canvas, useGLTF. Use when a React or Next.js project shows 3D content."
 ---
 
 # Three.js React Three Fiber
 
-Targets three.js r187. Examples use WebGLRenderer; the WebGPU and TSL section uses WebGPURenderer.
+Targets three.js r188. Examples use WebGLRenderer; the WebGPU and TSL section uses WebGPURenderer.
 
 ## Quick Start
 
@@ -455,7 +455,7 @@ Fiber applies its color defaults to a factory's renderer too: ACESFilmicToneMapp
 
 Checked by rendering under WebGPURenderer on its WebGPU backend and with `forceWebGL: true` (fiber 9.8.2, drei 10.7.9). Working on both backends: the scene graph, hooks, events (the raycaster tests CPU geometry, so `positionNode` displacement is invisible to it), `useGLTF` (loaded materials convert to node materials), `useTexture`, `Preload`, `Center`, `Bounds`, `Instances`, `Detailed`, `OrbitControls`, `CameraControls`, `Html` without `occlude="blending"`, and `Environment` with `preset`, `map` or `.hdr` files; `useProgress`, `AdaptiveDpr` and `PerformanceMonitor` call no renderer API (read in their source).
 
-Not WebGPU-safe: `Text` draws one untextured quad instead of glyphs (troika injects its SDF shader through `onBeforeCompile`), `ContactShadows` (an `onBeforeCompile` depth material and blur `ShaderMaterial`s, which three reports as not compatible), `Html` with `occlude="blending"`, `Environment` with `ground` or with `.jpg`/`.webp` gainmap `files` (both draw through ShaderMaterials; read in the source), and `Environment` with children, which bakes through a cube camera that gives reflections on the WebGPU backend but leaves them black on the WebGL 2 fallback, with no error. TSL material slots (`colorNode`, `positionNode`) behave exactly as in `shaders` — write `Fn` code, not GLSL.
+Not WebGPU-safe: `Text` draws one untextured quad instead of glyphs (troika injects its SDF shader through `onBeforeCompile`), `ContactShadows` (an `onBeforeCompile` depth material and blur `ShaderMaterial`s, which three reports as not compatible), `Html` with `occlude="blending"`, `Environment` with `ground` or with `.jpg`/`.webp` gainmap `files` (both draw through ShaderMaterials; read in the source), and `Environment` with children, which bakes through a cube camera that gives reflections on the WebGPU backend but leaves them black on the WebGL 2 fallback, with no error. TSL material slots (`colorNode`, `positionNode`) behave as in the `materials` skill: write `Fn` code, not GLSL.
 
 ## Common Mistakes
 
@@ -477,12 +477,3 @@ Not WebGPU-safe: `Text` draws one untextured quad instead of glyphs (troika inje
 - `gl={new THREE.WebGPURenderer()}` → `gl={async (props) => { const renderer = new THREE.WebGPURenderer(props); await renderer.init(); return renderer; }}`: a renderer built without fiber's canvas draws into a canvas of its own that is never shown, and its render() throws until init() resolves, while the factory gets the Canvas's canvas and fiber renders only after it resolves.
 - `new OrbitControls(camera, renderer.domElement)` → `<OrbitControls makeDefault />`: the drei component wires per-frame updates, invalidation and disposal; the raw class stalls with damping on and never invalidates a demand loop.
 - `<Environment><Lightformer /></Environment>` → `<Environment files="env.hdr" />`: under WebGPURenderer the children form bakes through a cube camera whose reflections come out black on the WebGL 2 fallback backend with no error, while `.hdr` files and presets only assign a texture and work on both backends.
-
-## See Also
-
-- `fundamentals` - the renderer, scene and camera concepts the Canvas manages for you
-- `loaders` - loader configuration, compression and disposal in depth
-- `interaction` - raycasting and controls beyond fiber's pointer events
-- `shaders` - TSL node materials and slots used inside fiber elements
-- `performance` - profiling and optimization beyond fiber's adaptive tools
-- `asset-pipeline` - gltfjsx components, and compressing models before useGLTF loads them

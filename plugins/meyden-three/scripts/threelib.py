@@ -3,7 +3,7 @@ import json
 import os
 import re
 
-SKILLS_TARGET = 187
+SKILLS_TARGET = 188
 SOURCE_EXT = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".html", ".vue", ".svelte", ".astro", ".glsl", ".vert", ".frag")
 SKIP_DIRS = {"node_modules", ".git", "dist", "build", ".next", ".nuxt", ".output", "coverage", ".vite", ".turbo", "out"}
 THREE_HINT = re.compile(r"""from\s+["'](three|@react-three/)|import\(["']three|\bTHREE\.|["']three["']\s*:|three@\d""")
@@ -71,12 +71,18 @@ def load_rules():
     rules = read_json(os.path.join(here, "rules.json")) or []
     for rule in rules:
         rule["regex"] = re.compile(rule["pattern"])
+        rule["file_regex"] = re.compile(rule["file"]) if "file" in rule else None
     return rules
 
 
-def scan(text, rules, release):
-    """Findings as (line, rule) for every rule that applies at `release` (None = current)."""
+def scan(text, rules, release, whole=None):
+    """Findings as (line, rule) for every rule that applies at `release` (None = current).
+
+    `whole` is the full file when `text` is only a part of it; a rule with "file" needs a match there.
+    """
     findings = []
+    whole = text if whole is None else whole
+    rules = [rule for rule in rules if rule["file_regex"] is None or rule["file_regex"].search(whole)]
     for number, line in enumerate(text.splitlines(), 1):
         for rule in rules:
             if release is not None and release < rule["since"]:

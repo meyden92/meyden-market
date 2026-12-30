@@ -2,13 +2,15 @@
 """Find outdated three.js API in source files.
 
   three-check [path ...]   scan files or directories (default: the current directory)
-  three-check --hook       PostToolUse hook: scan the text Claude just wrote
+  three-check --hook       PostToolUse hook: scan what Claude just wrote through Write, Edit or Bash
 
 Rules are gated by the three release the project has installed. Exit 1 when the scan finds something.
 """
 import json
 import os
+import re
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import threelib  # noqa: E402
@@ -19,12 +21,64 @@ def project_release(path, text=""):
     return threelib.release_of(threelib.installed(start, "three")) or threelib.html_release(text)
 
 
+FRESH_SECONDS = 120
+_SOURCE_PATH = re.compile(r"[\w@~./+\[\]()-]+(?:%s)\b" % "|".join(re.escape(ext) for ext in threelib.SOURCE_EXT))
+_CD = re.compile(r"(?:^|[;&|(\n])\s*cd\s+(?:\"([^\"]+)\"|'([^']+)'|([^\s;&|)]+))")
+
+
+def files_written_by(command, cwd):
+    """Source files the shell command names that changed within the last FRESH_SECONDS."""
+    bases = [cwd]
+    for groups in _CD.findall(command):
+        target = os.path.expanduser(next(part for part in groups if part))
+        bases.append(os.path.normpath(os.path.join(bases[-1], target)))
+    found = []
+    for name in dict.fromkeys(_SOURCE_PATH.findall(command)):
+        for base in bases:
+            path = os.path.normpath(os.path.join(base, os.path.expanduser(name)))
+            if os.path.isfile(path) and time.time() - os.path.getmtime(path) < FRESH_SECONDS:
+                found.append(path)
+                break
+    return found
+
+
+def report(path, findings, release):
+    lines = list(dict.fromkeys("- " + rule["fix"] for _, rule in findings))
+    target = "r%d" % release if release else "the current release"
+    return "three-check: the text just written to %s uses API that is outdated for three %s. Fix it now:\n%s" % (
+        os.path.basename(path), target, "\n".join(lines))
+
+
+def bash_hook(command, cwd):
+    """Report a rule only when it matches both the command and the file, so text the command did not write stays quiet."""
+    messages, rules = [], None
+    for path in files_written_by(command, cwd):
+        whole = threelib.read_text(path)
+        if not threelib.THREE_HINT.search(whole):
+            continue
+        rules = rules or threelib.load_rules()
+        release = project_release(path, whole)
+        in_command = {rule["id"] for _, rule in threelib.scan(command, rules, release, whole)}
+        findings = [item for item in threelib.scan(whole, rules, release) if item[1]["id"] in in_command]
+        if findings:
+            messages.append(report(path, findings, release))
+    return messages
+
+
+def emit(messages):
+    if messages:
+        json.dump({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": "\n\n".join(messages)}}, sys.stdout)
+    return 0
+
+
 def hook():
     try:
         payload = json.load(sys.stdin)
     except ValueError:
         return 0
     tool_input = payload.get("tool_input") or {}
+    if payload.get("tool_name") == "Bash":
+        return emit(bash_hook(tool_input.get("command") or "", payload.get("cwd") or os.getcwd()))
     path = tool_input.get("file_path") or ""
     if not path.endswith(threelib.SOURCE_EXT):
         return 0
@@ -37,18 +91,8 @@ def hook():
     if not threelib.THREE_HINT.search(whole) and not threelib.THREE_HINT.search(text):
         return 0
     release = project_release(path, whole)
-    seen, lines = set(), []
-    for _, rule in threelib.scan(text, threelib.load_rules(), release):
-        if rule["id"] not in seen:
-            seen.add(rule["id"])
-            lines.append("- " + rule["fix"])
-    if not lines:
-        return 0
-    target = "r%d" % release if release else "the current release"
-    message = "three-check: the text just written to %s uses API that is outdated for three %s. Fix it now:\n%s" % (
-        os.path.basename(path), target, "\n".join(lines))
-    json.dump({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": message}}, sys.stdout)
-    return 0
+    findings = threelib.scan(text, threelib.load_rules(), release, whole or text)
+    return emit([report(path, findings, release)] if findings else [])
 
 
 def main(argv):

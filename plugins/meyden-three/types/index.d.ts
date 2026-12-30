@@ -13,6 +13,7 @@ export type Sample = {
   width: number | null
   height: number | null
   pixelRatio: number | null
+  budget?: { frameMs?: number; calls?: number; triangles?: number }
 }
 
 export type Stats = {

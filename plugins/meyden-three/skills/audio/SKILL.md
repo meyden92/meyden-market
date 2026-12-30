@@ -1,6 +1,6 @@
 ---
 name: audio
-description: "Sound in three.js scenes: the AudioListener, global and positional audio, distance falloff and directional cones, loading and reusing buffers, autoplay unlocking, audio-reactive visuals with AudioAnalyser, and drei's PositionalAudio for React Three Fiber. Use when a 3D scene needs sound effects, ambience, music, 3D spatial audio, or visuals that react to music."
+description: "Sound in three.js scenes: effects, ambience, music, 3D positional audio, visuals that react to music. Use when a 3D scene needs sound, when it stays silent until a click, or when sound should fade with distance."
 ---
 
 # Audio
@@ -58,6 +58,8 @@ A scene that should have sound from the start needs an explicit "Start" or "Enab
 - `PositionalAudioHelper` from `three/addons/helpers/PositionalAudioHelper.js` draws the cone while tuning.
 - Positional sources are mono in effect: a stereo file is panned as a whole, so export effects as mono.
 - The listener's position and orientation come from the camera's world matrix. A camera that is never rendered or never added to the scene gives no updates.
+- For large distances, add what `PositionalAudio` leaves out: a delay of distance / 343 s, and a low-pass filter that closes with distance (reported by another project).
+- Check the mix by rendering it through an `OfflineAudioContext` and reading the levels, because you cannot hear it.
 
 ## One-shots and many sources
 

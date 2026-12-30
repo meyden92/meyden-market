@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.1.0] - 2026-12-30
+
+### Changed
+
+- **21 skills became 11.** With many plugins installed Claude Code cuts the descriptions of rarely used skills, and those were never loaded. The names below are gone; their content is in the `references/` of the new skill:
+  - `scene`: fundamentals, geometry, lighting, interaction
+  - `assets`: loaders, textures, asset-pipeline, asset-generation
+  - `materials`: materials, shaders, postprocessing
+  - `motion`: animation, physics
+  - `visual-qa`: visual-qa, debugging
+- Descriptions are shorter and start with the words that should trigger them.
+- `build` requires the topic skills before the first write to 3D code and a line naming the ones loaded.
+- Skills and lint rules target three.js r188. `LightProbe` has no effect any more, and the WebGL passes for ambient occlusion, reflections and TAA are removed.
+- Shared TSL uniforms go into `renderGroup`; `shader-artist` no longer turns every tunable into a uniform.
+- `three-check` also reports what a Bash command wrote. Before, it saw only Write and Edit.
+- The budget of `visual-qa` and the `/three-stats` pane comes from the project; the old fixed values are the fallback.
+- `visual-critic` accepts reference photographs and compares two pictures blind.
+
+### Added
+
+- References from a large WebGPU game: `temporal-upscaling`, `realistic-surfaces`, `lighting-at-scale`, `texture-streaming`, `character-control`, `frame-cost`, `stutter`, `measuring`, `r188-internals`, `webgpu-only-failures`, `capture-and-compare`, `art-direction`, `open-world`, `vegetation`, `real-world-data`, `sky-water-terrain`.
+- `probe.js` exports `compare`, `countTextures` and `probeMaterial`.
+- Ten lint rules, eight for r188 and two for silent WebGPU failures. A rule can be limited to files that match an expression (`file`).
+
 ## 1.0.2
 
 - Plugin paths in skills and agents are in double quotes, in `!` lines, commands and `allowed-tools` alike. A plugin synced from claude.ai lives under `~/Library/Application Support/…`, and an unquoted path split at that space.

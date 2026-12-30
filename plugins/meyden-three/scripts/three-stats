@@ -29,6 +29,7 @@ SNIPPET = """// dev only: report frame stats to `three-stats`
 if (import.meta.env?.DEV ?? true) {
   import(/* @vite-ignore */ "%s/probe.js").then((probe) => probe.attach(renderer)).catch(() => {});
 }
+// the project's own limits: probe.attach(renderer, { budget: { frameMs: 33, calls: 2000, triangles: 5e6 } })
 // React Three Fiber: <Canvas onCreated={({ gl }) => { /* the lines above, with gl in place of renderer */ }}>""" % BASE
 
 state = {"sample": None, "received": 0.0, "started": time.time()}
