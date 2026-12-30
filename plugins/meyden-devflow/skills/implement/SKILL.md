@@ -17,7 +17,7 @@ When the user passes a ticket reference, fetch it (and its spec, if any) from th
 
 Every implementer (you, or a subagent you start) builds the same way:
 
-- Call the Skill tool with "meyden-devflow:tdd" where possible, at pre-agreed seams.
+- Before you change behaviour, call the Skill tool with "meyden-devflow:tdd".
 - Run typechecking regularly, single test files regularly, and the full test suite once at the end; in an epic run the full suite runs after integration instead.
 - Keep the RED and GREEN output of each test cycle: it is the evidence the review reads.
 - Commit to the branch checked out where you build.
@@ -32,14 +32,15 @@ Before any other step of an epic run, read [epic.md](epic.md) and follow it: it 
 
 ## Sign-off
 
-An epic run that opened its pull request, or a single ticket built on a branch of its own, ends with one question to the user. Before it, list in a few lines what to try out, plus the rulings and blocked tickets that deserve a look. The question names every action it covers, for example: "Merge PR #57 into main, close the finished tickets and epic #40, and delete the epic branch and its worktree?"
+An epic run that opened its pull request, or a single ticket built on a branch of its own, ends with one question to the user. Before it, list in a few lines what to try out, plus the rulings and blocked tickets that deserve a look, and the exact `CLAUDE.md` lines of any learning that is due. The question names every action it covers, for example: "Merge PR #57 into main, close the finished tickets and epic #40, and delete the epic branch and its worktree?"
 
 A yes, an order to merge, or the word that the work is finished is the sign-off, and all of this follows from it without another question:
 
-1. **Checks.** Wait for the pull request's checks in a background command. Fix a red one on the branch, push and wait again; after three red rounds report instead of merging.
-2. **Merge** the pull request through `meyden-github:github`, with the merge method the repository uses: `meyden-gh pr merge <n> --method <method>`. Without `--keep-branch` it deletes the branch on GitHub, which is right for a finished epic; pass the flag while a ticket is blocked.
-3. **Close the issues** by its **Close out finished work** workflow. After an epic run the ledger says which tickets are finished: those with a `complete` line. A `blocked` ticket stays open, and so does its epic.
-4. **Clean up,** unless a ticket is blocked: then the epic's branch and worktree stay. Leave the worktree (ExitWorktree with `keep`) and `git worktree remove` it. Delete the local branch with `git branch -D` once its tip equals the merged pull request's `headRefOid`. A worktree the session was started in stays; name it in the report. When git refuses, or the two commits differ, report what is there instead of forcing it.
+1. **Learnings,** when the question named any. Commit the accepted lines to `CLAUDE.md` (`AGENTS.md` where the repository has only that) on the epic branch, push, and remove their facts from `learnings.md`. A line the user refuses becomes `declined <date>` there.
+2. **Checks.** Wait for the pull request's checks in a background command. Fix a red one on the branch, push and wait again; after three red rounds report instead of merging.
+3. **Merge** the pull request through `meyden-github:github`, with the merge method the repository uses: `meyden-gh pr merge <n> --method <method>`. Without `--keep-branch` it deletes the branch on GitHub, which is right for a finished epic; pass the flag while a ticket is blocked.
+4. **Close the issues** by its **Close out finished work** workflow. After an epic run the ledger says which tickets are finished: those with a `complete` line. A `blocked` ticket stays open, and so does its epic.
+5. **Clean up,** unless a ticket is blocked: then the epic's branch and worktree stay. Leave the worktree (ExitWorktree with `keep`) and `git worktree remove` it. Delete the local branch with `git branch -D` once its tip equals the merged pull request's `headRefOid`. A worktree the session was started in stays; name it in the report. When git refuses, or the two commits differ, report what is there instead of forcing it.
 
 **Done when** the pull request is merged, and every issue, branch and worktree of the work is closed or gone, or named in your report with the reason it stays.
 

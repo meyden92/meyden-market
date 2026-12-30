@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.6.0
+
+- `implement` remembers across epics what its runs had to find out about the environment: setup commands, resources only one test run can use, workarounds, wrong assumptions. The list is `.git/meyden-devflow/learnings.md`; it is not tracked by git and no session loads it. A fact found in three epics, or assumed wrongly in two, is proposed as one line for `CLAUDE.md` in the closing question, three at most per run. Refused lines are not proposed again, and facts seen only once are dropped after three months.
+- Implementers get the exploration notes an epic run writes. Before, the notes were written and no prompt pointed to them. Each note names the commit it was read at.
+
+## 1.5.1
+
+- From mattpocock/skills (December 2026):
+  - `wizard`: when a saved `.env` value can't be decoded (double quotes around `$`, `\` or `"`), Enter asks again. Before, it overwrote the value with an empty one (#1504). Wizards generated earlier keep the bug until they are regenerated.
+  - `implement`: calls `tdd` before every behaviour change, not only "where possible" (#1654).
+  - `domain-modeling`: a generic noun that would mean two things in one context gets the name of the concept that owns it, "Message Action" instead of "Action" (#1642).
+  - `setup` offers the multi-context layout when the repo has several bounded contexts, no longer on monorepo signals (#1550, #1551).
+  - `improve-codebase-architecture`: the report runs Mermaid without `securityLevel: "loose"` (#1652).
+
 ## 1.5.0
 
 - `implement` builds an epic's independent tickets at the same time, up to four, or `parallel: <n>` from the project rules. Before, it built one ticket after the other even when none waited for another.

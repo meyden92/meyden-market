@@ -16,6 +16,10 @@ prompt: |
   verbatim.
   [ONE LINE ON WHERE THIS TICKET FITS; ANY RULING OR INTERFACE THE TICKET CANNOT KNOW]
 
+  Exploration notes to read before the code:
+  [NOTES]
+  Each describes the code at the commit it names. Where the code has moved on, the code counts.
+
   Built at the same time by others:
   [NEIGHBOURS]
   Keep your changes to code they also touch small and local, so both merge. Where a neighbour
@@ -49,13 +53,15 @@ prompt: |
   Write your full report to [W]/ticket-[T]-report.md: what you built, files changed, the RED
   and GREEN evidence (command, relevant output) for each test cycle, the result of the last
   test run, each acceptance criterion and Review Focus item the ticket owns with the test that proves
-  it, and any concern.
+  it, any concern, and any friction: what about the environment cost you a retry, a workaround
+  or a wrong assumption, with the fact that would have prevented it.
 
   Then reply with no more than 15 lines:
   - Status: DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED
   - Commits (short sha and subject)
   - One line of test result, e.g. "14/14 passing, output clean"
   - Concerns, if any; for NEEDS_CONTEXT or BLOCKED, exactly what you need
+  - Friction, one line each, if any
 
   When you are resumed with review findings: check each finding against the code before you
   act on it. Fix what is right, one finding at a time, re-running the tests that cover the
