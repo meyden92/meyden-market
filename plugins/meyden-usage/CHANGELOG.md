@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+- Every Skill call is drawn as a bordered card with the skill's name, who loaded it and its size.
+  Skills inside a folded run of calls are named below its count line.
+- A skill loaded by or preloaded into a subagent adds a line to the main transcript.
+- New `/usage-skills` command: a pane with every skill the session and its subagents loaded, and the
+  Skill calls that failed.
+- Plugin option `show_skills` switches the cards and transcript lines off. On by default.
+
 ## 1.1.0
 
 - Plugin options `show_limits`, `show_context`, `show_turn` and `show_session` switch the band's parts on and off. All default to on.

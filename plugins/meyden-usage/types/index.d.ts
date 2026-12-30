@@ -38,8 +38,22 @@ export type ContextPane = {
   isLoading: boolean
 }
 
+// One skill the session or a subagent loaded, or asked for in vain
+export type SkillLoad = {
+  // The Skill call's tool_use_id; none for a typed or preloaded skill
+  id?: string
+  skill: string
+  at: number
+  trigger: 'claude' | 'typed' | 'preload'
+  // The subagent it was loaded in; none for the main conversation
+  agent?: string
+  // Length of the text Claude read
+  chars?: number
+  isFailed: boolean
+}
+
 declare module 'claude-code' {
   interface PluginState {
-    'meyden-usage': { demo: Demo; stats: Stats; contextPane: ContextPane }
+    'meyden-usage': { demo: Demo; stats: Stats; contextPane: ContextPane; skillLoads: SkillLoad[] }
   }
 }

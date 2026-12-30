@@ -37,7 +37,7 @@ test('/usage-demo is registered in non-interactive sessions', async ($, on) => {
   on('session.start', () => ({ cwd: '/work' }))
   on('command.register', ($, e) => (registered.push(e.name), { value: { command: e.name } }))
   await $.session.start({ surface: 'desktop', isInteractive: false, cwd: '/work' })
-  expect(registered).toEqual(['usage-context', 'usage-demo'])
+  expect(registered).toEqual(['usage-context', 'usage-skills', 'usage-demo'])
 })
 
 for (const surface of ['terminal', 'desktop'] as const) {

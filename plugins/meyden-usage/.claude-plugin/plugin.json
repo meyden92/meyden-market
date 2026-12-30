@@ -1,8 +1,8 @@
 {
   "name": "meyden-usage",
   "displayName": "Meyden Usage",
-  "version": "1.1.0",
-  "description": "Shows plan rate limits (5h, 7d), context fill, model and session age in a band above the prompt, plus a /usage-demo pane that tries out what mods can do",
+  "version": "1.2.0",
+  "description": "Shows plan rate limits (5h, 7d), context fill, model and session age in a band above the prompt, marks every skill Claude or a subagent loads, plus a /usage-demo pane that tries out what mods can do",
   "author": {
     "name": "meyden92",
     "email": "5308174+meyden92@users.noreply.github.com"
@@ -14,6 +14,7 @@
     "usage",
     "rate-limit",
     "cost",
+    "skills",
     "mod"
   ],
   "types": "./types/index.d.ts",
@@ -43,6 +44,12 @@
       "type": "boolean",
       "title": "Show session",
       "description": "Model, effort, session age and cost.",
+      "default": true
+    },
+    "show_skills": {
+      "type": "boolean",
+      "title": "Mark loaded skills",
+      "description": "A colored card for each Skill call, and a transcript line for each skill a subagent loads.",
       "default": true
     }
   }

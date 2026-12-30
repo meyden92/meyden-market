@@ -1,6 +1,6 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, ModelUsage, Register, SessionPromptCache, SessionRateLimit, Timer } from 'claude-code'
-import type { ContextPane, Demo, Stats } from '../types'
+import type { ContextPane, Demo, SkillLoad, Stats } from '../types'
 
 const TICK_MS = 30_000
 
@@ -115,6 +115,60 @@ async function loadContextPane($: EngineInterface) {
   await update($, contextPane, () => ({ breakdown, isLoading: false }))
 }
 
+// /usage-skills: every skill the session and its subagents loaded, newest first
+const SKILLS_PANE = 'meyden-usage-skills'
+const SKILL_COLOR = '#a855f7'
+const MAX_LOADS = 200
+const skillLoads = atom({ plugin: 'meyden-usage', key: 'skillLoads' } as const, [] as SkillLoad[])
+
+// Skill calls and typed /commands whose text has not been expanded yet. skill.prompt names
+// neither its caller nor its cause, so it is matched to these by skill name
+type SkillCall = { id: string; skill: string; agentId?: string }
+const pendingCalls: SkillCall[] = []
+const typedCommands: string[] = []
+
+// A plugin's skill may be named with or without its plugin prefix
+export const isSameSkill = (a: string, b: string) => a === b || a.endsWith(`:${b}`) || b.endsWith(`:${a}`)
+
+const take = <T,>(list: T[], matches: (item: T) => boolean) => {
+  const index = list.findIndex(matches)
+  return index === -1 ? undefined : list.splice(index, 1)[0]
+}
+
+// About four characters per token
+export const skillDetail = (load: SkillLoad) => {
+  const cause = load.isFailed
+    ? `not loaded, asked for by ${load.agent ?? 'Claude'}`
+    : load.trigger === 'typed'
+      ? 'typed as a command'
+      : load.trigger === 'preload'
+        ? `preloaded into ${load.agent}`
+        : `loaded by ${load.agent ?? 'Claude'}`
+  return load.chars === undefined ? cause : `${cause} · ~${formatTokens(Math.round(load.chars / 4))} tokens`
+}
+
+export const formatClock = (at: number) => {
+  const date = new Date(at)
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+}
+
+const agentLabel = (agent: { type: string; description: string } | undefined) =>
+  agent === undefined ? 'a subagent' : `${agent.type} "${agent.description}"`
+
+async function recordSkill($: EngineInterface, load: Omit<SkillLoad, 'at' | 'agent'>, agentId: string | undefined, isLogged: boolean) {
+  let agent: string | undefined
+  if (agentId !== undefined) agent = agentLabel((await $.agent.list()).find(a => a.id === agentId))
+  else if (load.trigger === 'preload') {
+    // The event does not say which subagent; with one running there is no doubt
+    const running = (await $.agent.list()).filter(a => a.status === 'running')
+    agent = agentLabel(running.length === 1 ? running[0] : undefined)
+  }
+  const entry: SkillLoad = { ...load, at: await $.clock.now(), agent }
+  await update($, skillLoads, loads => [...loads, entry].slice(-MAX_LOADS))
+  // A subagent's own rows are out of sight in the main transcript
+  if (isLogged && agent !== undefined) $.ui.log(`◆ Skill ${entry.skill} · ${skillDetail(entry)}`)
+}
+
 // /usage-demo: a pane whose buttons try out what a mod can do
 const DEMO_PANE = 'meyden-usage-demo'
 const DEMO_TABS_PANE = 'meyden-usage-demo-tab'
@@ -220,6 +274,11 @@ export const register: Register = (on, options) => {
       immediate: true,
     })
     await $.command.register({
+      name: 'usage-skills',
+      description: 'Open a pane with the skills this session and its subagents loaded',
+      immediate: true,
+    })
+    await $.command.register({
       name: 'usage-demo',
       description: 'Open a pane that tries out what mods can do',
       immediate: true,
@@ -231,6 +290,54 @@ export const register: Register = (on, options) => {
     await $.ui.open({ id: CONTEXT_PANE, title: 'Context window', focus: true, closeOnEscape: true })
     await loadContextPane($)
     return {}
+  })
+
+  on('command.run', { command: 'usage-skills' }, async $ => {
+    await $.ui.open({ id: SKILLS_PANE, title: 'Skills loaded', focus: true, closeOnEscape: true })
+    return {}
+  })
+
+  on('command.run', ($, e, next) => {
+    typedCommands.push(e.command)
+    return next(e)
+  })
+
+  on('tool.call', { tool: 'Skill' }, async ($, e, next) => {
+    const call: SkillCall = { id: e.tool_use_id, skill: e.skill, agentId: e.agentId }
+    pendingCalls.push(call)
+    let isPending = false
+    let ran
+    try {
+      ran = await next(e)
+    } finally {
+      isPending = take(pendingCalls, c => c === call) !== undefined
+    }
+    // Still pending: no text was expanded, as for an unknown or refused skill
+    if (isPending) {
+      const isFailed = ran.deny !== undefined || ran.isError === true
+      await recordSkill($, { id: call.id, skill: call.skill, trigger: 'claude', isFailed }, call.agentId, shows('show_skills'))
+    }
+    return ran
+  })
+
+  // Raised for a Skill call, a typed /skill and a subagent's preloaded skills alike
+  on('skill.prompt', async ($, e, next) => {
+    const call = take(pendingCalls, c => isSameSkill(c.skill, e.skill))
+    const isTyped = call === undefined && take(typedCommands, c => isSameSkill(c, e.skill)) !== undefined
+    const expanded = await next(e)
+    await recordSkill(
+      $,
+      {
+        id: call?.id,
+        skill: e.skill,
+        trigger: call ? 'claude' : isTyped ? 'typed' : 'preload',
+        chars: expanded.text.length,
+        isFailed: false,
+      },
+      call?.agentId,
+      shows('show_skills'),
+    )
+    return expanded
   })
 
   // The effort the main loop asks for; the status line does not carry it
@@ -293,12 +400,51 @@ export const register: Register = (on, options) => {
   })
 
   on('ui.render', { component: 'ToolUse' }, async ($, e, next) => {
-    if (!(await read($, demo)).tagTools) return next(e)
     const { Box, Text } = $.ui.resolve(e)
+    const { props } = e
+    let row = await next(e)
+    if (props.tool === 'Skill' && shows('show_skills')) {
+      const load = (await read($, skillLoads)).find(l => l.id === props.tool_use_id)
+      const hasFailed = props.isErrored || props.isInterrupted
+      const color = hasFailed ? RED : SKILL_COLOR
+      row = (
+        <Box flexDirection="column" borderStyle="round" borderColor={color} paddingX={1}>
+          <Box flexDirection="row" columnGap={1}>
+            <Text color={color} weight="bold">
+              ◆ SKILL
+            </Text>
+            <Text weight="bold">{load?.skill ?? (props.input as { skill: string }).skill}</Text>
+            {props.isRunning && !load ? <Text dimColor>loading…</Text> : load && <Text dimColor>{`· ${skillDetail(load)}`}</Text>}
+          </Box>
+          {(hasFailed || props.isExpanded) && row}
+        </Box>
+      )
+    }
+    if (!(await read($, demo)).tagTools) return row
     return (
       <Box flexDirection="row" columnGap={1}>
         <Text color={AMBER}>[demo]</Text>
+        {row}
+      </Box>
+    )
+  })
+
+  // A folded run of calls draws one count line, which would hide the skills in it
+  on('ui.render', { component: 'ToolGroup' }, async ($, e, next) => {
+    const calls = e.props.calls.filter(call => call.tool === 'Skill')
+    if (calls.length === 0 || e.props.isExpanded || !shows('show_skills')) return next(e)
+    const { Box, Text } = $.ui.resolve(e)
+    return (
+      <Box flexDirection="column">
         {await next(e)}
+        {calls.map(call => (
+          <Box flexDirection="row" columnGap={1}>
+            <Text color={call.isErrored ? RED : SKILL_COLOR} weight="bold">
+              ◆ SKILL
+            </Text>
+            <Text weight="bold">{(call.input as { skill: string }).skill}</Text>
+          </Box>
+        ))}
       </Box>
     )
   })
@@ -339,6 +485,24 @@ export const register: Register = (on, options) => {
             })}
           </Box>
           {refresh}
+        </Box>
+      )
+    }
+    if (e.requestId === SKILLS_PANE) {
+      const loads = await read($, skillLoads)
+      const { Box, Text } = $.ui.resolve(e)
+      if (loads.length === 0) return <Text dimColor>No skill loaded yet.</Text>
+      return (
+        <Box flexDirection="column">
+          {[...loads].reverse().map(load => (
+            <Box flexDirection="row" flexWrap="wrap" columnGap={1}>
+              <Text dimColor>{formatClock(load.at)}</Text>
+              <Text color={load.isFailed ? RED : SKILL_COLOR} weight="bold">
+                {load.skill}
+              </Text>
+              <Text dimColor>{skillDetail(load)}</Text>
+            </Box>
+          ))}
         </Box>
       )
     }
