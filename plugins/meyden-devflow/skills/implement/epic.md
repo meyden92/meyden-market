@@ -27,7 +27,7 @@ git rev-parse --path-format=absolute --git-common-dir    # → <git-dir>; W = <g
 
 Each Bash call starts with a fresh shell, so write the absolute path of `W` and every sha literally into each command that needs it.
 
-`W/ledger.md` is the record; `W/notes/` holds exploration notes; per ticket, `W/ticket-<t>-report.md` and its review packages.
+`W/ledger.md` is the record; `W/notes/` holds exploration notes, one file per topic, each starting with the commit it was read at; per ticket, `W/ticket-<t>-report.md` and its review packages.
 
 A **review package** is a diff written to a file for a reviewer, so it never passes through your context. It holds the commits the ticket landed since the last review, named one by one, because commits of other tickets lie between them: `{ git show --no-patch --oneline <sha…>; git show --stat --format=%h <sha…>; git show -U10 <sha…>; } > <file>`. A ticket's first review is `W/ticket-<t>-review-0.diff`, fix round `<r>` is `W/ticket-<t>-review-<r>.diff`.
 
@@ -49,6 +49,7 @@ Setup: <commands that make a fresh worktree ready to build and test>
 Exclusive: <port, database, container or device> — <the tests that use it>
 Preflight: #<a> ↔ #<b>: <what one produces, what the other consumes> — <ok | conflict>, <shared | worktree | serial>
 Ruling: <what you decided> — <why> — <what it costs if wrong>
+Friction: #<t>: <what cost a retry, a workaround or a wrong assumption> — <the fact that would have prevented it>
 Ticket #<t>: start (base <sha7>, <epic tree | slot <k>>, implementer <model>)
 Ticket #<t>: integrated (<sha7> …)
 Ticket #<t>: fix round <r>/5 (<x> addressed, <y> open)
@@ -62,6 +63,19 @@ Stopped: <reason>
 ```
 
 **The ledger is the frontier's source.** On GitHub a ticket counts as unblocked only once its blockers are closed, and this run leaves every issue open. Here an `integrated` line unblocks the tickets that wait for it, and a `complete` line settles the ticket. Read the edges from the tickets' `blocked_by` links (`meyden-gh graph <epic>` shows them) and the state from the ledger.
+
+## Learnings
+
+`<git-dir>/meyden-devflow/learnings.md` collects, across epics, what runs had to find out about the environment. Nothing loads it, and a run opens it only in step 7, so a fact found again counts as a second, independent sighting. One line per fact, one sighting per epic:
+
+```
+- <fact> — #40 2026-12-30 abc1234; #57 2027-01-12 def5678 wrong: <what the run assumed first>
+- <fact> — declined 2027-02-03
+```
+
+- **Record.** Take the run's `Setup:`, `Exclusive:` and `Friction:` lines. A fact goes in when it will hold for the next epic and neither `CLAUDE.md`, the project rules nor the README states it. Add the sighting to the line about the same thing, and correct that line's fact when this run proved it wrong; otherwise write a new line; leave a `declined` line as it is.
+- **Prune.** Remove facts the code has overtaken, facts `CLAUDE.md` states by now, and facts seen in one epic only, more than three months ago.
+- **Due** is a fact seen in three epics, or found `wrong` in two. Word each due fact as one line for `CLAUDE.md`, three at most per run, and put them to the user in the sign-off.
 
 ## Where a ticket is built
 
@@ -97,6 +111,7 @@ A ticket goes into the epic tree when it is `shared` with every ticket building 
 | `[REPO_DIR]` | the absolute path of the tree the ticket is built in: the epic tree or its slot |
 | `[BRANCH]` | the branch checked out there |
 | `[NEIGHBOURS]` | the tickets in progress beside it: number, title, the files or modules each one changes, and whether it builds in the same tree |
+| `[NOTES]` | the paths of the exploration notes that bear on the ticket, each with a few words on what it covers, or "none" |
 | `[LOCKS]` | each `Exclusive:` line with its lock command, or "none" |
 | `[W]` | the absolute workspace path |
 | `[GLOBAL_CONSTRAINTS]` | the spec's Global Constraints section, verbatim |
@@ -129,12 +144,12 @@ A ticket goes into the epic tree when it is `shared` with every ticket building 
 
    **Done when** the session builds on the epic branch and the ledger has its `Baseline:` line.
 
-4. **Preflight** (fresh ledger only). Read every open ticket's Interfaces and Verification, and the code far enough to know which files each one changes. Write one `Preflight:` line with its mode for every pair that shares a module or interface or can be in progress at the same time (tickets that all stand in the same mode to each other may share a line), one for every ticket whose own text disagrees with itself or with the Global Constraints, and the `Exclusive:` lines. An edge whose ticket uses nothing its blocker produces is a conflict: rule it away and start the ticket earlier. When the tickets need exploration (relevant code, external docs), run exploration subagents in parallel, writing their notes to `<W>/notes/`.
+4. **Preflight** (fresh ledger only). Read every open ticket's Interfaces and Verification, and the code far enough to know which files each one changes. Write one `Preflight:` line with its mode for every pair that shares a module or interface or can be in progress at the same time (tickets that all stand in the same mode to each other may share a line), one for every ticket whose own text disagrees with itself or with the Global Constraints, and the `Exclusive:` lines. An edge whose ticket uses nothing its blocker produces is a conflict: rule it away and start the ticket earlier. When the tickets need exploration (relevant code, external docs), run exploration subagents in parallel, writing their notes to `<W>/notes/`, and hand each implementer the ones that bear on its ticket.
    **Done when** every such pair has its mode and every conflict has a ruling.
 
 5. **Build the frontier.** Start every ready ticket that has a place, then react to each report as it comes. Several small tickets that make the same kind of edit may go to one implementer and one review as a batch when more tickets are ready than there are places, still with one commit and one line of each kind per ticket. For each ticket (or batch):
    1. **Implement.** Choose its tree, record BASE (`git rev-parse HEAD` there), pick the implementer's model from the table above, write the `start` line, and dispatch the implementer with the ticket number, the Global Constraints and any ruling or interface from an earlier ticket that the ticket text cannot know. It reads the ticket and the code as it stands now, builds test-first, commits and writes `<W>/ticket-<t>-report.md`. Keep its agent id: fix rounds 1–3 resume it.
-   2. **Handle the report.** `DONE` goes on to integration; any other status, see [fix-loop.md](fix-loop.md).
+   2. **Handle the report.** `DONE` goes on to integration; any other status, see [fix-loop.md](fix-loop.md). Friction it names, and any you hit yourself, becomes a `Friction:` line.
    3. **Integrate,** one ticket at a time. Treat the report as claims: confirm that the `Refs #<t>` commits are there and hold only this ticket's files.
       - From a slot: `git rebase epic/<epic>-<slug>` in the slot. A conflict goes back to the implementer, who knows what the change is for. Once the tests below pass, run `git merge --ff-only epic/<epic>-t<t>` in the epic tree. Git refuses when a ticket building there has changed the same file; integrate after that ticket's commit.
       - In the epic tree the commits are already on the branch.
@@ -148,7 +163,7 @@ A ticket goes into the epic tree when it is `shared` with every ticket building 
 6. **Final review.** Once every ticket is settled, run the full suite fresh. Call the Skill tool with "meyden-devflow:code-review" with the fixed point `origin/<base>` and the epic's issue number as the spec. Merge its findings with the ledger's `minor` and `parked` lines into one fix list, deciding which minors are worth fixing now (a ruling for each you drop), write it to `<W>/final-findings.md`, and dispatch the fix wave with the fix-wave prompt: one subagent per group of findings that touch the same code, each placed in a tree by the same modes as a ticket (a slot's branch is `epic/<epic>-fix<g>`) and integrated the same way. A handful of small findings is one group. Run the full suite again when all have landed, write their commits to `<W>/final-review-1.diff`, run one re-review with the final files, rule on what it leaves open, and write the `Final:` line. This is the run's only fix wave. Then remove the slots: `git worktree remove <path>` and `git branch -d <branch>` for each, except a blocked ticket's branch. Both commands refuse when work would be lost; look at what is there instead of forcing them.
    **Done when** every finding of the final review is fixed or carries a ruling, the full suite is green apart from tests red at baseline, the slots are gone, and the `Final:` line is written.
 
-7. **Pull request.** Push the branch and open a pull request to the base branch through `meyden-github:github`, following its PR template. After its last section add one more, headed in the project's language (`## Rulings` / `## Entscheidungen während der Umsetzung`), listing every `Ruling:` line of the ledger in order with what it costs if wrong, then the parked findings, the blocked tickets and any tests red at baseline. That section is the only place the decisions you took on the user's behalf reach them. Move the epic and every completed ticket to the testing status (`meyden-gh issue status <n> testing`; when the project has no label for that stage, skip it). Write `Finished: PR #<n>` and send a PushNotification: the PR number, how many tickets landed and how many rulings to read. Then ask for the sign-off as [SKILL.md](SKILL.md) describes; merging, closing and the last cleanup hang on that one answer. The epic tree stays until then, since the user iterates on review feedback there.
+7. **Pull request.** Push the branch and open a pull request to the base branch through `meyden-github:github`, following its PR template. After its last section add one more, headed in the project's language (`## Rulings` / `## Entscheidungen während der Umsetzung`), listing every `Ruling:` line of the ledger in order with what it costs if wrong, then the parked findings, the blocked tickets and any tests red at baseline. That section is the only place the decisions you took on the user's behalf reach them. Move the epic and every completed ticket to the testing status (`meyden-gh issue status <n> testing`; when the project has no label for that stage, skip it). Write `Finished: PR #<n>` and send a PushNotification: the PR number, how many tickets landed and how many rulings to read. Bring `learnings.md` up to date (see Learnings). Then ask for the sign-off as [SKILL.md](SKILL.md) describes; merging, closing and the last cleanup hang on that one answer. The epic tree stays until then, since the user iterates on review feedback there.
 
 When the run stops early (one of the four stop reasons, or no unblocked ticket left), write `Stopped: <reason>`, send a PushNotification that leads with what the user has to decide, and ask it.
 

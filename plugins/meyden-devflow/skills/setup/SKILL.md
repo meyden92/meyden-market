@@ -150,7 +150,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - `docs/adr/` and any `src/*/docs/adr/` directories
 - `docs/agents/`: does this skill's prior output already exist?
 - The project's check commands: typecheck, lint and test scripts in `package.json`, a `Makefile`, `pyproject.toml`, `Cargo.toml` or `go.mod`, and whether the test runner can run only the tests related to a set of files (`vitest related`, `jest --findRelatedTests`). Also `.claude/skill-context/meyden-devflow/checks.json`, if it already exists.
-- Monorepo signals: a `pnpm-workspace.yaml`, a `workspaces` field in `package.json`, or a populated `packages/*` with its own `src/`. Present only in a genuinely large multi-package repo; their absence means single-context, which is almost every repo.
+- [Bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense. Almost every repo has just one.
 
 If no remote points at GitHub, stop and tell the user: these skills track work exclusively on
 GitHub Issues, so the repo needs a GitHub remote (or the user's explicit go-ahead to configure
@@ -172,7 +172,7 @@ Record it in `docs/agents/issue-tracker.md` from the seed template.
 the repo root. This fits almost every repo; write it without asking.
 
 Offer **multi-context** (a root `CONTEXT-MAP.md` pointing to per-context `CONTEXT.md` files)
-only when exploration found monorepo signals. Then confirm which layout they want.
+only when exploration found several bounded contexts. Then confirm which layout they want.
 
 **Section C: Checks.** The meyden-devflow mod runs the project's checks itself after Claude edits
 files and after every ticket of an epic run. Propose `.claude/skill-context/meyden-devflow/checks.json`

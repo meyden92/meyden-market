@@ -143,9 +143,9 @@ An existing repo with a free-form decision log converts well, and there is an in
    (see below) can keep the legacy log authoritative for topics not yet migrated.
 
 Number historical decisions chronologically if the order is known; numbers are identity, not
-priority. Monorepos with several distinct domains can use the multi-context layout — a root
+priority. Repos with several bounded contexts can use the multi-context layout — a root
 `CONTEXT-MAP.md` pointing at per-context `CONTEXT.md` files — which `setup` offers when it
-spots monorepo signals.
+finds more than one.
 
 ## Project-specific rules
 

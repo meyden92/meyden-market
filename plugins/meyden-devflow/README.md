@@ -86,6 +86,8 @@ Project rules may add to or override the defaults a skill sets; they never autho
 
 `implement` reads two settings from its rules: `parallel: <n>` sets how many tickets are in progress at once (default 4), and `worktree: always` or `worktree: never` answers its question at the start of an epic. Tickets that would get in each other's way in one folder get a temporary worktree each; `never` rules that out, so they run one after the other.
 
+What epic runs find out about the environment goes into `.git/meyden-devflow/learnings.md`, on your machine only and never loaded into a session. A fact found in three epics, or assumed wrongly in two, is proposed for `CLAUDE.md` in the run's closing question.
+
 ## Mod
 
 The plugin carries a hooks module (`hooks/register.tsx`) that runs inside Claude Code 2.1.287 or later.
