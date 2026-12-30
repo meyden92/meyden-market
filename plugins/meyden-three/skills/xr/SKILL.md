@@ -1,11 +1,11 @@
 ---
 name: xr
-description: "WebXR with three.js: VR and AR sessions, controllers and hands, teleport and locomotion, AR hit testing and anchors, and @react-three/xr for React Three Fiber. Use when a 3D scene should run in a headset (Quest, Vision Pro), as phone AR, or when adding VR or AR mode, controller input, hand tracking or room-scale interaction."
+description: "VR and AR in three.js through WebXR: headsets (Quest, Vision Pro), phone AR, controllers, hand tracking, teleport, hit testing. Use when a 3D scene should run in a headset or in the real room."
 ---
 
 # WebXR
 
-Targets three.js r187. Checked against `@react-three/xr` 6.6. WebXR needs HTTPS (localhost is exempt) and a user gesture to start a session.
+Targets three.js r188. Checked against `@react-three/xr` 6.6. WebXR needs HTTPS (localhost is exempt) and a user gesture to start a session.
 
 ## Vanilla three.js
 

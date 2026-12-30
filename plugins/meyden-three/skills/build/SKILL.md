@@ -1,6 +1,6 @@
 ---
 name: build
-description: "The entry point for any three.js or React Three Fiber work: reads the project's stack, picks the renderer, loads the topic skills the task needs, hands separable parts to the specialist agents, and ends with a visual check of the running scene. Use whenever the user asks to build, add to, change, fix, speed up or review anything 3D on the web (a scene, a model viewer, a game, a product configurator, a shader, particles, a WebGL or WebGPU effect, a 3D background), even when they do not say three.js."
+description: "Any three.js, React Three Fiber, WebGL or WebGPU work: building, changing, fixing, speeding up or reviewing a scene, game, model viewer, configurator, shader, particles or 3D background. Load it before reading or writing 3D code, even when the user does not say three.js. It names the other skills and agents the task needs."
 ---
 
 # Three.js work, start to finish
@@ -15,31 +15,26 @@ The session-start note from this plugin states the three release, React Three Fi
 - **Renderer**: keep the one the project uses. For a new project choose `WebGPURenderer` with TSL when the work centres on custom shading, compute or heavy post-processing, and `WebGLRenderer` when it depends on `ShaderMaterial`, `EffectComposer` passes or a library that needs them. State the choice and the reason in one line.
 - **Installed release below the skills' target**: check an API in `node_modules/three` before using it.
 
-## 2. Load what the task needs
+## 2. Load the topic skills
 
-Load every row that applies with the Skill tool before writing code for it. `fundamentals` applies to every new scene.
+Your knowledge of three.js is older than the installed release, and wrong API often fails silently: a black mesh, a warning, a slow frame. So load each skill whose row matches, with the Skill tool, **before the first write to 3D code**, and read the reference file it names for the task. Their names start with `meyden-three:`. When the task later moves into another row, load that skill then. After a compaction, load again what you still need.
 
 | The task involves | Skill |
 | :-- | :-- |
-| Scene, camera, renderer, resize, render loop | `fundamentals` |
-| Shapes, BufferGeometry, instancing, points, lines | `geometry` |
-| Material choice, PBR, transparency | `materials` |
-| Lights, shadows, environment maps | `lighting` |
-| Image textures, color spaces, render targets | `textures` |
-| Loading glTF, HDR and other files | `loaders` |
-| Compressing or validating models | `asset-pipeline` |
-| Clips, mixers, skeletal and morph animation | `animation` |
-| Custom shaders, TSL, node materials | `shaders` |
-| Bloom, depth of field, screen effects | `postprocessing` |
-| Picking, controls, dragging | `interaction` |
+| Camera, renderer, resize, lights, shadows, geometry, instancing, picking, controls | `scene` |
+| Models, textures, HDR files: load, compress, generate, stream | `assets` |
+| Material choice, GLSL or TSL, bloom and other screen effects | `materials` |
+| Smearing, ghosting or shimmer in motion | `materials` |
+| Clips, skeletons, walking, follow camera, collisions, physics | `motion` |
+| Terrain, forest, grass, water, sky, city, real places, open worlds | `world-generation` |
 | React components for the scene | `react-three-fiber` |
-| Collisions, rigid bodies, character movement | `physics` |
-| Terrain, biomes, scattering, large environments | `world-generation` |
-| Models that do not exist yet | `asset-generation` |
+| Low frame rate, stutter, long loads, growing memory | `performance` |
+| Something black, missing, flickering or wrong, also only under WebGPU | `visual-qa` |
+| The user finds it generic, cheap or unrealistic | `visual-qa` |
 | VR, AR, headsets | `xr` |
 | Sound in the scene | `audio` |
-| Low frame rate, memory growth, long loads | `performance` |
-| Something renders wrong or not at all | `debugging` |
+
+**Done when** you have written one line to the user naming the skills you loaded, or that the change touches no three.js API (a text, a game rule, a number).
 
 ## 3. Delegate when it pays
 
@@ -49,10 +44,10 @@ Do the task yourself unless it has parts that each need a lot of context you wou
 
 - Every object created at runtime has an owner that disposes its geometry, materials and textures.
 - Numbers that shape the look (camera, light intensities, colors, sizes) sit together at the top of the file or in one config object, so a later request to adjust them is a one-line edit.
-- The PostToolUse hook `three-check` reports outdated API in text you just wrote. Fix what it reports before continuing; `"${CLAUDE_PLUGIN_ROOT}/scripts/three-check" <dir>` scans a whole project.
+- The hook `three-check` reports outdated API in what you just wrote, through Write, Edit or Bash. Fix what it reports before continuing; `"${CLAUDE_PLUGIN_ROOT}/scripts/three-check" <dir>` scans a whole project.
 
 ## 5. Verify by looking
 
-Code that compiles is unverified. Load `visual-qa` and run its loop: start the page, capture frames, read the console, read the frame stats. Fix what it finds and repeat, at most three rounds. Dispatch `visual-critic` only for work the user will judge by eye (a hero scene, a look, an effect), once, on the final frames with the user's brief, instead of judging them yourself; fix its hard failures and report the rest.
+Code that compiles is unverified. Load `visual-qa` and run its loop: start the page, capture frames, read the console, read the frame stats. A project's own capture script does the capturing; the skill says what to look for. Fix what it finds and repeat, at most three rounds. Dispatch `visual-critic` only for work the user will judge by eye (a hero scene, a look, an effect), once, on the final frames with the user's brief, instead of judging them yourself; fix its hard failures and report the rest.
 
 **Done when** the scene runs with an empty error console, a frame was captured after the last edit and matches the request, and the report to the user says what was looked at and names anything that could not be checked.

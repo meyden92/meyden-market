@@ -96,3 +96,21 @@ test('does not poll while the pane is closed', async ($, on) => {
   await clock.advance(3000)
   expect(fetched).toBe(0)
 })
+
+test('takes the budget from the page', async ($, on) => {
+  const clock = mock.clock(on)
+  let sample: object = SAMPLE
+  on('command.register', () => ({ value: { command: 'three-stats' } }))
+  on('session.start', () => ({ cwd: '/work' }))
+  on('ui.panes', () => ({ value: [{ id: 'three-stats', title: '', isShown: true, isFocused: false, isPlaced: true }] }))
+  on('http.fetch', () => ({ value: { status: 200, ok: true, headers: {}, text: JSON.stringify({ live: true, sample }) } }))
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+  for (const [budget, color] of [[undefined, 'warning'], [{ calls: 2000 }, undefined]] as const) {
+    sample = { ...SAMPLE, budget }
+    await clock.advance(1000)
+    const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+    const calls = await ui.find({ type: 'Text', text: '312' })
+    expect(calls?.props.color).toBe(color)
+    await ui.unmount()
+  }
+})

@@ -4,8 +4,8 @@ import type { Sample, Stats } from '../types'
 
 const PANE = 'three-stats'
 const LATEST = 'http://127.0.0.1:47186/latest'
-// Budgets from the visual-qa skill; a value past its budget is drawn in the warning color
-const BUDGET = { frameMs: 16.7, calls: 200, triangles: 1_000_000 }
+// Used where the page names no budget of its own through attach(renderer, { budget }); a value past its budget is drawn in the warning color
+const DEFAULT_BUDGET = { frameMs: 16.7, calls: 200, triangles: 1_000_000 }
 
 const stats = atom({ plugin: 'meyden-three', key: 'stats' } as const, { status: 'off', sample: null } as Stats)
 
@@ -80,6 +80,7 @@ export const register: Register = on => {
         </Box>
       )
     }
+    const budget = { ...DEFAULT_BUDGET, ...sample.budget }
     const row = (label: string, value: string, isOver = false) => (
       <Box key={label} flexDirection="row" columnGap={1}>
         <Text dimColor>{label.padEnd(11)}</Text>
@@ -89,9 +90,9 @@ export const register: Register = on => {
     return (
       <Box flexDirection="column">
         {row('fps', String(sample.fps))}
-        {row('frame', `${sample.frameMs} ms  (worst ${sample.worstFrameMs} ms)`, sample.frameMs > BUDGET.frameMs)}
-        {row('draw calls', count(sample.calls), sample.calls > BUDGET.calls)}
-        {row('triangles', count(sample.triangles), sample.triangles > BUDGET.triangles)}
+        {row('frame', `${sample.frameMs} ms  (worst ${sample.worstFrameMs} ms)`, sample.frameMs > budget.frameMs)}
+        {row('draw calls', count(sample.calls), sample.calls > budget.calls)}
+        {row('triangles', count(sample.triangles), sample.triangles > budget.triangles)}
         {row('geometries', count(sample.geometries))}
         {row('textures', count(sample.textures))}
         {sample.programs !== null && row('programs', String(sample.programs))}

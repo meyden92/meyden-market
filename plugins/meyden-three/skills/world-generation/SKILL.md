@@ -1,11 +1,18 @@
 ---
 name: world-generation
-description: "Building explorable three.js environments from a description: seeded procedural terrain from layered noise, regions and biomes, splat-blended ground, water, sky and fog, instanced scattering of trees and rocks, placed landmarks, chunking and level of detail, and camera fly-throughs. Use when asked for a landscape, island, planet surface, city block, forest, level, open world or any 3D environment larger than a single object."
+description: "Landscapes, forests, grass, water, sky, islands, planets, cities, levels and open worlds in three.js, invented or rebuilt from real map data. Use for any 3D environment larger than one object, when plants look flat, lumpy or cost too much, or when a world is too big to load at once."
 ---
 
 # World generation
 
 A world is one data description rendered by code, so that it can be regenerated, edited and inspected. Write the description first, then the generator.
+
+| The world has | Read |
+| :-- | :-- |
+| More than about 1 km, streaming, or a far view | [references/open-world.md](references/open-world.md) |
+| Trees, hedges, grass, crops | [references/vegetation.md](references/vegetation.md) |
+| A named real town, street or address | [references/real-world-data.md](references/real-world-data.md) |
+| Clouds, a sea, wet ground, terrain at planet scale | [references/sky-water-terrain.md](references/sky-water-terrain.md) |
 
 ## 1. Write the world spec
 
@@ -62,7 +69,7 @@ function fbm(x, z, octaves = 5) {
 }
 ```
 
-- `Math.random()` anywhere in generation breaks determinism; pass the seeded generator down.
+- `Math.random()` anywhere in generation breaks determinism; pass the seeded generator down. Derive a separate stream per feature from its name (`fork("windows")`), so that a new step does not reshuffle the old ones.
 - Landforms are functions of the noise: `ridged` = `1 - Math.abs(fbm)` squared, `flat` = fbm scaled down and terraced, `dunes` = stretched noise along one axis, `island` = fbm minus distance from centre. Blend regions by a smooth weight of distance to each region centre so borders have no seams.
 - Geometry: a `PlaneGeometry(size, size, resolution - 1, resolution - 1)` rotated to lie in XZ, heights written into the position attribute, then `computeVertexNormals()`. Keep the height function available as `heightAt(x, z)`: scattering, landmarks, physics and the camera all need it.
 - Ground color: write region palette and slope into vertex colors for a first pass. For close-up quality, blend three or four tiling PBR texture sets by slope and height in the material (TSL `mix` under WebGPURenderer, `onBeforeCompile` under WebGLRenderer); triplanar projection removes stretching on cliffs.
@@ -82,7 +89,7 @@ Thousands of objects are one `InstancedMesh` per model and material.
 3. Per instance: position from `heightAt`, a random yaw, a scale within a range, a slight sink into the ground, optional tilt toward the terrain normal. Write the matrix with `setMatrixAt`, per-instance tint with `setColorAt`, then set `instanceMatrix.needsUpdate`.
 4. Vegetation with alpha-cut leaves uses `alphaTest` or `alphaToCoverage`, never sorted transparency.
 
-Models come from the `asset-generation` skill (CC0 kits for repeated props) and go through `asset-pipeline` before use. A believable region needs several variants per category; one tree model repeated reads as a pattern.
+Models come from the `assets` skill (CC0 kits for repeated props) and are compressed there before use. A believable region needs several variants per category; one tree model repeated reads as a pattern.
 
 ## 5. Landmarks
 
@@ -94,10 +101,12 @@ Past roughly 1 km or a million terrain triangles, split the world into square ch
 
 ## 7. Camera
 
-A fly-through is a `CatmullRomCurve3` through the spec's camera path with a second curve for the look-at target; sample both by eased time. Keep the camera above `heightAt + clearance` along the whole path and check it in code. For walking, place the camera at `heightAt` plus eye height, or hand movement to the `physics` skill with a heightfield collider built from the same samples.
+A fly-through is a `CatmullRomCurve3` through the spec's camera path with a second curve for the look-at target; sample both by eased time. Keep the camera above `heightAt + clearance` along the whole path and check it in code. For walking, place the camera at `heightAt` plus eye height, or hand movement to the `motion` skill with a heightfield collider built from the same samples.
 
 ## 8. Inspect
 
 Capture views that show the whole world, each region and walking height with the `visual-qa` loop. Look for region seams, floating or buried objects, visible repetition, scatter inside landmarks or water, and the terrain edge showing through fog. A debug mode that colors the terrain by region id and draws exclusion zones finds placement faults faster than the lit view.
 
-**Done when** the same seed reproduces the same world, every region in the spec is recognisable in a capture, no object floats or intersects, and frame stats sit inside the budgets in `visual-qa`.
+Test generated buildings for floating parts: split the model into 0.8 m cells and count connected islands; there must be one.
+
+**Done when** the same seed reproduces the same world, every region in the spec is recognisable in a capture, no object floats or intersects, and frame stats sit inside the project's budget (`visual-qa`).
