@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+- `plugin.json` no longer sets `icon`, and `logo.png` is gone. Only Anthropic's plugin directory reads the field; the marketplace sync stripped it with a warning.
+
 ## 1.1.1
 
 - Plugin paths in skills are in double quotes, in `!` lines, commands and `allowed-tools` alike. A plugin synced from claude.ai lives under `~/Library/Application Support/…`, and an unquoted path split at that space: the skill failed to load because its `!` status line broke.
