@@ -90,7 +90,7 @@ scene.add(dirLight);
 
 ### SunLight: automatic cascaded shadows
 
-`SunLight` (`three/addons/lights/SunLight.js`) is a parallel light with two cascaded shadow maps, suited to large scenes. It has no target: it shines from its position towards the origin, straight down by default. With WebGLRenderer it works out of the box; under WebGPURenderer register it first (see WebGPU and TSL).
+`SunLight` (`three/addons/lights/SunLight.js`) is a parallel light with two cascaded shadow maps, suited to large scenes. In a room, a diorama or a model viewer most content falls into the last, coarsest cascade, so use a DirectionalLight there. It has no target: it shines from its position towards the origin, straight down by default. With WebGLRenderer it works out of the box; under WebGPURenderer register it first (see WebGPU and TSL).
 
 ```javascript
 import { SunLight } from "three/addons/lights/SunLight.js";
@@ -177,7 +177,8 @@ dirLight.position.set(5, 10, 5); // every caster must lie between near and far f
 dirLight.castShadow = true;
 
 // The shadow camera sits at the light's position and looks at its target: near and far
-// are distances from the light; left/right/top/bottom frame the area around the target
+// are distances from the light; left/right/top/bottom frame the area around the target.
+// The default is 5 units to each side: casters outside it lose their shadow without a warning
 const shadowCam = dirLight.shadow.camera;
 shadowCam.left = -10;
 shadowCam.right = 10;
@@ -314,12 +315,14 @@ scene.background = cubeEnv;
 ```javascript
 import { LightProbeGridWebGL } from "three/addons/lighting/LightProbeGridWebGL.js";
 
-// A 10 × 4 × 10 volume centered on its position, size + 1 probes per axis by default
+// A 10 × 4 × 10 volume centered on its position, one probe per world unit along each axis by default
 const probeGrid = new LightProbeGridWebGL(10, 4, 10);
 probeGrid.position.set(0, 2, 0);
 scene.add(probeGrid);
 probeGrid.bake(renderer, scene); // bake again when the static lighting changes
 ```
+
+The last three constructor arguments set the probes per axis: `(10, 4, 10, 1, 1, 1)` bakes one probe, the same ambient everywhere in the volume. `bake(renderer, scene, { bounces: 1 })` adds a bounce of indirect light. Where grids overlap, the one with the highest `priority` lights the surface.
 
 ## Common Setups
 

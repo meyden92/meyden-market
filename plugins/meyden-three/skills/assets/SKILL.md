@@ -1,6 +1,6 @@
 ---
 name: assets
-description: "3D models, textures and HDR skies for three.js: finding, generating, loading, compressing and streaming them. Use when a model or texture must be added, is missing, loads slowly or fails, looks washed out, or is too large."
+description: "3D models, textures and HDR skies for three.js: finding, generating, loading, compressing, streaming and exporting them. Use when a model or texture must be added, is missing, loads slowly or fails, looks washed out, or is too large, or when the user should download a model, a printable file or an image of the scene."
 ---
 
 # Models, textures, environments
@@ -13,6 +13,7 @@ Checked against three.js r188.
 | Color spaces, UVs, filtering, canvas and data textures, render targets, KTX2 | [references/textures.md](references/textures.md) |
 | Inspect, validate or shrink a glTF with gltf-transform; gltfjsx | [references/asset-pipeline.md](references/asset-pipeline.md) |
 | The asset does not exist yet: CC0 libraries, image-to-3D, Blender | [references/asset-generation.md](references/asset-generation.md) |
+| Save a model as GLB, STL, USDZ, OBJ or PLY, or the scene as an image | [references/exporting.md](references/exporting.md) |
 | Textures make the first load long, stall a frame on upload, or fill memory | [references/texture-streaming.md](references/texture-streaming.md) |
 
 ## Rules that hold for every asset

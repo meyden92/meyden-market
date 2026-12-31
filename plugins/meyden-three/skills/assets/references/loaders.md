@@ -67,7 +67,9 @@ await Promise.all([
 ]);
 ```
 
-`manager.abort()` cancels in-flight requests for loaders that load through FileLoader (models, HDR, EXR, KTX2). Loaders that load through an HTML image element, such as TextureLoader, ignore it.
+`manager.abort()` cancels in-flight requests for loaders that load through FileLoader or ImageBitmapLoader (models and the textures inside a glTF, HDR, EXR, KTX2). Loaders that load through an HTML image element, such as TextureLoader, ignore it.
+
+Every loader has `setPriority("high")`, a hint for which request the browser serves first, and `setCache("no-cache")`, the HTTP cache mode of its requests (image-element loaders ignore that one).
 
 ```javascript
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -465,7 +467,7 @@ function animate() { renderer.render(scene, camera); } renderer.setAnimationLoop
 ```
 
 - `ktx2Loader.detectSupport(renderer)` and the `PMREMGenerator` methods (`fromScene`, `fromEquirectangular`, `fromCubemap`) throw before `await renderer.init()`. Max anisotropy is `renderer.getMaxAnisotropy()`; `renderer.capabilities` does not exist under WebGPURenderer.
-- Gaussian splats: `SPLATLoader`, `SPZLoader`, `KSPLATLoader` and `GaussianSplatPLYLoader` load data for `new GaussianSplat(data)` from `three/addons/objects/GaussianSplat.js`, which requires WebGPURenderer.
+- Gaussian splats: `SPLATLoader`, `SPZLoader`, `KSPLATLoader` and `GaussianSplatPLYLoader` load data for `new GaussianSplat(data)` from `three/addons/objects/GaussianSplat.js`, which requires WebGPURenderer. Pass `{ antialiased: false }` as its second argument for splats trained without Mip-Splatting: the default is true, and only SPZLoader reads the value from the file.
 
 ## Common Mistakes
 

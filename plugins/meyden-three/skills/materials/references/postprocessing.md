@@ -198,7 +198,7 @@ bokehPass.uniforms.focus.value = camera.position.distanceTo(mesh.position);
 
 ## Ambient Occlusion
 
-r188 ships no screen-space occlusion for WebGLRenderer: `SSAOPass`, `SAOPass` and `GTAOPass` are gone. Bake occlusion into an `aoMap`, or, when the project already runs WebGPURenderer, use `ao()` or `ssao()` (see WebGPU and TSL). Below r188 the passes still exist in `three/addons/postprocessing/`.
+r188 ships no screen-space occlusion for WebGLRenderer: `SSAOPass`, `SAOPass` and `GTAOPass` are gone. Bake occlusion into an `aoMap`; install the third-party `n8ao` package with its `postprocessing` peer, whose `N8AOPass(scene, camera, width, height)` renders the scene itself and replaces `RenderPass` (not tried here); or, when the project already runs WebGPURenderer, use `ao()` or `ssao()` (see WebGPU and TSL). Below r188 the passes still exist in `three/addons/postprocessing/`.
 
 ## Outline
 
@@ -329,7 +329,7 @@ renderer.setAnimationLoop(animate);
 
 ## Renderer Built-In Effects (No Composer)
 
-`renderer.setEffects()` runs ordinary passes on internal HDR buffers after a plain `renderer.render()` — no composer, and tone mapping and output color space are applied automatically after the effects. It requires `outputBufferType: THREE.HalfFloatType` (or `FloatType`), takes no `OutputPass` or `FXAAPass`, anti-aliases through `antialias: true`, and resizes with `renderer.setSize()`. Effects receive no delta time here: FilmPass's time uniform becomes NaN and its grain is lost, so run time-driven passes through EffectComposer.
+`renderer.setEffects()` runs ordinary passes on internal HDR buffers after a plain `renderer.render()` — no composer, and tone mapping and output color space are applied automatically after the effects. It requires `outputBufferType: THREE.HalfFloatType` (or `FloatType`), takes no `OutputPass` or `FXAAPass`, anti-aliases through `antialias: true`, and resizes with `renderer.setSize()`. Every effect receives the frame delta, so time-driven passes such as FilmPass animate here too.
 
 ```javascript
 import * as THREE from "three";
@@ -426,6 +426,8 @@ renderPipeline.outputNode = scenePass;
 ```
 
 `builtinAOContext` darkens indirect light only; multiplying the finished image by the AO also dirties sunlit surfaces. Physical materials use multi-bounce occlusion since r188, which weakens it on bright and metallic surfaces: raise `aoPass.scale`, not the material's `aoMapIntensity`, whose range ends at 1.
+
+The `ao()` defaults, `radius` 0.25 world units and `scale` 1, are faint on metre-sized objects; start with `aoPass.radius.value = 0.5` and `aoPass.scale.value = 1.5`. `prePass.transparent = false` keeps glass from occluding. Against grain, wrap the result: `denoise(aoPass.getTextureNode(), { depth, normal, camera })` from `DenoiseNode.js`, with the two pre-pass textures; it is too expensive for phones. `ssao()` is cheaper and fainter: start with `intensity.value = 3` and `resolutionScale = 1` (defaults 1 and 0.5).
 
 A custom effect is plain TSL over the scene texture instead of a GLSL `ShaderPass`; this is the wave from Custom Passes, animated by the `time` node:
 

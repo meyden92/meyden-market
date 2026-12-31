@@ -26,8 +26,10 @@ renderer.setAnimationLoop((time, frame) => {
 - The loop must be `renderer.setAnimationLoop`. `requestAnimationFrame` does not fire inside a headset session.
 - `XRButton` offers VR or AR, whichever the device supports; `VRButton` and `ARButton` offer one. The second argument is the session init: `requiredFeatures` and `optionalFeatures` such as `local-floor`, `bounded-floor`, `hand-tracking`, `hit-test`, `anchors`, `plane-detection`, `dom-overlay`.
 - In a session the headset drives the camera. Move the player by moving a rig: put the camera in a `Group`, add the group to the scene, and translate or rotate the group for teleport and smooth locomotion.
-- One unit is one metre and the floor is `y = 0` with the `local-floor` reference space (the default). Build at real scale: a 1.7 m eye height, objects to grab between 0.8 and 1.4 m.
-- AR: create the renderer with `alpha: true`, leave `scene.background` unset, and the camera feed shows through.
+- To put the player's head above a floor point, move the rig in x and z by the point minus `camera.getWorldPosition(new THREE.Vector3())`, and set `rig.position.y` to the point's y. The head is rarely at the rig's origin, so setting the rig to the point misses it.
+- One unit is one metre and the floor is `y = 0` with the `local-floor` reference space (the default, kept by `VRButton` and `XRButton`). The real head height is included, so the rig stays at y 0. **`ARButton` switches to `local`**: y 0 is then where the device was at the start, at phone or eye height, so take the floor from a hit test. Build at real scale: a 1.7 m eye height, objects to grab between 0.8 and 1.4 m.
+- AR: the camera feed shows wherever nothing is drawn. A plain background color is cleared to transparent for you; a texture or cube background covers the room, so set `scene.background = null` on `sessionstart` and restore it on `sessionend`.
+- AR light: `XREstimatedLight` (`three/addons/webxr/XREstimatedLight.js`) matches the room when the session has the `light-estimation` feature. Its `lightProbe` is a probe grid with a `texture` since r188; `sh` is gone.
 
 ### Controllers and hands
 
@@ -46,7 +48,7 @@ for (const index of [0, 1]) {
 }
 ```
 
-Events on the ray object: `selectstart`, `selectend`, `select` (trigger or pinch), `squeezestart`, `squeezeend`, `squeeze` (grip button), `connected`, `disconnected`. Pick with a `Raycaster` built from the ray object's world matrix. Thumbsticks and buttons come from `session.inputSources[i].gamepad` each frame. Hands: `renderer.xr.getHand(index)` with `XRHandModelFactory`. Add controllers and hands to the rig so they move with the player.
+Events on the ray object: `selectstart`, `selectend`, `select` (trigger or pinch), `squeezestart`, `squeezeend`, `squeeze` (grip button), `connected`, `disconnected`. The index is the order of connection, not left or right; read `handedness`. Pick with `raycaster.setFromXRController(ray)`. To grab, `ray.attach(object)` on `selectstart` and `scene.attach(object)` on `selectend`; `attach` keeps the world transform. Thumbsticks and buttons fire no events: read `session.inputSources[i].gamepad` each frame, with the stick in `axes[2]` and `axes[3]` (forward is negative), the trigger in `buttons[0]` and the grip in `buttons[1]`. Hands: `renderer.xr.getHand(index)` with `XRHandModelFactory`. Add controllers and hands to the rig so they move with the player.
 
 ### AR hit test
 
@@ -64,6 +66,10 @@ if (hits.length > 0) {
   reticle.matrix.fromArray(pose.transform.matrix); // reticle.matrixAutoUpdate = false
 }
 ```
+
+### WebGPURenderer
+
+The `renderer.xr` API is the same and node materials render in a session. The WebGPU backend presents only in a browser with `XRGPUBinding` and a session that has the `webgpu` feature; otherwise `setSession()` throws. The WebGL 2 backend has no such limit, so force it for XR: `new THREE.WebGPURenderer({ antialias: true, forceWebGL: true })`. To use WebGPU where it exists, pass `{ optionalFeatures: ["webgpu"] }` to `XRButton` and add `setupWebGLXRFallback()` from `three/addons/webxr/WebGLXRFallback.js`.
 
 ## React Three Fiber
 
@@ -109,7 +115,18 @@ A headset renders two views at 72 to 120 Hz, so the frame budget is 8 to 13 ms f
 
 ## Testing
 
-A desktop browser cannot enter a real session. Use the `@react-three/xr` emulator or the Immersive Web Emulator extension, check the non-XR view with the `visual-qa` loop, and tell the user plainly that comfort, scale and frame rate were not checked on a device.
+A desktop browser cannot enter a real session. Use the `@react-three/xr` emulator, the Immersive Web Emulator extension, or in vanilla projects the `iwer` package, which a script can drive:
+
+```javascript
+import { XRDevice, metaQuest3 } from "iwer";
+
+const xrDevice = new XRDevice(metaQuest3);
+xrDevice.installRuntime({ forceInstall: true }); // before the XR button is created; replaces the browser's navigator.xr
+xrDevice.position.set(0, 1.6, 0); // move the head
+xrDevice.controllers.right.updateButtonValue("trigger", 1); // press a button
+```
+
+Check the non-XR view with the `visual-qa` loop, and tell the user plainly that comfort, scale and frame rate were not checked on a device.
 
 ## Common Mistakes
 

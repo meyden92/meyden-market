@@ -145,6 +145,8 @@ arrayCamera.position.set(0, 1.5, 6); // WebGLRenderer culls every viewport with 
 renderer.render(scene, arrayCamera);
 ```
 
+Under WebGPURenderer an object that any sub-camera sees is drawn in every viewport. `arrayCamera.perCameraFrustumCulled = true` skips the viewports that do not see it; it pays when the frustums barely overlap.
+
 ### CubeCamera
 
 ```javascript
@@ -454,6 +456,7 @@ renderer.setAnimationLoop(animate);
 - WebGPURenderer falls back to WebGL 2 by itself when WebGPU is unavailable; `new THREE.WebGPURenderer({ forceWebGL: true })` forces the fallback, and after `await renderer.init()`, `renderer.backend.isWebGPUBackend` reports which backend runs.
 - Node materials and TSL target WebGPURenderer (either backend). WebGLRenderer renders them only through the `WebGLNodesHandler` addon (`three/addons/tsl/WebGLNodesHandler.js`, passed to `renderer.setNodesHandler()`), a migration aid without VSM shadows, MRT, transmission or the WebGPU post-processing stack. ShaderMaterial and `onBeforeCompile` are WebGLRenderer-only. Custom shading is in the `materials` skill.
 - Built-in materials such as `MeshStandardMaterial` are converted to their node versions automatically; use the `*NodeMaterial` classes when you set node slots.
+- `renderer.dithering = true` dithers the final image against banding in dark gradients; `material.dithering` has no effect here.
 - There is no `renderer.capabilities` object here: anisotropy comes from `renderer.getMaxAnisotropy()`.
 - GPU readback stays asynchronous: `await renderer.getArrayBufferAsync(attribute)`.
 
