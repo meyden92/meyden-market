@@ -1,5 +1,5 @@
 ---
-name: qa
+name: qa-engineer
 description: QA engineer. Writes and runs tests that check behaviour through the public interface, and verifies a change against its acceptance criteria. Use proactively when a change needs test coverage, a test suite needs running and reading, or behaviour must be checked against a spec or ticket.
 model: sonnet
 effort: medium

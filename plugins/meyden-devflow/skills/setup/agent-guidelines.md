@@ -96,7 +96,7 @@ Ask of every change: which pieces must change with it? Those change in the same 
   | Design before implementing: modules, interfaces, data flow | `meyden-devflow:architect` |
   | Review a diff | `meyden-devflow:code-reviewer` |
   | A failure whose cause is unclear after a first attempt | `meyden-devflow:debugger` |
-  | Write or run tests, check against acceptance criteria | `meyden-devflow:qa` |
+  | Write or run tests, check against acceptance criteria | `meyden-devflow:qa-engineer` |
   | Facts outside the repository: docs, APIs, specs | `meyden-devflow:researcher` |
   | Find and map code when only the answer matters | `meyden-devflow:explorer` |
   | Update docs after a finished change | `meyden-devflow:docs-writer` |

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1
+
+- The agent `qa` is now `qa-engineer`: the marketplace sync requires agent names of at least 3 characters. If `setup` wrote the agent guidelines into your `CLAUDE.md` or `AGENTS.md`, change `meyden-devflow:qa` to `meyden-devflow:qa-engineer` there; `setup` does not update a section that already exists.
+
 ## 1.6.0
 
 - `implement` remembers across epics what its runs had to find out about the environment: setup commands, resources only one test run can use, workarounds, wrong assumptions. The list is `.git/meyden-devflow/learnings.md`; it is not tracked by git and no session loads it. A fact found in three epics, or assumed wrongly in two, is proposed as one line for `CLAUDE.md` in the closing question, three at most per run. Refused lines are not proposed again, and facts seen only once are dropped after three months.

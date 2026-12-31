@@ -55,7 +55,7 @@ Role agents with a fixed model and effort. Claude picks them by their descriptio
 | `architect` | opus / high, read-only | `codebase-design` (design it twice) |
 | `code-reviewer` | opus / high, read-only | `code-review` (both axes) |
 | `debugger` | opus / xhigh | — |
-| `qa` | sonnet / medium | — |
+| `qa-engineer` | sonnet / medium | — |
 | `researcher` | sonnet / medium | `research`, `interview`, and `wayfinder` through `research` |
 | `explorer` | haiku / high, read-only | `improve-codebase-architecture`, `interview` |
 | `docs-writer` | haiku / low | — |
