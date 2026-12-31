@@ -396,7 +396,7 @@ For teardown, keep named handler references so you can `removeEventListener` the
 
 ### Box selection
 
-`SelectionBox` selects the objects whose bounding-sphere center falls inside a screen-space rectangle; `SelectionHelper` draws the rectangle and tracks the drag.
+`SelectionBox` selects the objects whose bounding-sphere center falls inside a screen-space rectangle; `SelectionHelper` draws the rectangle and tracks the drag. `select()` returns meshes; hits inside an InstancedMesh or BatchedMesh are in `selectionBox.instances` and `selectionBox.batches`.
 
 ```javascript
 import { SelectionBox } from "three/addons/interactive/SelectionBox.js";

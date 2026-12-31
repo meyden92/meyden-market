@@ -1,6 +1,6 @@
 ---
 name: scene
-description: "Three.js scene basics: camera, renderer, render loop, resize, lights, shadows, environment light, geometry, instancing, clicking and dragging objects, camera controls. Use when setting up or changing what is in a scene, how it is lit, or how the user moves around it."
+description: "Three.js scene basics: camera, renderer, render loop, resize, lights, shadows, environment light, geometry, instancing, clicking and dragging objects, camera controls, labels and HTML in the scene. Use when setting up or changing what is in a scene, how it is lit, how the user moves around it, or when objects need names, tooltips or hotspots."
 ---
 
 # Scene, light, geometry, interaction
@@ -13,6 +13,7 @@ Checked against three.js r188. The reference files hold the working examples, fo
 | Custom vertex data, merged, instanced or batched meshes, points, lines, 3D text | [references/geometry.md](references/geometry.md) |
 | A light, a shadow, an environment map, baked probes | [references/lighting.md](references/lighting.md) |
 | Picking, controls, gizmos, drag, selection | [references/interaction.md](references/interaction.md) |
+| Names, tooltips, hotspots, a web page or iframe in the scene | [references/labels.md](references/labels.md) |
 | Shadows for small characters in a large world, dozens of lamps, windows at night, a day cycle, soft shadows without temporal anti-aliasing | [references/lighting-at-scale.md](references/lighting-at-scale.md) |
 
 ## Rules that hold in every scene

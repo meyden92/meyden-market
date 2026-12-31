@@ -21,16 +21,22 @@ world.timestep = STEP;
 world.createCollider(RAPIER.ColliderDesc.cuboid(10, 0.1, 10).setTranslation(0, -0.1, 0));
 
 // dynamic box: body + collider + mesh
-const pairs = []; // { body, mesh }
+const pairs = []; // { body, mesh, and the last two simulated poses }
 function addBox(mesh, halfExtent) {
   const body = world.createRigidBody(
-    RAPIER.RigidBodyDesc.dynamic().setTranslation(mesh.position.x, mesh.position.y, mesh.position.z),
+    RAPIER.RigidBodyDesc.dynamic()
+      .setTranslation(mesh.position.x, mesh.position.y, mesh.position.z)
+      .setRotation(mesh.quaternion),
   );
   world.createCollider(
     RAPIER.ColliderDesc.cuboid(halfExtent, halfExtent, halfExtent).setRestitution(0.3).setFriction(0.8),
     body,
   );
-  pairs.push({ body, mesh });
+  pairs.push({
+    body, mesh,
+    fromPosition: mesh.position.clone(), toPosition: mesh.position.clone(),
+    fromQuaternion: mesh.quaternion.clone(), toQuaternion: mesh.quaternion.clone(),
+  });
 }
 
 let accumulator = 0;
@@ -38,25 +44,58 @@ function updatePhysics(delta) {
   accumulator += Math.min(delta, 0.1); // a stalled tab must not trigger hundreds of steps
   while (accumulator >= STEP) {
     world.step();
+    for (const pair of pairs) {
+      pair.fromPosition.copy(pair.toPosition);
+      pair.fromQuaternion.copy(pair.toQuaternion);
+      pair.toPosition.copy(pair.body.translation());
+      pair.toQuaternion.copy(pair.body.rotation());
+    }
     accumulator -= STEP;
   }
-  for (const { body, mesh } of pairs) {
-    mesh.position.copy(body.translation());
-    mesh.quaternion.copy(body.rotation());
+  const alpha = accumulator / STEP; // how far this frame lies between the last two steps
+  for (const { mesh, fromPosition, toPosition, fromQuaternion, toQuaternion } of pairs) {
+    mesh.position.lerpVectors(fromPosition, toPosition, alpha);
+    mesh.quaternion.slerpQuaternions(fromQuaternion, toQuaternion, alpha);
   }
 }
 ```
 
-Call `updatePhysics(timer.getDelta())` each frame before `renderer.render`. The fixed step keeps the simulation identical at every frame rate; stepping once per rendered frame makes objects move faster on a 120 Hz screen.
+Call `updatePhysics(timer.getDelta())` each frame before `renderer.render`. The fixed step keeps the simulation identical at every frame rate; stepping once per rendered frame makes objects move faster on a 120 Hz screen. The interpolation keeps motion smooth when the display and the simulation run at different rates; without it objects judder. After a teleport set both stored poses, or the mesh slides to its new place.
 
 - Collider sizes are **half extents** and radii: `cuboid(hx, hy, hz)`, `ball(r)`, `capsule(halfHeight, r)`, `cylinder(halfHeight, r)`.
 - Units are metres, kilograms, seconds. A scene built at another scale gets floaty or jittery motion; scale the scene, or scale gravity to match.
 - Body types: `dynamic()` moved by forces, `fixed()` never moves, `kinematicPositionBased()` moved by code with `setNextKinematicTranslation` and pushes dynamic bodies, `kinematicVelocityBased()` moved by a velocity you set.
-- Move a dynamic body with `applyImpulse`, `addForce` or `setLinvel` (each takes a `wakeUp` flag). Writing `setTranslation` every frame teleports it and breaks collisions.
-- Collider shape cost, cheapest first: ball, capsule, cuboid, `convexHull(points)`, `trimesh(vertices, indices)`. A trimesh belongs on fixed bodies; a dynamic body takes a convex hull or a compound of primitives.
+- Move a dynamic body with `applyImpulse`, `addForce` or `setLinvel` (the last argument wakes the body; without `true` a body at rest has fallen asleep and ignores the call). `addForce` keeps pushing on every step until `resetForces(true)`. Writing `setTranslation` every frame teleports it and breaks collisions.
+- Collider shape cost, cheapest first: ball, capsule, cuboid, `convexHull(points)`, `trimesh(vertices, indices)`. A trimesh belongs on fixed bodies; a dynamic body takes a convex hull or a compound of primitives. `convexHull` returns `null` when the points span no volume.
+- Colliders from a model: see [Colliders from a glTF](#colliders-from-a-gltf). Rapier sees CPU geometry only, never `positionNode` or vertex shader displacement.
+- Hundreds of equal shapes: one body each, drawn by one InstancedMesh. Write each body's transform with `setMatrixAt`, then set `instanceMatrix.needsUpdate = true` and call `computeBoundingSphere()`, or the moved instances are culled by their old bounds.
 - Terrain: `ColliderDesc.heightfield(nrows, ncols, heights, scale)` with `(nrows + 1) * (ncols + 1)` heights in column-major order.
 - Fast small objects tunnel through thin walls: `RigidBodyDesc.dynamic().setCcdEnabled(true)`.
 - Removing an object: `world.removeRigidBody(body)` (its colliders go with it) and drop the pair. Rapier objects live in WASM memory, so call `world.free()` when the scene is torn down.
+
+### Colliders from a glTF
+
+A collider knows nothing of the mesh's parents or scale, so bake the world matrix into the vertices:
+
+```javascript
+function worldVertices(object) {
+  object.updateWorldMatrix(true, false);
+  const attribute = object.geometry.attributes.position;
+  const vertices = new Float32Array(attribute.count * 3);
+  const vertex = new THREE.Vector3();
+  for (let i = 0; i < attribute.count; i++) {
+    vertex.fromBufferAttribute(attribute, i).applyMatrix4(object.matrixWorld).toArray(vertices, i * 3);
+  }
+  return vertices;
+}
+
+gltf.scene.traverse((child) => { // fixed scenery
+  if (!child.isMesh) return;
+  const { index, attributes } = child.geometry;
+  const indices = index ? Uint32Array.from(index.array) : Uint32Array.from({ length: attributes.position.count }, (_, i) => i);
+  world.createCollider(RAPIER.ColliderDesc.trimesh(worldVertices(child), indices));
+});
+```
 
 ### Events, sensors, raycasts
 
@@ -72,7 +111,7 @@ events.drainCollisionEvents((handle1, handle2, started) => {
 });
 ```
 
-A sensor (`ColliderDesc.ball(1).setSensor(true)`) reports overlaps through the same queue and pushes nothing. A raycast: `world.castRay(new RAPIER.Ray(origin, direction), maxDistance, true)` returns the hit collider and its time of impact, or `null`.
+A sensor (`ColliderDesc.ball(1).setSensor(true)`) reports overlaps through the same queue and pushes nothing. A raycast: `world.castRay(new RAPIER.Ray(origin, direction), maxDistance, true)` returns the hit collider and its `timeOfImpact`, or `null`. A ground check that starts inside its own body must exclude it: `world.castRay(ray, 1, true, undefined, undefined, undefined, body)`.
 
 ### Character controller
 
@@ -83,6 +122,7 @@ const controller = world.createCharacterController(0.01); // skin gap
 controller.enableAutostep(0.4, 0.2, true);
 controller.enableSnapToGround(0.3);
 controller.setMaxSlopeClimbAngle((45 * Math.PI) / 180);
+controller.setApplyImpulsesToDynamicBodies(true); // push loose objects instead of stopping at them
 
 // each fixed step, with `wanted` = input velocity * STEP plus gravity
 controller.computeColliderMovement(capsuleCollider, wanted);
@@ -97,6 +137,18 @@ Keep vertical velocity yourself: add gravity each step, zero it when `grounded`,
 ### Debug view
 
 `world.debugRender()` returns `{ vertices, colors }` for a `LineSegments` geometry (colors have four components per vertex). Three also ships `RapierHelper` in `three/addons/helpers/RapierHelper.js`. Draw it whenever a collider and its mesh disagree.
+
+## The `RapierPhysics` addon
+
+`await RapierPhysics()` from `three/addons/physics/RapierPhysics.js` is enough for a demo: `physics.addMesh(mesh, mass, restitution)` with mass 0 for a fixed body, and the meshes move by themselves. Use Rapier directly when one of its limits matters:
+
+- It loads Rapier from a CDN and steps on its own timer, with no interpolation, no pause and no dispose.
+- Colliders come from the geometry type: Box, RoundedBox, Sphere, Icosahedron, Cylinder, Capsule, or a plain BufferGeometry as a trimesh. Any other type, `PlaneGeometry` included, logs an error and gets no body, so everything falls through; use a thin box as the floor.
+- It ignores `mesh.scale` and parent transforms. Build geometry at its final size and add the meshes directly to the scene.
+- An InstancedMesh gets one body per instance, from the instance positions only.
+- Move a mesh with `physics.setMeshPosition(mesh, position)`. `setMeshVelocity` does not wake a sleeping body; call `mesh.userData.physics.body.wakeUp()` first.
+
+`JoltPhysics` offers the same calls on the Jolt engine.
 
 ## React Three Fiber
 

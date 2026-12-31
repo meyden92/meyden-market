@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.1.1] - 2026-12-31
+
+Compared with [CloudAI-X/threejs-skills](https://github.com/CloudAI-X/threejs-skills). The additions were checked against the source of r188 and of the packages they name, except `n8ao`, which is marked as not tried.
+
+### Added
+
+- `scene`: reference `labels` (CSS2D, CSS3D and sprite labels, hiding behind objects, cleanup).
+- `assets`: reference `exporting` (GLB, STL, USDZ, OBJ, PLY, screenshots).
+- `motion`: interpolation between physics steps, colliders from a glTF, limits of the `RapierPhysics` addon.
+- `xr`: WebGPURenderer in a session, the `local` space of `ARButton`, grabbing, `iwer` for tests in vanilla projects.
+- Smaller additions on probe grids, LOD crossfades, ambient occlusion settings, request priority, splats and hidden-tab audio.
+
+### Fixed
+
+- The WebGPU backend merges consecutive BatchedMesh instances of one geometry; it does not issue one draw per instance.
+- Points are one pixel wide on both backends of WebGPURenderer, not only on WebGPU.
+- `renderer.setEffects()` passes the frame delta, so FilmPass works there.
+- `info.memory` counts compressed textures at their compressed size.
+- A `LightProbeGrid` has one probe per world unit and axis by default, not size + 1.
+- AR needs no `alpha: true`, and a plain background color does not cover the camera feed.
+
 ## [1.1.0] - 2026-12-30
 
 ### Changed

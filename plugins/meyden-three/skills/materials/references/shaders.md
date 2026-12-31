@@ -461,6 +461,7 @@ Rewrite GLSL functions as `Fn`s instead of pasting shader strings: `glslFn` runs
 
 ## Common Mistakes
 
+- `irradiance += iblIrradiance;` in a patched built-in shader → `irradiance += myIrradiance;`: `iblIrradiance` was removed in r188. The environment is already part of `irradiance`, and `RE_IndirectSpecular()` no longer takes an irradiance argument.
 - `const sun = uniform(new THREE.Vector3())` read by many materials → `uniform(new THREE.Vector3()).setGroup(renderGroup)`: a plain uniform is uploaded once per object, not once per frame.
 - `const clock = new THREE.Clock();` → `const timer = new THREE.Timer(); timer.connect(document);`: Clock is deprecated in r183; call timer.update() first in each frame, then timer.getElapsed() or timer.getDelta().
 - `"#include <output_fragment>"` → `"#include <opaque_fragment>"`: output_fragment does not exist, so a string replace targeting it silently matches nothing.

@@ -53,7 +53,7 @@ A scene that should have sound from the start needs an explicit "Start" or "Enab
 
 ## Positional sound
 
-- **Distance models**: `inverse` (default, natural, never quite silent), `linear` (reaches silence at `setMaxDistance`), `exponential`. `refDistance` is the scale to tune first: set it to roughly the size of the emitter.
+- **Distance models**: `inverse` (default, natural, never quite silent), `linear` (reaches silence at `setMaxDistance`, which the other two ignore), `exponential`. `refDistance` is the scale to tune first: set it to roughly the size of the emitter.
 - **Cones**: `setDirectionalCone(innerAngle, outerAngle, outerGain)` in degrees makes a source directional (a speaker, a voice). The cone points along the object's local +Z.
 - `PositionalAudioHelper` from `three/addons/helpers/PositionalAudioHelper.js` draws the cone while tuning.
 - Positional sources are mono in effect: a stereo file is panned as a whole, so export effects as mono.
@@ -72,7 +72,7 @@ if (shot.isPlaying) shot.stop();
 shot.play();
 ```
 
-Long music and ambience: stream through a media element instead of decoding the whole file: `music.setMediaElementSource(audioElement)`, and control playback on the element.
+Long music and ambience: stream through a media element instead of decoding the whole file: `music.setMediaElementSource(audioElement)`, and control playback on the element. A file from another origin needs `audioElement.crossOrigin = "anonymous"`, or it stays silent.
 
 Fade with the gain parameter, not by stepping the volume per frame: `sound.gain.gain.linearRampToValueAtTime(0, listener.context.currentTime + 1.5)`.
 
@@ -101,7 +101,9 @@ drei's `PositionalAudio` creates the listener on the camera and loads the file t
 
 ## Cleanup
 
-Stop sounds and disconnect them when their object is removed (`sound.stop(); sound.disconnect()` when it has a source), and remove the listener from the camera when the scene is disposed. Decoded buffers are large (about 10 MB per minute of stereo); keep effects short and share buffers.
+Rendering stops in a hidden tab, sound does not: on `visibilitychange` call `listener.context.suspend()` or `resume()`.
+
+Removing an object from the scene does not stop a sound attached to it. Stop and disconnect it then (`sound.stop(); sound.disconnect()` when it has a source), and remove the listener from the camera when the scene is disposed. Decoded buffers are large (about 10 MB per minute of stereo); keep effects short and share buffers.
 
 ## Checking
 

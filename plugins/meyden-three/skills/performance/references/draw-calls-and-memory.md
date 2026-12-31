@@ -164,7 +164,7 @@ for (let i = 0; i < 500; i++) {
 scene.add(batchedMesh);
 ```
 
-Unlike InstancedMesh, it culls and sorts each instance on its own (`perObjectFrustumCulled` and `sortObjects`, both on by default). WebGLRenderer multi-draws these in one call where the browser supports `WEBGL_multi_draw`, one draw per instance otherwise; the WebGPU backend issues one draw per instance. The `scene` skill covers both APIs in depth.
+Unlike InstancedMesh, it culls and sorts each instance on its own (`perObjectFrustumCulled` and `sortObjects`, both on by default). WebGLRenderer multi-draws these in one call where the browser supports `WEBGL_multi_draw`, one draw per instance otherwise. The WebGPU backend draws consecutive instances of one geometry together, so group the instances by geometry and set `sortObjects = false`; the loop above alternates two geometries and gets no merging. The `scene` skill covers both APIs in depth.
 
 **Drop detail with distance.** `LOD` keeps every level as a child and, inside every `render()` (its `autoUpdate` is on by default), shows only the level for the current camera distance, so far objects submit fewer triangles — the call count stays the same:
 
@@ -176,6 +176,8 @@ lod.addLevel(new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8), detailMaterial),
 lod.addLevel(new THREE.Mesh(new THREE.SphereGeometry(1, 8, 4), detailMaterial), 30);
 scene.add(lod);
 ```
+
+Under WebGPURenderer `lod.transition = true` crossfades the levels instead of popping. It needs two more things: the third argument of `addLevel(object, distance, hysteresis)`, which becomes the width of the blend (0.2 is the last 20% before `distance`), and `material.maskNode = lodDither()` (from `three/tsl`) on the node material of every level, so the two share the pixels. Both levels are drawn inside the blend.
 
 **Let culling skip whole calls.** Frustum culling is on by default: before a mesh is queued, its geometry's bounding sphere is tested against the camera frustum, and a failed test removes the draw entirely. Two ways to lose it silently: editing vertices on the CPU without `geometry.computeBoundingSphere()` leaves a stale sphere — one left smaller than the moved vertices hides the mesh while it is still in view — and moving vertices in a shader leaves the CPU sphere untouched, so set `mesh.frustumCulled = false` on that one mesh, not scene-wide.
 
@@ -360,7 +362,7 @@ function animate() {
 renderer.setAnimationLoop(animate);
 ```
 
-- The WebGPU counters have their own names: `info.render.drawCalls` per frame, `info.render.calls` (render passes: each `render()` and internal ones such as the output pass) and `info.calls` (render and compute calls) cumulative since the app started, `info.compute.frameCalls` per frame, and `info.memory.total` — a byte estimate over vertex, index and storage buffers, textures, uniform buffers and programs (`memory.texturesSize`, `memory.attributesSize` and the other `*Size` fields hold the parts). A compressed texture counts as 1 byte there, a fallback estimate, so KTX2 memory is under-reported.
+- The WebGPU counters have their own names: `info.render.drawCalls` per frame, `info.render.calls` (render passes: each `render()` and internal ones such as the output pass) and `info.calls` (render and compute calls) cumulative since the app started, `info.compute.frameCalls` per frame, and `info.memory.total` — a byte estimate over vertex, index and storage buffers, textures, uniform buffers and programs (`memory.texturesSize`, `memory.attributesSize` and the other `*Size` fields hold the parts). Compressed textures count at their compressed size, mip levels included, so the saving from KTX2 is visible there.
 - The second block's loop replaces the first block's `animate`; `renderer.compute()` submits directly because `await renderer.init()` has already run.
 
 ## Common Mistakes

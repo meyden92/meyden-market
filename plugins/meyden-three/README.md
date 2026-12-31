@@ -24,8 +24,8 @@ For three.js r188, WebGL and WebGPU. Each skill is a short `SKILL.md` with the r
 | Skill | Covers |
 | :-- | :-- |
 | `build` | Entry point: stack, renderer choice, skill and agent routing, verification |
-| `scene` | Camera, renderer, loop, geometry, instancing, lights, shadows, picking, controls |
-| `assets` | Loading, textures, gltf-transform, CC0 and AI sources, Blender, texture streaming |
+| `scene` | Camera, renderer, loop, geometry, instancing, lights, shadows, picking, controls, labels |
+| `assets` | Loading, textures, gltf-transform, CC0 and AI sources, Blender, texture streaming, export |
 | `materials` | Built-in materials, GLSL and TSL shaders, post-processing, TAAU, realistic surfaces |
 | `motion` | Clips, skeletons, character control, Rapier physics |
 | `world-generation` | Seeded worlds, open-world streaming, plants, real map data, sky and water |

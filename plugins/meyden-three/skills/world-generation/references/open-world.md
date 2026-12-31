@@ -11,7 +11,7 @@ From one game: 29 km² of a real village with 7,000 buildings, three r188, WebGP
 - **Distant instances of one kind** in a data texture, one draw per material.
 - **Colliders** only within about 60 m, registered with their cell.
 - **View distance as a user setting** (300, 600, 1,200 m, all). The far plane moves in and haze closes between 35 and 94 % of it, in front of the lower sky too. At 300 m 32 instead of 21 to 25 fps on a loaded laptop. Read the far distance from a shared uniform, never a constant in a shader, and scale celestial bodies with it.
-- **Level changes without a pop:** `LOD.transition = true` (r188) crossfades; both levels are drawn for a moment. Not tried here.
+- **Level changes without a pop:** `LOD.transition = true` (r188) crossfades, but only with a hysteresis per level and `lodDither()` in every material; the `performance` skill's `draw-calls-and-memory.md` has the setup. Not tried here.
 
 ## Loading while moving
 

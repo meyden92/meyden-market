@@ -21,8 +21,8 @@ Your knowledge of three.js is older than the installed release, and wrong API of
 
 | The task involves | Skill |
 | :-- | :-- |
-| Camera, renderer, resize, lights, shadows, geometry, instancing, picking, controls | `scene` |
-| Models, textures, HDR files: load, compress, generate, stream | `assets` |
+| Camera, renderer, resize, lights, shadows, geometry, instancing, picking, controls, labels | `scene` |
+| Models, textures, HDR files: load, compress, generate, stream, export | `assets` |
 | Material choice, GLSL or TSL, bloom and other screen effects | `materials` |
 | Smearing, ghosting or shimmer in motion | `materials` |
 | Clips, skeletons, walking, follow camera, collisions, physics | `motion` |
