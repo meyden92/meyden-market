@@ -52,8 +52,23 @@ export type SkillLoad = {
   isFailed: boolean
 }
 
+// One subagent the session started
+export type AgentRun = {
+  id: string
+  // The Agent call whose row shows it; none when a subagent or a workflow started it
+  toolUseId?: string
+  label: string
+  model: string
+  effort?: string
+  status: 'running' | 'done' | 'stopped' | 'failed'
+  // Its latest request's input and all its output; none before it first ends
+  tokens?: number
+  // Summed over its runs, when it was resumed
+  durationMs: number
+}
+
 declare module 'claude-code' {
   interface PluginState {
-    'meyden-usage': { demo: Demo; stats: Stats; contextPane: ContextPane; skillLoads: SkillLoad[] }
+    'meyden-usage': { demo: Demo; stats: Stats; contextPane: ContextPane; skillLoads: SkillLoad[]; agentRuns: AgentRun[] }
   }
 }

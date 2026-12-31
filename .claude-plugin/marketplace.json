@@ -82,7 +82,7 @@
       "name": "meyden-usage",
       "displayName": "Meyden Usage",
       "source": "./plugins/meyden-usage",
-      "description": "Shows plan rate limits (5h, 7d), context fill, model and session age in a band above the prompt, marks every skill Claude or a subagent loads, plus a /usage-demo pane that tries out what mods can do",
+      "description": "Shows plan rate limits (5h, 7d), context fill, model and session age in a band above the prompt, marks loaded skills and rules, hidden notes from hooks and plugins, and each subagent's model, effort, tokens and duration, plus a /usage-demo pane that tries out what mods can do",
       "keywords": [
         "usage",
         "rate-limit",

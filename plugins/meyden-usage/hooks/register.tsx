@@ -1,6 +1,6 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, ModelUsage, Register, SessionPromptCache, SessionRateLimit, Timer } from 'claude-code'
-import type { ContextPane, Demo, SkillLoad, Stats } from '../types'
+import type { AgentRun, ContextPane, Demo, SkillLoad, Stats } from '../types'
 
 const TICK_MS = 30_000
 
@@ -167,6 +167,61 @@ async function recordSkill($: EngineInterface, load: Omit<SkillLoad, 'at' | 'age
   await update($, skillLoads, loads => [...loads, entry].slice(-MAX_LOADS))
   // A subagent's own rows are out of sight in the main transcript
   if (isLogged && agent !== undefined) $.ui.log(`◆ Skill ${entry.skill} · ${skillDetail(entry)}`)
+}
+
+// Rules and notes: instruction files Claude Code loads, and text hooks and plugins add for Claude
+type RulesLoad = { file_path: string; cwd: string; load_reason: string; globs?: string[]; trigger_file_path?: string; parent_file_path?: string }
+
+const shortPath = (path: string, cwd: string) =>
+  path.startsWith(`${cwd}/`) ? path.slice(cwd.length + 1) : path.replace(/^\/(Users|home)\/[^/]+\//, '~/')
+
+export const rulesLine = (load: RulesLoad) => {
+  const short = (path: string) => shortPath(path, load.cwd)
+  const trigger = load.trigger_file_path === undefined ? '' : ` for ${short(load.trigger_file_path)}`
+  const cause =
+    load.load_reason === 'session_start'
+      ? 'session start'
+      : load.load_reason === 'compact'
+        ? 'reloaded after compaction'
+        : load.load_reason === 'include'
+          ? `imported by ${load.parent_file_path === undefined ? 'another file' : short(load.parent_file_path)}`
+          : load.load_reason === 'path_glob_match'
+            ? `matched ${(load.globs ?? []).join(', ') || 'a path pattern'}${trigger}`
+            : `loaded${trigger || ' from a subfolder'}`
+  return `◆ Rules ${short(load.file_path)} · ${cause}`
+}
+
+export const noteLine = (origin: { kind: string; event: string }, chars: number) =>
+  `◆ Note from a ${origin.event} ${origin.kind} · ~${formatTokens(Math.round(chars / 4))} tokens`
+
+async function logFor($: EngineInterface, line: string, agentId: string | undefined) {
+  if (agentId === undefined) $.ui.log(line)
+  else $.ui.log(`${line} · in ${agentLabel((await $.agent.list()).find(a => a.id === agentId))}`)
+}
+
+// Subagents, by agent id
+const AGENT_COLOR = '#0ea5e9'
+const MAX_RUNS = 200
+const agentRuns = atom({ plugin: 'meyden-usage', key: 'agentRuns' } as const, [] as AgentRun[])
+
+export const formatDuration = (ms: number) => {
+  const seconds = Math.round(ms / 1000)
+  return seconds < 60 ? `${seconds}s` : seconds < 3600 ? `${Math.floor(seconds / 60)}m${seconds % 60}s` : formatLeft(ms)
+}
+
+export const agentDetail = (run: AgentRun) =>
+  [
+    modelLabel(run.model),
+    run.effort === undefined ? undefined : `effort ${run.effort}`,
+    run.tokens === undefined ? undefined : `${formatTokens(run.tokens)} tokens`,
+    run.status === 'running' ? 'running' : formatDuration(run.durationMs),
+    run.status === 'failed' || run.status === 'stopped' ? run.status : undefined,
+  ]
+    .filter(part => part !== undefined)
+    .join(' · ')
+
+async function changeRun($: EngineInterface, id: string, change: Partial<AgentRun>) {
+  await update($, agentRuns, runs => runs.map(run => (run.id === id ? { ...run, ...change } : run)))
 }
 
 // /usage-demo: a pane whose buttons try out what a mod can do
@@ -340,8 +395,47 @@ export const register: Register = (on, options) => {
     return expanded
   })
 
+  on('classic.InstructionsLoaded', async ($, e, next) => {
+    if (shows('show_rules')) await logFor($, rulesLine(e), e.agent_id)
+    return next(e)
+  })
+
+  // Claude Code's own reminders pass by unmarked: there are several in every request
+  on('prompt.attachment', async ($, e, next) => {
+    const result = await next(e)
+    if (e.origin.kind !== 'engine' && result.text !== null && shows('show_notes')) {
+      await logFor($, noteLine(e.origin, result.text.length), e.agentId)
+    }
+    return result
+  })
+
+  on('agent.spawn', async ($, e, next) => {
+    const spawned = await next(e)
+    const { agentId } = spawned
+    // A resumed agent keeps its entry; its next step marks it running again
+    if (agentId === undefined || e.resume !== undefined) return spawned
+    const hasRow = e.tool_use_id !== '' && e.parentAgentId === undefined && e.workflow === undefined
+    const run: AgentRun = {
+      id: agentId,
+      toolUseId: hasRow ? e.tool_use_id : undefined,
+      label: agentLabel({ type: e.subagentType, description: e.description }),
+      model: spawned.model,
+      status: 'running',
+      durationMs: 0,
+    }
+    await update($, agentRuns, runs => [...runs, run].slice(-MAX_RUNS))
+    return spawned
+  })
+
   // The effort the main loop asks for; the status line does not carry it
   on('turn.step', async function* ($, e, next) {
+    if (e.agentId !== undefined) {
+      const run = (await read($, agentRuns)).find(r => r.id === e.agentId)
+      const effort = e.effort === undefined ? undefined : String(e.effort)
+      if (run && (run.status !== 'running' || run.model !== e.model || run.effort !== effort)) {
+        await changeRun($, run.id, { status: 'running', model: e.model, effort })
+      }
+    }
     if (e.agentId === undefined && e.effort !== undefined) {
       const effort = String(e.effort)
       if ((await read($, stats)).effort !== effort) await update($, stats, s => ({ ...s, effort }))
@@ -352,7 +446,17 @@ export const register: Register = (on, options) => {
   // After each main-loop turn: the compaction window, the context the turn added, its cache share
   on('turn.complete', async ($, e, next) => {
     const result = await next(e)
-    if (e.agentId !== undefined) return result
+    if (e.agentId !== undefined) {
+      const run = (await read($, agentRuns)).find(r => r.id === e.agentId)
+      if (run === undefined) return result
+      const tokens = (await $.agent.list()).find(a => a.id === run.id)?.tokenCount
+      const status = e.reason === 'answer' ? 'done' : e.reason === 'aborted' ? 'stopped' : 'failed'
+      const ended: AgentRun = { ...run, status, tokens, durationMs: run.durationMs + e.durationMs }
+      await changeRun($, run.id, ended)
+      // Started by another subagent or a workflow, it has no row in the main transcript
+      if (run.toolUseId === undefined && shows('show_agents')) $.ui.log(`◆ Agent ${run.label} · ${agentDetail(ended)}`)
+      return result
+    }
     const { context } = await $.session.usage({ breakdown: 'summary' })
     const raw = context.breakdown?.rawMaxTokens
     await update($, stats, s => ({
@@ -417,6 +521,23 @@ export const register: Register = (on, options) => {
             {props.isRunning && !load ? <Text dimColor>loading…</Text> : load && <Text dimColor>{`· ${skillDetail(load)}`}</Text>}
           </Box>
           {(hasFailed || props.isExpanded) && row}
+        </Box>
+      )
+    }
+    if (props.tool === 'Agent' && shows('show_agents')) {
+      const run = (await read($, agentRuns)).find(r => r.toolUseId === props.tool_use_id)
+      const hasFailed = props.isErrored || props.isInterrupted || run?.status === 'failed' || run?.status === 'stopped'
+      const color = hasFailed ? RED : AGENT_COLOR
+      row = (
+        <Box flexDirection="column" borderStyle="round" borderColor={color} paddingX={1}>
+          <Box flexDirection="row" flexWrap="wrap" columnGap={1}>
+            <Text color={color} weight="bold">
+              ◆ AGENT
+            </Text>
+            <Text weight="bold">{(props.input as { subagent_type?: string }).subagent_type ?? 'general-purpose'}</Text>
+            {run && <Text dimColor>{`· ${agentDetail(run)}`}</Text>}
+          </Box>
+          {row}
         </Box>
       )
     }

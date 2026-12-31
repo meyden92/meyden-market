@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1
+
+- Every Agent call is drawn as a bordered card with the subagent's type, model, effort, tokens and
+  duration. A subagent started by another subagent or a workflow adds a transcript line when it ends.
+- A transcript line for each CLAUDE.md or rule file that is loaded, with the reason.
+- A transcript line when a hook or plugin adds text that only Claude reads, with its size.
+- Plugin options `show_agents`, `show_rules` and `show_notes` switch these off. All default to on.
+
 ## 1.2.0
 
 - Every Skill call is drawn as a bordered card with the skill's name, who loaded it and its size.

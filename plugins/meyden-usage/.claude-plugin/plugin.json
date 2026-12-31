@@ -1,8 +1,8 @@
 {
   "name": "meyden-usage",
   "displayName": "Meyden Usage",
-  "version": "1.2.0",
-  "description": "Shows plan rate limits (5h, 7d), context fill, model and session age in a band above the prompt, marks every skill Claude or a subagent loads, plus a /usage-demo pane that tries out what mods can do",
+  "version": "1.2.1",
+  "description": "Shows plan rate limits (5h, 7d), context fill, model and session age in a band above the prompt, marks loaded skills and rules, hidden notes from hooks and plugins, and each subagent's model, effort, tokens and duration, plus a /usage-demo pane that tries out what mods can do",
   "author": {
     "name": "meyden92",
     "email": "5308174+meyden92@users.noreply.github.com"
@@ -50,6 +50,24 @@
       "type": "boolean",
       "title": "Mark loaded skills",
       "description": "A colored card for each Skill call, and a transcript line for each skill a subagent loads.",
+      "default": true
+    },
+    "show_rules": {
+      "type": "boolean",
+      "title": "Mark loaded rules",
+      "description": "A transcript line for each CLAUDE.md or rule file that is loaded, and why.",
+      "default": true
+    },
+    "show_notes": {
+      "type": "boolean",
+      "title": "Mark hidden notes",
+      "description": "A transcript line when a hook or plugin adds text that only Claude reads.",
+      "default": true
+    },
+    "show_agents": {
+      "type": "boolean",
+      "title": "Mark subagents",
+      "description": "A colored card for each subagent with its model, effort, tokens and duration.",
       "default": true
     }
   }
