@@ -154,6 +154,26 @@
       },
       "license": "UNLICENSED",
       "category": "development"
+    },
+    {
+      "name": "meyden-blender",
+      "source": "./plugins/meyden-blender",
+      "description": "Blender through Python for any project: rigging, animation, mesh cleanup and glTF export, with scripts that check a saved model for faults and render contact sheets in a background Blender",
+      "keywords": [
+        "blender",
+        "bpy",
+        "rigging",
+        "animation",
+        "3d",
+        "gltf",
+        "retopology"
+      ],
+      "displayName": "Meyden Blender",
+      "author": {
+        "name": "meyden92"
+      },
+      "license": "UNLICENSED",
+      "category": "development"
     }
   ]
 }

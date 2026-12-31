@@ -1,0 +1,20 @@
+{
+  "name": "meyden-blender",
+  "displayName": "Meyden Blender",
+  "version": "1.0.0",
+  "description": "Blender through Python for any project: rigging, animation, mesh cleanup and glTF export, with scripts that check a saved model for faults and render contact sheets in a background Blender",
+  "author": {
+    "name": "meyden92",
+    "email": "5308174+meyden92@users.noreply.github.com"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "blender",
+    "bpy",
+    "rigging",
+    "animation",
+    "3d",
+    "gltf",
+    "retopology"
+  ]
+}
