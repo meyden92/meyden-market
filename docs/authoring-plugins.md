@@ -236,7 +236,7 @@ git diff main...HEAD -- plugins/<name>/.claude-plugin/plugin.json | grep '"versi
 
 # Tests
 claude plugin test plugins/<name>        # plugins with a hooks module
-python3 plugins/<name>/tests/run.py      # meyden-github, meyden-ssh
+python3 plugins/<name>/tests/run.py      # meyden-ssh
 
 # Load it without installing
 claude --plugin-dir plugins/<name>

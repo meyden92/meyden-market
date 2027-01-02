@@ -56,8 +56,6 @@ Bezug: #N
 
 The first line links the issue without closing it (rule 3): `Part of #N`, or `Bezug: #N` on a German-language project, `owner/repo#N` for an issue in another repository. Never `Closes`, `Fixes` or `Resolves`. One line per issue when the PR spans several.
 
-Write the body to a file and pass it with `--description-file` to `meyden-gh pr create`; for an existing PR, `gh pr edit <n> -F pr.md`.
-
 No preamble, no restated title, no "This PR…" opener. Keep prose brief and use the domain language from the project's `CONTEXT.md`: the reviewer should meet the same terms here that they meet in the issues and the code.
 
 ## Summary
@@ -179,7 +177,7 @@ Place each visual next to the short text it supports. Keep only the calls, files
 
 Concrete proof that the change works, as a before and after pair.
 
-Screenshots are the strongest evidence when the change is visual and the environment can produce them. `gh` and the REST API cannot upload an image, so a screenshot has to be attached in the PR's web editor (drag it into the description), which turns it into a hosted link; a local file path in the description shows nothing. When the environment cannot do that, leave the screenshot out and use execution-based evidence.
+Screenshots are the strongest evidence when the change is visual and the environment can produce them. The connector cannot upload an image, so a screenshot has to be attached in the PR's web editor (drag it into the description), which turns it into a hosted link; a local file path in the description shows nothing. When the environment cannot do that, leave the screenshot out and use execution-based evidence.
 
 Execution-based evidence comes next: test results, console output. Name the exact test that failed before and passes now, sketched as pseudocode if the real one is long.
 

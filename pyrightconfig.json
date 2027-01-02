@@ -9,9 +9,7 @@
     "reference"
   ],
   "extraPaths": [
-    "plugins/meyden-ssh/scripts/lib",
-    "plugins/meyden-github/scripts/lib",
-    "plugins/meyden-github/scripts/github"
+    "plugins/meyden-ssh/scripts/lib"
   ],
   "pythonVersion": "3.11",
   "typeCheckingMode": "standard",

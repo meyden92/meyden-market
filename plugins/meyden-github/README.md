@@ -1,44 +1,51 @@
-# GitHub Flow
+# Meyden GitHub
 
-GitHub issues, pull requests and CI through `gh`, with the organisation's issue lifecycle and
-PR conventions enforced.
+GitHub issues, pull requests and CI through the GitHub MCP connector, with the organisation's
+issue lifecycle and PR conventions enforced.
 
 ## What you get
 
-**`meyden-gh`**, at `scripts/meyden-gh` in the plugin. It is not on PATH (claude.ai refuses plugins
-with a top-level `bin/`); the skill calls it as `${CLAUDE_PLUGIN_ROOT}/scripts/meyden-gh`.
+**One skill**, `/meyden-github:github`. It fires on its own when the work matches, in German or
+English. It holds the rules (status labels, sign-off before closing, issue and PR anatomy, label
+reuse) and says which connector tool does what.
 
-```bash
-meyden-gh scope                 # which repositories a question here covers
-meyden-gh overview --table      # the backlog, paginated properly
-meyden-gh overview --mine       # assigned to you, within this repo + submodules
-meyden-gh issue status 42 doing # move the lifecycle label the project actually uses
-meyden-gh issue close 20 21 22   # done label, then close, for several issues at once
-meyden-gh ci --pr 123           # runs, failed jobs, log tails
-meyden-gh branches --apply      # delete local branches of merged pull requests
-meyden-gh graph 464             # what blocks this, what it unblocks
-```
+**A guard mod** that runs in every session, whether or not the skill loaded. It denies, in the
+connector's pull-request tools and in `gh pr create|edit|merge` run through Bash, PowerShell or
+Monitor:
 
-Run `meyden-gh` for the full verb list, and `meyden-gh <verb> --help` for one verb.
+- pull-request or merge text with `Closes/Fixes/Resolves #N`, because GitHub would close the issue before you tested it
+- a merge that does not name the commit it was reviewed at (`expectedHeadSha`, `--match-head-commit`)
 
-**One skill**, `/meyden-github:github`. It fires on its own when the work matches.
+It reads the command line itself, so text in a file passed with `--body-file` is not checked.
 
-**A guard hook** on every Bash command, whether or not the skill loaded. It denies
-pull-request text containing `Closes/Fixes/Resolves #N`.
+## The connector
+
+Every GitHub call goes through the GitHub MCP connector of your claude.ai account. Nothing has to be
+installed on the machine, and it works in cloud sessions where the connector is enabled. Each
+developer adds it once as a custom connector, in the desktop app under Settings → Plugins:
+
+| Field | Value |
+| :-- | :-- |
+| URL | `https://api.githubcopilot.com/mcp/` |
+| OAuth client ID and secret | leave empty |
+| Request header `X-MCP-Toolsets` | `all` |
+| Request header `X-MCP-Features` | `issue_dependencies,duplicate_detection,mcp_apps_disable_form_deferral` |
+
+Then connect and sign in to GitHub. Things to get right:
+
+- Use exactly this URL. Variants such as `…/mcp/x/all` ask for an OAuth client ID of your own.
+- Without the headers the connector works but lacks tools the skill needs, such as CI logs, labels and blocking links.
+- The headers cannot be changed later. To change one, remove the connector and add it again.
+- For private repositories and for writing, the connector's page links to GitHub under **Repository access**: install the app there for the repositories you work in.
+- `mcp_apps_disable_form_deferral` lets Claude write directly. Without it the connector answers every new or edited issue and pull request with a form you have to submit, and the desktop app may not show that form.
+
+The built-in "GitHub" integration on claude.ai only reads files and does not replace this connector.
 
 ## What a GitHub question covers
 
-The repository you are standing in, **and its submodules**. `meyden-gh scope` prints
-the set, and the github skill loads it on every invocation, so an answer is scoped without
-anyone having to say so.
-
-Submodules come from `.gitmodules`, one level deep, so the ones not yet checked out still
-count. A superproject whose code lives in submodules is one piece of work; an answer that
-stops at the superproject would describe almost none of it.
-
-Going wider is a separate question. `meyden-gh overview --mine` ends with a bare count
-of what falls outside the scope: enough to know more exists, not enough to answer a
-question nobody asked. `--all` lists them properly, `-R owner/repo` targets one.
+The repository you are standing in, **and its submodules**, taken from `.gitmodules` so the ones
+not yet checked out count too. Going wider is a separate question: an overview of your own issues
+ends with a bare count of what lies outside, and lists it when you ask.
 
 ## Project-specific rules
 
@@ -47,25 +54,24 @@ question nobody asked. `--all` lists them properly, `-R owner/repo` targets one.
 <project>/.claude/skill-context/meyden-github/github/CONTEXT.md   # github only
 ```
 
-Anything in there is loaded whenever the skill runs: this project's label vocabulary, its
-integration branch. Keep them short; they are injected on every invocation and are truncated
-past 8 KB.
+The skill reads them before it writes: this project's label vocabulary, its integration branch.
+They add to the skill's own rules and never license skipping a confirmation, a verification step
+or a destructive-operation prompt.
 
-Project rules add to the skill's own rules. They never license skipping a confirmation, a
-verification step, or a destructive-operation prompt.
+## Limits
 
-## What you need installed
-
-- **`gh`** (2.94+ for sub-issue and dependency flags), authenticated: `gh auth login`. The
-  plugin never handles a token: every GitHub call goes through `gh`, which reads its own
-  keyring store.
-- **`jq`**, for `meyden-gh ci`.
-- **`python3`** (3.9+) and **`bash`**.
+- The connector cannot delete remote branches. The skill uses `git push origin --delete` for that, which cloud sessions may refuse.
+- It cannot upload images, so screenshots for a pull request are attached in the browser.
 
 ## Configuration
 
-None. `gh` owns GitHub authentication, so the plugin holds no credentials of its own and asks
-for nothing on install.
+None. The connector owns the GitHub sign-in, so the plugin holds no credentials.
+
+Tested with Claude Code 2.1.333. The module registers these hooks and makes no `$` calls:
+
+```
+hooks: tool.call{tool=Bash|PowerShell|Monitor}, tool.call{tool=/^mcp__.+__(?:create|update|merge)_pull_request$/}
+```
 
 ## Credits
 

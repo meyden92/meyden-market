@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0
+
+- **All GitHub work goes through the GitHub MCP connector instead of `gh`.** Set the connector up once before you update; the README lists the URL and the two headers. `gh`, `jq`, Python and Bash are no longer needed, and the skill works in cloud sessions.
+- `meyden-gh` and all its verbs are gone. The rules they enforced are in the skill, which names the connector tool for each job.
+- The guard is now a mod. Besides closing keywords (`Closes #N`, now also `Closes owner/repo#N`) it denies merges that do not name the reviewed commit. It watches the connector's pull-request tools and `gh pr` in Bash, PowerShell and Monitor; before, it watched `gh pr` in Bash only. If it fails, the call is denied.
+
 ## 1.2.0
 
 - Your order to merge a pull request now counts as sign-off for its issues when the work was verified (test suite, e2e or the agent's own check, before or after the merge). Saying that a ticket or epic is finished counts on its own. Green tests without either still close nothing.
