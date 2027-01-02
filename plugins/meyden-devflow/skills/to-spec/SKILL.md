@@ -37,7 +37,7 @@ Sketch out the seams at which you're going to test the feature. Existing seams s
 
 ### 3. Check whether this work already has a spec
 
-Look for the issue the conversation started from, or a spec or `[Epic]` issue covering the same work: search the project's issues through the `meyden-github:github` skill. When one exists, this session is a **revision**: publishing means rewriting that issue's body in place, and its native sub-issues stay attached as they are. `/meyden-devflow:to-tickets` reconciles them against the revised spec.
+Look for the issue the conversation started from, or a spec or `[Epic]` issue covering the same work: search the project's issues through the tracker skill (the one `docs/agents/issue-tracker.md` names). When one exists, this session is a **revision**: publishing means rewriting that issue's body in place, and its tickets stay attached as they are. `/meyden-devflow:to-tickets` reconciles them against the revised spec.
 
 **Done when** you can name the existing spec or epic this revises, or can say where you looked and that none exists.
 
@@ -120,7 +120,7 @@ This is the user's last decision before the pull request. Their confirmation is 
 
 Once they confirm, publish the spec to the project issue tracker. For a revision, update the existing issue and add a comment summarising what changed and why; otherwise create a new issue. Apply the `ready-for-agent` label: it marks the issue as fully specified and agent-grabbable.
 
-A spec that will be broken into several tickets is an **epic**, and should be published as one rather than as a plain issue, so its tickets have a parent to hang from. Consult the `github` skill for what that requires. A spec small enough to implement as a single unit stays a plain issue.
+A spec that will be broken into several tickets is an **epic**, and should be published as one rather than as a plain issue, so its tickets have a parent to hang from. The Epics section of `docs/agents/issue-tracker.md` says what that requires. A spec small enough to implement as a single unit stays a plain issue.
 
 **Done when** the issue carries the spec the user confirmed.
 

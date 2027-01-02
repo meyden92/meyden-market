@@ -1,6 +1,6 @@
 ---
 name: to-tickets
-description: Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published to GitHub Issues as an epic with native sub-issues and edges as native blocking links. Use when to-spec has published an epic, when a spec-planning session converged on a bug fix or single small change and the user confirmed it, or when the user asks for tickets.
+description: Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published to the repo's issue tracker (GitHub or GitLab) as an epic that owns them. Use when to-spec has published an epic, when a spec-planning session converged on a bug fix or single small change and the user confirmed it, or when the user asks for tickets.
 ---
 
 # To Tickets
@@ -22,7 +22,7 @@ Work from whatever is already in the conversation context. If the user passes a 
 
 ### 2. Take stock of the tracker
 
-A re-plan usually lands on work that already has tickets, so the plan is drafted against them, not beside them. Find every existing issue that belongs to this body of work: the spec or `[Epic]` issue the conversation or argument names, with its native sub-issues; failing that, search the project's open and closed issues for the same work through the `meyden-github:github` skill. Read each match's body and note its state: open, in progress (assigned or with an open PR), or closed.
+A re-plan usually lands on work that already has tickets, so the plan is drafted against them, not beside them. Find every existing issue that belongs to this body of work: the spec or `[Epic]` issue the conversation or argument names, with its tickets; failing that, search the project's open and closed issues for the same work through the tracker skill (the one `docs/agents/issue-tracker.md` names). Read each match's body and note its state: open, in progress (assigned or with an open PR), or closed.
 
 The result is the **inventory**.
 
@@ -103,14 +103,14 @@ Where the spec leaves a point open, decide it and record the decision with its r
 
 The epic's body carries what the tickets can't: what the whole thing delivers, the decisions taken while planning and why, and the shape of the passes. It is an index, not a store: it gists and links, it does not restate the tickets.
 
-Publish the breakdown against the inventory to GitHub Issues, following `docs/agents/issue-tracker.md`, in dependency order (blockers first) so each ticket's blocking edges can reference real identifiers:
+Publish the breakdown against the inventory to the issue tracker, following `docs/agents/issue-tracker.md`, in dependency order (blockers first) so each ticket's blocking edges can reference real identifiers:
 
-- **new**: create an issue as a native sub-issue of the epic
+- **new**: create the ticket as a child of the epic
 - **revise**: edit the existing issue in place (title, body, blocking links), then add a comment stating what changed and why
 - **keep**: leave it as it is, apart from blocking links to tickets that are new in this round
 - **obsolete**: when a slice supersedes it, comment which one, remove the agent-grabbable label and detach it from the epic, so `/meyden-devflow:implement` does not build it. It stays open, because closing an issue is the user's call. One that still stands on its own stays as it is
 
-The epic is an **ordinary issue** with an `[Epic] ` title prefix, and each ticket is attached as its **native sub-issue** (`--parent <epic>`). Blocking edges between tickets are a **separate** relation from that membership: native `blocked-by` dependencies, written explicitly; use both, never one in place of the other. Apply the label that marks a ticket agent-grabbable, and any workstream or priority labels the project already uses, reading its existing vocabulary rather than inventing names. The `github` skill holds the mechanics.
+The epic carries an `[Epic] ` title prefix, and each ticket is attached as its child. Blocking edges between tickets are a **separate** relation from that membership; write both, never one in place of the other. The Epics section of `docs/agents/issue-tracker.md` says how this tracker records each of them and how to detach a ticket. Apply the label that marks a ticket agent-grabbable, and any workstream or priority labels the project already uses, reading its existing vocabulary rather than inventing names. The tracker skill holds the mechanics.
 
 Do NOT close any pre-existing issue the plan came from.
 
@@ -150,7 +150,7 @@ The seam each acceptance criterion is tested through and the observable result t
 
 </issue-template>
 
-Membership and blocking are not written into the body (no `## Blocked by`, `## Sub-Issues` or parent section): the parent relation and the `blocked-by` dependencies are native, render on the issue by themselves, and a hand-written copy drifts and then lies.
+Membership is not written into the body (no `## Sub-Issues` or parent section): the parent relation is native, and a hand-written copy drifts and then lies. Blocking goes where the tracker doc puts it, and nowhere else.
 
 <epic-template>
 
@@ -176,7 +176,7 @@ The project-wide values every ticket must keep, one line each with the exact val
 
 </epic-template>
 
-The tickets themselves are not listed in the epic body; they are its native sub-issues, and GitHub renders the list with a progress bar. A ticket added later is attached with `--add-sub-issue`, not written into the body.
+The tickets themselves are not listed in the epic body; they are its children, and the tracker renders the list. A ticket added later is attached as a child too, not written into the body.
 
 In both templates, avoid specific file paths or code snippets: they go stale fast; name modules, interfaces and symbols instead. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
 

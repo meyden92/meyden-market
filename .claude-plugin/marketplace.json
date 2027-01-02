@@ -47,10 +47,10 @@
       "name": "meyden-github",
       "displayName": "Meyden GitHub",
       "source": "./plugins/meyden-github",
-      "description": "GitHub issue, PR and CI workflow enforcement via gh: issue lifecycle labels, PR conventions, CI triage, and a guard hook against auto-closing PR text",
+      "description": "GitHub issue, PR and CI workflow through the GitHub MCP connector: issue lifecycle labels, PR conventions, CI triage, and a guard mod against auto-closing PR text and unpinned merges",
       "keywords": [
         "github",
-        "gh",
+        "mcp",
         "issues",
         "pull-requests",
         "ci"
@@ -62,9 +62,27 @@
       "license": "UNLICENSED"
     },
     {
+      "name": "meyden-gitlab",
+      "displayName": "Meyden GitLab",
+      "source": "./plugins/meyden-gitlab",
+      "description": "GitLab issue, MR and CI workflow through the GitLab MCP connector, on gitlab.com or a self-managed instance: issue lifecycle labels, MR conventions, CI triage, and a guard mod against auto-closing MR text and unpinned merges",
+      "keywords": [
+        "gitlab",
+        "mcp",
+        "issues",
+        "merge-requests",
+        "ci"
+      ],
+      "category": "developer-experience",
+      "author": {
+        "name": "meyden92"
+      },
+      "license": "UNLICENSED"
+    },
+    {
       "name": "meyden-devflow",
       "source": "./plugins/meyden-devflow",
-      "description": "Engineering workflow skills for senior engineers: an onboarding preflight, structured planning interviews, specs, tracer-bullet tickets, TDD implementation, and code review, wired to GitHub",
+      "description": "Engineering workflow skills for senior engineers: an onboarding preflight, structured planning interviews, specs, tracer-bullet tickets, TDD implementation, and code review, wired to GitHub or GitLab",
       "keywords": [
         "meyden-devflow",
         "onboarding",
@@ -75,7 +93,8 @@
         "tdd",
         "code-review",
         "domain-modeling",
-        "github"
+        "github",
+        "gitlab"
       ]
     },
     {

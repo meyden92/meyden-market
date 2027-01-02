@@ -38,9 +38,9 @@ A yes, an order to merge, or the word that the work is finished is the sign-off,
 
 1. **Learnings,** when the question named any. Commit the accepted lines to `CLAUDE.md` (`AGENTS.md` where the repository has only that) on the epic branch, push, and remove their facts from `learnings.md`. A line the user refuses becomes `declined <date>` there.
 2. **Checks.** Wait for the pull request's checks in a background command. Fix a red one on the branch, push and wait again; after three red rounds report instead of merging.
-3. **Merge** the pull request through `meyden-github:github`, with the merge method the repository uses: `meyden-gh pr merge <n> --method <method>`. Without `--keep-branch` it deletes the branch on GitHub, which is right for a finished epic; pass the flag while a ticket is blocked.
+3. **Merge** the pull request through the tracker skill (the one `docs/agents/issue-tracker.md` names), by its merge workflow; this sign-off is the yes it asks for. Then delete the remote branch by its **Clean up branches** workflow, unless a ticket is blocked: then the branch has to survive the merge.
 4. **Close the issues** by its **Close out finished work** workflow. After an epic run the ledger says which tickets are finished: those with a `complete` line. A `blocked` ticket stays open, and so does its epic.
-5. **Clean up,** unless a ticket is blocked: then the epic's branch and worktree stay. Leave the worktree (ExitWorktree with `keep`) and `git worktree remove` it. Delete the local branch with `git branch -D` once its tip equals the merged pull request's `headRefOid`. A worktree the session was started in stays; name it in the report. When git refuses, or the two commits differ, report what is there instead of forcing it.
+5. **Clean up,** unless a ticket is blocked: then the epic's branch and worktree stay. Leave the worktree (ExitWorktree with `keep`) and `git worktree remove` it. Delete the local branch with `git branch -D` once its tip equals the merged pull request's head SHA. A worktree the session was started in stays; name it in the report. When git refuses, or the two commits differ, report what is there instead of forcing it.
 
 **Done when** the pull request is merged, and every issue, branch and worktree of the work is closed or gone, or named in your report with the reason it stays.
 

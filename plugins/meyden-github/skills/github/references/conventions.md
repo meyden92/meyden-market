@@ -8,9 +8,9 @@ SKILL.md states the rules; this file states what each one cost before it became 
 
 Boards are organised into columns by label. An issue whose label says `Todo` while someone is actively working on it makes the board lie, and the board is how everyone else decides what to pick up. Asking before each transition is noise; nobody has ever said no.
 
-**Why the names are discovered rather than fixed:** the *stage* is universal, the vocabulary is per project. `In Arbeit`, `Status: Doing`, `workflow::Doing` and `in progress` are the same stage. `meyden-gh issue status` matches on the label's value (prefix stripped, case-folded), so all four resolve, and it refuses rather than inventing one when the project has no label for a stage.
+**Why the names are discovered rather than fixed:** the *stage* is universal, the vocabulary is per project. `In Arbeit`, `Status: Doing`, `workflow::Doing` and `in progress` are the same stage. Match on the label's value, ignoring prefix and case.
 
-**No label cleans up after itself on GitHub.** GitLab at least made same-scope labels mutually exclusive; GitHub has nothing of the kind, so `Status: Doing` stacks silently next to `Status: Todo` and the issue appears in two columns. The verb removes the previous stage label explicitly for this reason; a raw `gh issue edit --add-label` does not.
+**No label cleans up after itself on GitHub.** GitLab at least made same-scope labels mutually exclusive; GitHub has nothing of the kind, so `Status: Doing` stacks silently next to `Status: Todo` and the issue appears in two columns. A status move therefore always takes the previous stage label out of the list it sends.
 
 **Exception:** a project with no status labels at all. Don't create them; say which stage you'd have set and move on. Adding a label is a project-wide change that reshapes everyone's board.
 
@@ -30,17 +30,17 @@ The failure this prevents is specific: an issue was closed on the strength of pa
 
 **Rule:** never `Closes` / `Fixes` / `Resolves #N` in a PR body, or in a commit landing on the default branch. Use `Bezug: #N` or `Part of #N`.
 
-This is the single most effective way to break rule 2, and it doesn't look like a rule violation while you're doing it. The line reads as a cross-reference. It behaves as an action: on merge, GitHub closes the referenced issue. No close command is ever typed, no confirmation is ever sought, and the effect is only visible on an `issue view` *after* the merge, by which point the acceptance window has silently closed. The keyword acts from three places: the PR body, the merge-commit message (`gh pr merge --body`), and any commit that reaches the default branch, and the guard hook watches `gh pr create|edit|merge` for exactly this reason.
+This is the single most effective way to break rule 2, and it doesn't look like a rule violation while you're doing it. The line reads as a cross-reference. It behaves as an action: on merge, GitHub closes the referenced issue. No close command is ever typed, no confirmation is ever sought, and the effect is only visible on the issue *after* the merge, by which point the acceptance window has silently closed. The keyword acts from three places: the PR body, the merge-commit message, and any commit that reaches the default branch. The guard mod watches the first two, in the connector's pull-request tools and in `gh pr create|edit|merge`.
 
-`meyden-gh pr` rejects these keywords before creating the PR. `--allow-closing-keywords` exists for the case where the automatic close is genuinely wanted (a chore issue that the merge really does complete), and it should be rare.
+**Exception:** none through the guard. When the merge really does complete a chore issue, close that issue yourself after the merge.
 
 **If it already happened:** reopen the issue and get the acceptance done. Treating it as finished because GitHub said so hands the user a decision they never got to make.
 
-## 4. Closing is two ordered steps
+## 4. Closing sets the label too
 
-**Rule:** `done` label → close.
+**Rule:** the `done` label and the closed state go out together.
 
-Rule 1's label step also matters at close specifically: a `closed` issue still carrying `Testing` keeps showing in the Testing column and reads as outstanding work.
+A `closed` issue still carrying `Testing` keeps showing in the Testing column and reads as outstanding work.
 
 ## 5. Commits reference their issue
 
@@ -61,7 +61,7 @@ Mind rule 3 here: on GitHub, issues and PRs share one number space, and a closin
 
 With several people working in parallel, an unprotected integration branch protects nothing. Epic branches make review possible and keep half-finished epics out of the shared state.
 
-**Branch survival is a repo setting on GitHub, not a per-merge flag.** `gh pr merge` keeps the branch unless you pass `--delete-branch`, but a repository with *Automatically delete head branches* enabled deletes it regardless, out from under an epic that typically merges more than once (an intermediate state goes out for testing, work continues). Check `gh api repos/{owner}/{repo} --jq .delete_branch_on_merge` before merging epic work, and restore the branch (`git push`) if a merge already ate it. `gh issue develop <n> --name epic/<n>-<slug>` creates the branch linked to its issue.
+**Branch survival is a repo setting on GitHub, not a per-merge flag.** The merge itself keeps the branch, but a repository with *Automatically delete head branches* enabled deletes it regardless, out from under an epic that typically merges more than once (an intermediate state goes out for testing, work continues). The connector does not show that setting, so look whether the branch survived after each merge of epic work and restore it if not.
 
 Rebase or merge the integration branch into the epic branch regularly so the drift stays small; a long-lived epic branch that never syncs turns into a conflict resolution project of its own.
 
@@ -87,11 +87,11 @@ Match the project's existing language. In a German-language project write German
 
 A table is read far faster than a bulleted list, and the suggestion column answers the question that actually follows an overview (*where should I start?*) without the user having to extract it from a paragraph.
 
-The assignee column earns its place because "who is on this?" is the other question every overview prompts. On `--mine` it holds one repeated name and is dropped.
+The assignee column earns its place because "who is on this?" is the other question every overview prompts. When every row is the user's own, it holds one repeated name and is dropped.
 
 **The suggestion column is where invented structure gets in.** It invites an ordering, and an ordering needs relationships, so "sub of", "part of", "blocks" appear next to issues whose hierarchy was never queried. Titles are the usual source. A team that numbers its breakdown in the title (`… (Sub 2 of #NNN)`) is describing an intention, and the parent behind it is frequently never set, so the numbers read like structure while GitHub holds none. Someone planning around that ordering is planning around a fiction, and the mismatch is worth reporting in its own right.
 
-`meyden-gh issue sub list <n>` returns the real sub-issues; `meyden-gh graph <n>` returns the blocker chain. One call settles it. Without the call the relationship is still worth mentioning, as a reading, marked as one. *"Laut Titel ein Sub von #NNN, auf GitHub nicht verknüpft"* tells the user both what you saw and what you did not check.
+`issue_read` with `get_sub_issues` returns the real sub-issues, `issue_dependency_read` the blockers. One call settles it. Without the call the relationship is still worth mentioning, as a reading, marked as one. *"Laut Titel ein Sub von #NNN, auf GitHub nicht verknüpft"* tells the user both what you saw and what you did not check.
 
 **Blocked issues are hidden by default** because they aren't actionable and they make a backlog read longer than it is. When one becomes relevant, because its precondition just cleared, put it in a separate section below the table with a heading that says so, rather than mixing it back in.
 
@@ -101,7 +101,7 @@ The assignee column earns its place because "who is on this?" is the other quest
 
 Boards, saved filters and automation key on exact label strings. Adding `bug` to a project that already has `Type: Bug` splits the taxonomy silently: the new issue appears on no board, matches no filter, and nothing errors. It surfaces weeks later as a report with wrong numbers.
 
-Read them with `gh label list --limit 200 --json name --jq '.[].name'`: the default `--limit 30` truncates a real taxonomy without saying so, and a label you never saw is a label you'll duplicate.
+Read every page of `list_label`: a label you never saw is a label you'll duplicate.
 
 Map the user's wording onto what exists: "this is a bug" becomes the project's `Type: Bug`. If nothing genuinely fits, leave it unlabelled and say which label you'd suggest adding.
 
@@ -113,14 +113,14 @@ The description of a multi-step issue is the worst place to track its steps: it 
 
 **The two mechanisms are different and not interchangeable:**
 
-| Mechanism | Meaning | Shape | Command |
+| Mechanism | Meaning | Shape | Tool |
 | :-- | :-- | :-- | :-- |
-| Sub-issues | membership, "part of this epic" | one parent, rolls up | `meyden-gh issue sub` |
-| Dependencies | ordering, "can't start yet" | many-to-many, directed | `meyden-gh issue link` |
+| Sub-issues | membership, "part of this epic" | one parent, rolls up | `sub_issue_write` |
+| Dependencies | ordering, "can't start yet" | many-to-many, directed | `issue_dependency_write` |
 
 Unlike GitLab's work items, GitHub's hierarchy has no type rules: an issue parents other issues directly (one parent each, up to 100 children, 8 levels). The historical workaround (title suffixes, a hand-maintained `## Sub-Issues` checklist, `relates_to` links standing in for membership) is retired; a hand-written copy of the hierarchy drifts and then lies, while the native relation renders in the UI and answers queries.
 
-Both new and existing issues can be attached: `sub create` for a fresh child, `sub add` for one that already exists. Blocking edges may cross repositories (`owner/repo#N`); a mere topical connection is a mention in the body or a comment, which GitHub backlinks in the timeline by itself.
+Blocking edges may cross repositories (`owner/repo#N`); a mere topical connection is a mention in the body or a comment, which GitHub backlinks in the timeline by itself.
 
 **Propose the breakdown before creating it.** Filing fifteen sub-issues nobody asked for is noisy and tedious to undo. Once agreed, create the parent first so the children have something to attach to.
 
@@ -130,26 +130,24 @@ Both new and existing issues can be attached: `sub create` for a fresh child, `s
 
 A plan that exists only in the conversation is gone when the session ends, and the next person, including a later session, starts from nothing. Each repo gets the part that concerns it.
 
-Use `meyden-gh issue append` to add to an existing body, or `update` to replace it. `replace` handles surgical edits and refuses unless the old text matches exactly once, because a blind replace on a repeated heading rewrites the wrong section and the damage is visible only to someone re-reading the issue.
+An update sends the whole body, so start from the text you just read, not from memory: someone may have edited the issue since.
 
 ## 11. The repository is the scope, submodules included
 
 **Rule:** answer from this repository and its submodules unless the user asked for more, and label it when you go wider.
 
-The account-wide endpoints are the tempting ones: `gh api issues` returns everything assigned to you in one call and looks like a complete answer. It is a complete answer to a question nobody asked. Someone working in one repository who asks "what is assigned to me" means *here*, and a listing that mixes in four dormant tickets from projects they left two years ago is worse than a short one: they now have to filter it themselves, and the filtering is exactly what they delegated.
+An account-wide search is the tempting one: it returns everything assigned to the user in one call and looks like a complete answer. It is a complete answer to a question nobody asked. Someone working in one repository who asks "what is assigned to me" means *here*, and a listing that mixes in four dormant tickets from projects they left two years ago is worse than a short one: they now have to filter it themselves, and the filtering is exactly what they delegated.
 
-Submodules are not a separate scope. A superproject that carries its code in submodules is one piece of work, and answering only from the superproject describes almost none of it, since most of the open issues live in the children. `meyden-gh scope` resolves the set from `.gitmodules` rather than from the working tree, because in a fresh clone most submodules are not checked out yet and iterating directories would find a minority of them and report it as the whole.
+Submodules are not a separate scope. A superproject that carries its code in submodules is one piece of work, and answering only from the superproject describes almost none of it, since most of the open issues live in the children. Take the set from `.gitmodules` rather than from the working tree, because in a fresh clone most submodules are not checked out yet and iterating directories would find a minority of them and report it as the whole.
 
 Out-of-scope results get a count and nothing else. Naming them (reference, repo, title) puts them in front of someone who asked about this repository, and once they are on screen they have to be read and dismissed one by one. That is the work the scope was supposed to do. The count exists only so the user can tell that a wider question is available to ask.
 
-Going wider is legitimate; it has to be asked for. Then `--all` lists them properly. What is never acceptable is presenting an account-wide result as though it were the repository's: the user cannot tell from the output, and will act on it as if it were scoped.
+Going wider is legitimate; it has to be asked for. What is never acceptable is presenting an account-wide result as though it were the repository's: the user cannot tell from the output, and will act on it as if it were scoped.
 
 ## 12. Re-read after assigning and after bulk body updates
 
-**Rule:** re-read where GitHub drops a write silently: assignments and bulk body updates. Other writes go through verbs that already read back.
+**Rule:** re-read where GitHub drops a write silently: assignments and bulk body updates.
 
-GitHub reports success on writes it discarded. The reliable example: an assignee without access to the repository is dropped from the request and the call still succeeds. The task then looks assigned on your screen and unassigned on everyone else's. `meyden-gh issue` re-reads every assignment and warns when it didn't stick.
+GitHub reports success on writes it discarded. The reliable example: an assignee without access to the repository is dropped from the request and the call still succeeds. The task then looks assigned on your screen and unassigned on everyone else's.
 
 **Bulk body updates need a per-issue check** of title against body. An off-by-one across a range of issues, each plan landing on its neighbour, produces no error at all and is invisible until someone opens one and finds the wrong content.
-
-This is most of the reason to prefer the bundled scripts over hand-written `gh` calls: the verification is already in them.

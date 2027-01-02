@@ -6,14 +6,14 @@ installing the marketplace itself, see [hosting-on-github.md](hosting-on-github.
 
 The plugin is adapted from [Matt Pocock's skills](https://github.com/mattpocock/skills) (MIT),
 renamed and rewired for meyden: the interview family lost its "grilling" naming, the issue
-tracker is always GitHub (delegating to `meyden-github:github` when installed), and every skill
+tracker is GitHub or GitLab, chosen per repository, and every skill
 loads project-specific rules on invocation.
 
 ## The idea in three sentences
 
 An agent is an engineer with no memory — it is only as good as the process and the written
 record you hand it. So: decide first (a structured interview), record what must survive
-(glossary terms and ADRs in git, specs and tickets on GitHub), then build in slices small
+(glossary terms and ADRs in git, specs and tickets on GitHub or GitLab), then build in slices small
 enough that each fits one fresh context window. Humans own decisions; the agent owns facts
 and legwork.
 
@@ -25,12 +25,14 @@ Run once per repository:
 /meyden-devflow:setup
 ```
 
-It records the GitHub tracker conventions in `docs/agents/issue-tracker.md`, the domain-doc
+It asks whether the repo is tracked on GitHub or GitLab, records that choice and the tracker's
+conventions in `docs/agents/issue-tracker.md`, the domain-doc
 layout in `docs/agents/domain.md`, and adds an `## Agent skills` block to the repo's
-`CLAUDE.md`. The repo needs a GitHub remote and an authenticated
-[`gh`](https://cli.github.com/) CLI (2.94+). If the `meyden-github` plugin is installed, all
-tracker operations go through its `github` skill and follow the organisation's issue
-lifecycle; otherwise the recorded `gh` conventions apply directly.
+`CLAUDE.md`. The repo needs a remote there, and you need the plugin
+for that tracker with its connector set up, as the README of
+[meyden-github](../plugins/meyden-github/README.md#the-connector) or
+[meyden-gitlab](../plugins/meyden-gitlab/README.md#the-connector) describes. All tracker operations
+go through that plugin's skill and follow the organisation's issue lifecycle.
 
 `CONTEXT.md` and `docs/adr/` are **not** scaffolded here — they get created lazily, the first
 time a term or decision is actually worth writing down.
@@ -42,8 +44,8 @@ For a feature too big for one session:
 | Step | Skill | What happens |
 | --- | --- | --- |
 | 1. Plan | `/meyden-devflow:spec-planning` | A structured interview sharpens the plan. Questions come in numbered rounds with a recommended answer each — answer by number, push back, say "I don't know". Glossary terms and ADRs are written as they resolve. |
-| 2. Spec | `/meyden-devflow:to-spec` | **Same conversation, starts when you confirm the plan.** Synthesises the discussion into a spec, shows you its key points and test seams, and once you confirm publishes it as a GitHub issue labelled `ready-for-agent`. |
-| 3. Tickets | `/meyden-devflow:to-tickets` | **Starts when you confirm the spec.** Splits it into tracer-bullet tickets: narrow vertical slices through every layer, each demoable alone, each sized to one context window, cut so that many can be built at the same time, published as sub-issues of an epic with GitHub blocking links between them. The agent decides the breakdown, publishes it and reports it to you; closing superseded tickets stays with you. |
+| 2. Spec | `/meyden-devflow:to-spec` | **Same conversation, starts when you confirm the plan.** Synthesises the discussion into a spec, shows you its key points and test seams, and once you confirm publishes it as an issue labelled `ready-for-agent`. |
+| 3. Tickets | `/meyden-devflow:to-tickets` | **Starts when you confirm the spec.** Splits it into tracer-bullet tickets: narrow vertical slices through every layer, each demoable alone, each sized to one context window, cut so that many can be built at the same time, published as children of an epic with blocking edges between them. The agent decides the breakdown, publishes it and reports it to you; closing superseded tickets stays with you. |
 | 4. Build | `/meyden-devflow:implement #NN` | Run it in a **fresh** session with a ticket or a whole epic. For an epic, several agents build the independent tickets at the same time, test-first at the pre-agreed seams, with a review per ticket and a pull request at the end. It then asks once whether to merge: your yes merges, closes the finished tickets and the epic, and removes the branch and the worktree. |
 | 5. Review | `/meyden-devflow:code-review` | Two independent axes in parallel sub-agents: Standards (repo conventions + a fixed code-smell baseline) and Spec (does the diff match the originating issue). Findings are leads, not a loop-until-clean gate. |
 
@@ -58,7 +60,7 @@ Session hygiene is part of the method: don't clear between planning and `to-spec
 ## Shaping: when the plan is too foggy to plan
 
 - `/meyden-devflow:wayfinder` — for efforts bigger than one planning session. Charts a
-  **map** (a GitHub issue labelled `wayfinder:map`) of decision tickets — `interview`,
+  **map** (an issue labelled `wayfinder:map`) of decision tickets — `interview`,
   `prototype`, `research`, `task` — worked one per session until the way is clear, then hands
   off to `to-spec`.
 - `/meyden-devflow:prototype` — throwaway code that answers one design question talking
@@ -97,7 +99,7 @@ Two files carry a repo's memory between sessions, both git-tracked in the workin
   keeps `docs/adr/` small enough that agents actually read it.
 
 Everything else you decided lives in the conversation (until `to-spec` snapshots it) and in
-the GitHub issues. The spec is a throwaway snapshot; the glossary and ADRs are the durable
+the issues. The spec is a throwaway snapshot; the glossary and ADRs are the durable
 memory.
 
 ### What happens to old ADRs when you plan the next feature
@@ -156,7 +158,7 @@ Every skill loads project rules on each invocation, plugin-wide first, then per-
 <repo>/.claude/skill-context/meyden-devflow/<skill>/CONTEXT.md
 ```
 
-Use them for the repo's label vocabulary, target GitHub repository, language conventions, or to
+Use them for the repo's label vocabulary, target repository, language conventions, or to
 tighten any default a skill sets. They may override plugin defaults, but never authorise
 skipping a confirmation or publishing without approval. Files are capped at 8 KB — they are
 injected on every invocation, so keep them short. (This is a different file from the repo-root
