@@ -1,0 +1,21 @@
+{
+  "name": "meyden-gitlab",
+  "displayName": "Meyden GitLab",
+  "version": "1.0.0",
+  "description": "GitLab issue, MR and CI workflow through the GitLab MCP connector, on gitlab.com or a self-managed instance: issue lifecycle labels, MR conventions, CI triage, and a guard mod against auto-closing MR text and unpinned merges",
+  "author": {
+    "name": "meyden92",
+    "email": "5308174+meyden92@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/meyden92/meyden-market/blob/main/plugins/meyden-gitlab/README.md",
+  "repository": "https://github.com/meyden92/meyden-market",
+  "license": "UNLICENSED",
+  "engines": { "claude-code": ">=2.1.333" },
+  "keywords": [
+    "gitlab",
+    "mcp",
+    "issues",
+    "merge-requests",
+    "ci"
+  ]
+}
