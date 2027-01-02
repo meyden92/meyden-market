@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Onboarding and per-repo setup for the meyden-devflow skills. It checks the session is running on a model strong enough, probes the machine (skill runtime, the Claude Code CLI, GitHub access, and whether the repo's language server actually answers), offers the safe fixes, scaffolds this repo's GitHub issue tracker, label vocabulary and domain doc layout, then reads back how the developer has been working and hands over the workflow. Run once per repo, and again on a new machine or when something that worked has stopped.
+description: Onboarding and per-repo setup for the meyden-devflow skills. It checks the session is running on a model strong enough, probes the machine (skill runtime, the Claude Code CLI, git access to the remote, and whether the repo's language server actually answers), offers the safe fixes, records whether the repo is tracked on GitHub or GitLab, scaffolds its label vocabulary and domain doc layout, then reads back how the developer has been working and hands over the workflow. Run once per repo, and again on a new machine or when something that worked has stopped.
 disable-model-invocation: true
 background: false
 ---
@@ -25,8 +25,8 @@ Four jobs, in one pass:
 
 - **Steps 1 to 4: the machine.** Can this developer run the meyden-devflow skills at all? Read-only
   probe, then the fixes they approve.
-- **Steps 5 to 8: the repository.** The per-repo configuration the other skills assume: a GitHub
-  issue tracker, a label vocabulary, a domain doc layout, the agent guidelines in `CLAUDE.md`,
+- **Steps 5 to 8: the repository.** The per-repo configuration the other skills assume: an
+  issue tracker on GitHub or GitLab, a label vocabulary, a domain doc layout, the agent guidelines in `CLAUDE.md`,
   and the project's Claude settings.
 - **Step 9: the report.** One table covering both.
 - **Step 10: the developer.** How they have actually been working, and how to use what they
@@ -35,18 +35,33 @@ Four jobs, in one pass:
 The value here is an honest verdict, so a check that could not be completed is reported as
 unknown rather than folded into a pass. Someone will trust the closing table on their first day.
 
-## 1. Probe the machine
+## 1. Settle the tracker, then probe the machine
+
+**GitHub or GitLab?** One repository uses one of them, for its code, issues and CI. Form a
+proposal from `docs/agents/issue-tracker.md`, whose title names the tracker of an earlier run,
+otherwise from the host in `git remote get-url origin`: `github.com` is GitHub, a host with
+`gitlab` in its name is GitLab. For any other host or an alias, GitLab is the proposal when the GitLab
+connector's `get_user` (`me: true`) returns a `web_url` on that host. Ask once with
+`AskUserQuestion`, the proposal first and marked as recommended, naming the host you read.
+
+| Choice | Tracker skill | Connector tools to look for | Tracker doc template |
+| :-- | :-- | :-- | :-- |
+| GitHub | `meyden-github:github` | `issue_read`, `issue_dependency_read`, `sub_issue_write` | [issue-tracker-github.md](./issue-tracker-github.md) |
+| GitLab | `meyden-gitlab:gitlab` | `get_work_item`, `save_work_item`, `accept_merge_request` | [issue-tracker-gitlab.md](./issue-tracker-gitlab.md) |
+
+Then run the probe:
 
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/preflight.py" --repo "${CLAUDE_PROJECT_DIR}"
 ```
 
-Read-only: it inspects the runtime and the CLI, SSH and `gh` auth, this project's
+Read-only: it inspects the runtime and the CLI, whether git reaches the
+repository's remote without a prompt, this project's
 `.claude/settings.json`, and the file extensions present in the repo. It changes nothing. It does
 not look at installed plugins or marketplaces: those come from the developer's claude.ai account
 and leave no reliable trace on the machine.
 
-**Before anything else it checks the model this session is running on**, read from the
+**Before any other check it looks at the model this session is running on**, read from the
 session's own transcript. These skills hand you a repo you have just met and expect you to hold a
 multi-step plan while reading unfamiliar code; below Opus 5 or Fable 5 the failure is not a refusal but a plausible-looking one: steps quietly skipped, sub-agents
 briefed too thinly, a spec that reads well and does not match the codebase.
@@ -67,10 +82,6 @@ Otherwise the run continues and four blocks come back:
 - **PROJECT-SETTINGS**: the settings this project's `.claude/settings.json` is missing, for step 8
 - **LSP-PROBES**: one sample file per detected language, for step 3
 
-One flag exists for when the default is wrong: `--github-host <host>`. The script otherwise
-assumes `github.com`, deliberately not derived from the repo's remote, which may name an ssh
-alias rather than a host.
-
 If the command itself fails with `python3: command not found`, that is the finding, and the
 most important one: the probe is Python, and so is nearly every script bundled with the meyden
 skills. Report it as a failed preflight with `brew install python` (or `xcode-select --install`)
@@ -79,7 +90,7 @@ as the first action, and go no further: everything downstream depends on it.
 Hold the findings until the closing table: a running commentary of failures reads as alarming,
 and some of them are about to be fixed.
 
-**Done when** you have the output through the `SUMMARY` line, or the run was `BLOCKED` and you
+**Done when** the tracker is chosen and you have the output through the `SUMMARY` line, or the run was `BLOCKED` and you
 have stopped.
 
 ## 2. Launch the working-habits analysis
@@ -119,16 +130,16 @@ applicable and move on.
 ## 4. Offer the machine fixes
 
 **AUTO fixes**: collect them into one `AskUserQuestion` with `multiSelect: true`, one option
-per fix, labelled with what it changes (`add github.com to known_hosts`, `install gh`). Two
-things belong in each description: the command itself, and what it touches. Loading a key into
-the agent and installing a package deserve different levels of thought.
+per fix, labelled with what it changes (`install the language server`). Two
+things belong in each description: the command itself, and what it touches. Installing a package
+and changing a setting deserve different levels of thought.
 
 Ask once. Then run the approved commands in the order the script listed them. Report a fix that
 fails with its error and carry on to the rest.
 
 **MANUAL fixes**: these go in the closing table, at two lines at most: the action, and where
-to do it. A new developer reading "add your public key at https://github.com/settings/keys" can
-act immediately; a paragraph about SSH agents sends them to search for the URL.
+to do it. A new developer reading "run `git ls-remote origin` in your terminal and sign in" can
+act immediately; a paragraph about sign-in methods sends them searching.
 
 Re-run the step 1 probe once after applying any fix, and build the table from that second run,
 so it reflects the machine as it now stands. Re-probing the language servers is worth it only
@@ -143,7 +154,7 @@ user, then write.
 
 Look at the current repo to understand its starting state. Read whatever exists; don't assume:
 
-- `git remote -v` and `.git/config`: which GitHub repository is this?
+- `git remote -v` and `.git/config`: which repository on the chosen tracker is this?
 - `AGENTS.md` and `CLAUDE.md` at the repo root: does either exist? Is there already an `## Agent skills` section in either? Which sections of [agent-guidelines.md](./agent-guidelines.md) does it already cover, matched by meaning rather than heading?
 - How the app runs locally: dev server command, database, whether it is a web app checked in a browser. This fills the guidelines' `## Toolchain` section.
 - `CONTEXT.md` and `CONTEXT-MAP.md` at the repo root
@@ -152,21 +163,26 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - The project's check commands: typecheck, lint and test scripts in `package.json`, a `Makefile`, `pyproject.toml`, `Cargo.toml` or `go.mod`, and whether the test runner can run only the tests related to a set of files (`vitest related`, `jest --findRelatedTests`). Also `.claude/skill-context/meyden-devflow/checks.json`, if it already exists.
 - [Bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense. Almost every repo has just one.
 
-If no remote points at GitHub, stop and tell the user: these skills track work exclusively on
-GitHub Issues, so the repo needs a GitHub remote (or the user's explicit go-ahead to configure
+If no remote points at the chosen tracker, stop and tell the user: these skills track work in the
+issues of the repo's own remote, so it needs one (or the user's explicit go-ahead to configure
 the tracker doc anyway, e.g. for a repo about to be pushed).
 
-Check that `meyden-github:github` is among the skills available in this session. If it is
+Check that the tracker skill from step 1 is among the skills available in this session. If it is
 missing, say so and stop: every tracker operation goes through it, and there is no fallback.
-The developer adds the `meyden-github` plugin in their claude.ai account.
+The developer adds the plugin in their claude.ai account: `meyden-github` or `meyden-gitlab`.
+
+Then check the connector that skill works through: look for the tools step 1 lists and read the
+repository's labels (`list_label` on GitHub, `search_labels` on GitLab). The closing table gets one row for it, and a missing tool or a refused
+call is a MANUAL fix: the developer sets up the connector as that plugin's README
+describes.
 
 ## 6. Present findings and confirm
 
 Summarise what's present and what's missing. There is only one genuine question:
 
-**Section A: Issue tracker.** No choice to offer: issues, specs, and tickets for this repo live
-in **GitHub Issues**, and every tracker operation goes through the `meyden-github:github` skill.
-Record it in `docs/agents/issue-tracker.md` from the seed template.
+**Section A: Issue tracker.** Settled in step 1. Record it in `docs/agents/issue-tracker.md` from
+the template for that choice. Keep the title line as the template has it: the plugin's mod reads
+the tracker from it. When the file exists for the other tracker, say that it will be replaced.
 
 **Section B: Domain docs.** Default to **single-context**: one `CONTEXT.md` + `docs/adr/` at
 the repo root. This fits almost every repo; write it without asking.
@@ -221,16 +237,16 @@ Let them edit before writing.
 
 ## 7. Audit the labels
 
-The meyden-devflow skills assume a label vocabulary on the GitHub repository. Read what exists
-(`gh label list --limit 200 --json name`; the default limit of 30 truncates silently) and check
+The meyden-devflow skills assume a label vocabulary on the repository. Read what exists
+(on GitHub `list_label` with `perPage: 100`, every page; on GitLab `search_labels`) and check
 it against what the skills need:
 
 - **Status stages**: one label per lifecycle stage *todo → doing → testing → done*. Any existing vocabulary counts (`In Arbeit`, `Status: Doing`, and `workflow::Doing` are all the same stage: match by meaning, not exact name); a stage no label covers is missing.
 - **`ready-for-agent`**: marks an issue fully specified and agent-grabbable; applied by `/meyden-devflow:to-spec` and `/meyden-devflow:to-tickets`.
 - **`wayfinder:map`, `wayfinder:research`, `wayfinder:prototype`, `wayfinder:interview`, `wayfinder:task`**: needed only if the team will use `/meyden-devflow:wayfinder`; offer them as an optional group rather than creating them by default.
 
-If the `gh auth` row from step 1 is still failing, this step cannot run. Record the labels as
-unknown in the closing table with the `gh auth login` command as the next action, and move on.
+If the connector check in step 5 failed, this step cannot run. Record the labels as
+unknown in the closing table with the connector setup as the next action, and move on.
 Don't guess at what the repository has.
 
 Present the missing labels and **offer to create them**: setup is the one sanctioned moment to
@@ -238,13 +254,10 @@ create labels, and only with the user's confirmation, because a new label reshap
 board. For missing status stages propose names in the project's language: e.g. `Erstellt` /
 `In Arbeit` / `Testing` / `Abgeschlossen` on a German project, `Todo` / `Doing` / `Testing` /
 `Done` on an English one, each with a short description and a colour that reads as its stage
-(`428BCA` todo, `E67E22` doing, `F0AD4E` testing, `5CB85C` done). These are the names
-`meyden-gh issue status` resolves to a stage, so a label created here is one the
-`meyden-github:github` skill can move issues to. No `#` in the colour; `gh` takes bare hex:
-
-```bash
-gh label create "In Arbeit" --color "E67E22" --description "Aktuell in Bearbeitung"
-```
+(`428BCA` todo, `E67E22` doing, `F0AD4E` testing, `5CB85C` done). On GitHub, create them with
+`label_write`; the colour is bare hex without `#`. The GitLab connector cannot create labels: give
+the user the list with names and colours and the link `<project url>/-/labels`, and read the
+labels again once they say it is done.
 
 Never rename or replace labels the repository already has: an existing vocabulary wins over the
 proposed one, even when the names differ.
@@ -270,7 +283,7 @@ The block:
 
 ### Issue tracker
 
-Issues live in this repo's GitHub Issues. See `docs/agents/issue-tracker.md`.
+Issues live in this repo's [GitHub | GitLab] issues. See `docs/agents/issue-tracker.md`.
 
 ### Domain docs
 
@@ -279,7 +292,7 @@ Issues live in this repo's GitHub Issues. See `docs/agents/issue-tracker.md`.
 
 Then write the docs files using the seed templates in this skill folder as a starting point:
 
-- [issue-tracker-github.md](./issue-tracker-github.md): GitHub issue tracker
+- the issue tracker template from step 1
 - [domain.md](./domain.md): domain doc consumer rules + layout
 
 Write `.claude/skill-context/meyden-devflow/checks.json` as confirmed in Section C. An existing file
@@ -309,7 +322,7 @@ those keys into `<repo>/.claude/settings.json`:
 
 `autoMemoryEnabled: false` keeps per-session memory files out of a repo the whole team shares;
 the blank `attribution` strings keep tool branding out of commit messages and pull requests,
-which is what the GitHub conventions in `docs/agents/issue-tracker.md` assume.
+which is what the conventions in `docs/agents/issue-tracker.md` assume.
 
 **Merge, never overwrite.** Read the file first if it exists, add only the keys the block listed,
 and leave everything else (`permissions`, `hooks`, `enabledPlugins`) exactly as it is. Under
@@ -326,7 +339,8 @@ the developer asked for.
 | Area | Check | Status | Detail |
 | :-- | :-- | :-- | :-- |
 | Claude Code | claude CLI | ✅ working | 2.1.352 at `~/.local/bin/claude` |
-| GitHub | ssh-agent | ❌ not working | Run: `ssh-add --apple-use-keychain ~/.ssh/id_ed25519` |
+| Git | remote access | ❌ not working | Run `git ls-remote origin` in your terminal and sign in |
+| GitHub | connector | ✅ working | read 14 labels from `acme/shop` |
 | Language server | typescript-lsp | ✅ working | 47 symbols returned from `src/index.ts` |
 | Repo config | issue tracker | ✅ working | wrote `docs/agents/issue-tracker.md` |
 | Repo config | labels | ⚠️ check | created 4 status stages; `ready-for-agent` declined |
@@ -339,7 +353,7 @@ instruction for a MANUAL one.
 
 Under the table, add two lines: whether this machine is ready to work on the repository, and
 which meyden-devflow skills now read from the files that were written. Say `❌` plainly where it
-applies; a setup that reads as reassuring when SSH is broken has failed at its only job.
+applies; a setup that reads as reassuring when git cannot reach the remote has failed at its only job.
 
 Mention they can edit `docs/agents/*.md` directly later: re-running this skill is only
 necessary to restart from scratch or to re-check the machine.
@@ -411,8 +425,8 @@ Then, briefly:
 
 **What happens without them asking**: the part developers most often miss:
 
-- `meyden-github:github` fires on its own for anything on GitHub (issues, pull requests, CI runs,
-  labels); they never need to name it, in German or English.
+- The tracker skill fires on its own for anything on GitHub or GitLab (issues, pull or merge requests,
+  CI runs, labels); they never need to name it, in German or English.
 - `domain-modeling` fires when a hard-to-reverse decision crystallises in ordinary work and
   writes the ADR.
 - Every skill reads this repo's rules from `.claude/skill-context/meyden-devflow/` on each

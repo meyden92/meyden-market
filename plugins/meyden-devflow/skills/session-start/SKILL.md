@@ -24,10 +24,10 @@ call; `git reset` and `--force` stay out of it.
 
 ## 2. Open work
 
-Only when the `meyden-github:github` skill is available: invoke it for this repo's
-open issues, and before proposing one, have it resolve that issue's blocker
-chain. Without that skill, skip this step; the tracker conventions live there,
-not here.
+Only when `docs/agents/issue-tracker.md` exists and the tracker skill it names is
+available: invoke that skill for this repo's open issues, and before proposing
+one, have it resolve that issue's blocker chain. Otherwise skip this step; the
+tracker conventions live there, not here.
 
 ## 3. Report and propose
 

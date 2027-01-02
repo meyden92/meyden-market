@@ -1,6 +1,9 @@
 import { expect, test } from 'claude-code/testing'
 import { ledgerPath, ledgerStatus, summarizeLedger } from '../hooks/ledger'
 
+// The kit runs timers, its types do not declare them
+declare const setTimeout: (run: (value?: unknown) => void, ms: number) => unknown
+
 const LEDGER = [
   '# Ledger: epic #40',
   'Tickets: #41 #42 #43 #44',

@@ -9,7 +9,7 @@ out (MANUAL).
 Nothing here mutates state. Applying fixes is the caller's job.
 
 Usage:
-    preflight.py [--repo DIR] [--github-host HOST] [--json]
+    preflight.py [--repo DIR] [--json]
 """
 
 import argparse
@@ -48,15 +48,6 @@ REQUIRED_PROJECT_SETTINGS = {
     "autoMemoryEnabled": False,
     "attribution": {"commit": "", "pr": ""},
 }
-
-# The GitHub host every meyden repo lives on. Deliberately NOT derived from the
-# repo's remote: a remote may use an ssh alias, and the text before the colon is
-# then an alias, not a hostname. Overridable with --github-host for the
-# exceptional repo elsewhere (GitHub Enterprise).
-DEFAULT_GITHUB_HOST = "github.com"
-
-# gh 2.94 added the sub-issue and issue-dependency flags the tracker doc relies on.
-MIN_GH = (2, 94)
 
 NET_TIMEOUT = 20
 
@@ -317,92 +308,47 @@ def check_claude():
 
 
 # --------------------------------------------------------------------------
-# GitHub access
+# Git access to the repository's remote
 # --------------------------------------------------------------------------
+
+def redact(text):
+    """A remote URL can carry a token; it must not reach the report."""
+    return re.sub(r"(://)[^/@\s]+@", r"\1", text)
+
 
 def origin_url(repo):
     rc, out = run(["git", "-C", str(repo), "remote", "get-url", "origin"], timeout=10)
     if rc != 0 or not out:
         return None
-    return out.strip()
+    return redact(out.strip())
 
 
-def check_github(repo, host):
+def check_git(repo, url):
     git = ["git", "-C", str(repo)]
     name = run(git + ["config", "--get", "user.name"], timeout=10)[1]
     email = run(git + ["config", "--get", "user.email"], timeout=10)[1]
     if name and email:
-        add("OK", "GitHub", "git identity", f"{name} <{email}>")
+        add("OK", "Git", "identity", f"{name} <{email}>")
     else:
         missing = "user.name" if not name else "user.email"
-        add("FAIL", "GitHub", "git identity", f"git {missing} is not set",
+        add("FAIL", "Git", "identity", f"git {missing} is not set",
             'git config --global user.name "Your Name" && '
             'git config --global user.email "you@example.com"', "MANUAL")
 
-    rc, out = run(["ssh-add", "-l"], timeout=10)
-    if rc == 0:
-        add("OK", "GitHub", "ssh-agent", f"{len(out.splitlines())} key(s) loaded")
-    else:
-        add("FAIL", "GitHub", "ssh-agent",
-            "no keys loaded: Claude Code suppresses SSH passphrase prompts, so "
-            "plugin updates fail silently without one",
-            "ssh-add --apple-use-keychain ~/.ssh/id_ed25519" if IS_MACOS
-            else "ssh-add ~/.ssh/id_ed25519", "AUTO")
-
-    known_hosts = HOME / ".ssh" / "known_hosts"
-    rc, _ = run(["ssh-keygen", "-F", host, "-f", str(known_hosts)], timeout=10)
-    if rc == 0:
-        add("OK", "GitHub", "host key", f"{host} in known_hosts")
-    else:
-        add("FAIL", "GitHub", "host key", f"{host} not in known_hosts: SSH will fail silently",
-            f"ssh-keyscan {host} >> ~/.ssh/known_hosts", "AUTO")
-
-    rc, out = run(
-        ["ssh", "-T", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
-         "-o", f"ConnectTimeout={NET_TIMEOUT - 5}", f"git@{host}"],
-    )
-    # GitHub greets an authenticated user ("Hi <user>! You've successfully
-    # authenticated") and exits 1 because it offers no shell; the text is the signal.
-    greeting = re.search(r"Hi (\S+)! You've successfully authenticated", out)
-    if greeting:
-        add("OK", "GitHub", "ssh auth", f"authenticated to {host} as {greeting.group(1)}")
-    elif rc == -1:
-        add("FAIL", "GitHub", "ssh auth", f"{host} unreachable (timed out)",
-            "check your network connection, then run this check again", "MANUAL")
-    elif "Permission denied" in out:
-        add("FAIL", "GitHub", "ssh auth", f"{host} rejected the key",
-            f"add your public key (~/.ssh/id_ed25519.pub) at "
-            f"https://{host}/settings/keys", "MANUAL")
-    else:
-        add("FAIL", "GitHub", "ssh auth", f"{host}: {out.splitlines()[0] if out else 'no response'}",
-            f"verify by hand: ssh -T git@{host}", "MANUAL")
-
-    gh = shutil.which("gh")
-    if not gh:
-        add("FAIL", "GitHub", "gh CLI",
-            "not installed: every tracker operation, PR and CI log goes through it",
-            "brew install gh", "AUTO")
+    if url is None:
+        add("SKIP", "Git", "remote access", "no remote named origin")
         return
-    rc, out = run([gh, "--version"], timeout=15)
-    hit = re.search(r"gh version (\d+)\.(\d+)\.(\d+)", out or "")
-    got = tuple(int(g) for g in hit.groups()[:2]) if hit else None
-    want = ".".join(str(n) for n in MIN_GH)
-    if not got:
-        add("WARN", "GitHub", "gh CLI", f"{gh} did not report a version ({out or 'no output'})",
-            "check it by hand: gh --version", "MANUAL")
-    elif got < MIN_GH:
-        add("FAIL", "GitHub", "gh CLI",
-            f"{'.'.join(str(n) for n in got)} at {gh}, sub-issue and dependency flags need >= {want}",
-            "brew upgrade gh", "AUTO")
+    # How this machine signs in is the developer's choice. Claude cannot answer a prompt,
+    # so access counts only when git gets through without one.
+    quiet = {"GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never",
+             "GIT_SSH_COMMAND": os.environ.get("GIT_SSH_COMMAND", "ssh") + " -o BatchMode=yes"}
+    rc, out = run(git + ["ls-remote", "origin", "HEAD"], env=quiet)
+    if rc == 0:
+        add("OK", "Git", "remote access", f"git reads {url} without a prompt")
     else:
-        add("OK", "GitHub", "gh CLI", f"{'.'.join(str(n) for n in got)} at {gh}")
-
-    rc, out = run([gh, "auth", "status", "--hostname", host], timeout=30)
-    if rc == 0 and "Logged in" in out:
-        add("OK", "GitHub", "gh auth", f"authenticated to {host}")
-    else:
-        login = "gh auth login" if host == DEFAULT_GITHUB_HOST else f"gh auth login --hostname {host}"
-        add("FAIL", "GitHub", "gh auth", f"not authenticated to {host}", login, "MANUAL")
+        reason = redact(out.splitlines()[-1]) if out else "no response"
+        add("FAIL", "Git", "remote access", f"git cannot read {url} without a prompt: {reason}",
+            "run `git ls-remote origin` in your own terminal and sign in there", "MANUAL")
 
 
 # --------------------------------------------------------------------------
@@ -530,7 +476,6 @@ def check_lsp(repo):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", default=".")
-    ap.add_argument("--github-host")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
@@ -540,7 +485,6 @@ def main():
         repo = Path(root)
 
     url = origin_url(repo)
-    host = args.github_host or DEFAULT_GITHUB_HOST
 
     model, source, session_ok = check_session()
     if not session_ok:
@@ -559,13 +503,13 @@ def main():
     check_platform()
     check_runtime()
     check_claude()
-    check_github(repo, host)
+    check_git(repo, url)
     missing_settings = check_project_settings(repo)
     probes = check_lsp(repo)
     localize_fixes()
 
     if args.json:
-        print(json.dumps({"repo": str(repo), "github_host": host,
+        print(json.dumps({"repo": str(repo), "origin": url,
                           "platform": platform.system(), "macos": IS_MACOS,
                           "session": {"model": model, "source": source},
                           "results": results, "lsp_probes": probes,
@@ -582,8 +526,7 @@ def main():
               f"  !!  package manager before running those.\n"
               f"{bar}\n")
 
-    print(f"repo: {repo}")
-    print(f"github host: {host}" + (f"  (origin: {url})" if url else ""))
+    print(f"repo: {repo}" + (f"  (origin: {url})" if url else ""))
     print(f"session: {model}  ({source})")
     print()
     for r in results:

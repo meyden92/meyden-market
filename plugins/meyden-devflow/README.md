@@ -1,14 +1,14 @@
 # meyden-devflow
 
-Engineering workflow skills for senior engineers: plan through a structured interview, turn the plan into a spec, split the spec into tracer-bullet tickets on GitHub, implement each ticket test-first, and review on two independent axes.
+Engineering workflow skills for senior engineers: plan through a structured interview, turn the plan into a spec, split the spec into tracer-bullet tickets on GitHub or GitLab, implement each ticket test-first, and review on two independent axes.
 
-Adapted from [Matt Pocock's skills](https://github.com/mattpocock/skills) (MIT). Changes from the original: the interview family is renamed (`grilling` → `interview`, `grill-with-docs` → `spec-planning`), the issue tracker is hardwired to GitHub (every tracker operation goes through the `meyden-github:github` skill), triage and the productivity extras are dropped, and every skill loads project-specific rules at invocation time.
+Adapted from [Matt Pocock's skills](https://github.com/mattpocock/skills) (MIT). Changes from the original: the interview family is renamed (`grilling` → `interview`, `grill-with-docs` → `spec-planning`), the issue tracker is GitHub or GitLab, chosen per repository (every tracker operation goes through the skill of `meyden-github` or `meyden-gitlab`), triage and the productivity extras are dropped, and every skill loads project-specific rules at invocation time.
 
 ## The main flow
 
 ```
 /meyden-devflow:spec-planning   plan through an interview; glossary + ADRs written as you go
-  → to-spec                     starts when you confirm the plan: spec, published as a GitHub issue
+  → to-spec                     starts when you confirm the plan: spec, published as an issue
   → to-tickets                  starts when you confirm the spec: tracer-bullet tickets with blocking edges
 /meyden-devflow:implement       a ticket, or a whole epic on its own: independent tickets built at the same time, a review per ticket, rulings instead of questions, a pull request at the end
 /meyden-devflow:code-review     two-axis review: repo standards + spec fidelity
@@ -22,13 +22,13 @@ Bug fix or single small change? Skip the spec and the epic: `spec-planning` goes
 
 | Skill | What it does |
 | :-- | :-- |
-| `setup` | Run once per repo: records the GitHub tracker conventions and domain-doc layout under `docs/agents/` |
+| `setup` | Run once per repo: records the tracker (GitHub or GitLab), its conventions and domain-doc layout under `docs/agents/` |
 | `spec-planning` | Planning interview that maintains `CONTEXT.md` and `docs/adr/` as decisions resolve |
 | `interview` | The interview primitive: one question at a time from the frontier, facts looked up, technical calls listed instead of asked, product decisions asked; answer by digit (see [Mod](#mod)) |
 | `domain-modeling` | Glossary (`CONTEXT.md`) and ADR discipline; files created lazily in the working repo |
 | `codebase-design` | Shared vocabulary for deep modules: interface, depth, seam, adapter, leverage, locality |
 | `to-spec` | Conversation → spec issue (labelled `ready-for-agent`) with Global Constraints and a Review Focus, or a revision of the existing spec in place; asks for confirmation before publishing, then starts `to-tickets` |
-| `to-tickets` | Spec → vertical-slice tickets, cut so that many can be built at the same time, with Interfaces and Verification, as native sub-issues with GitHub blocking links; decides the breakdown without asking; reconciles with existing tickets (keep, revise, new, obsolete) on a re-plan and leaves closing to you |
+| `to-tickets` | Spec → vertical-slice tickets, cut so that many can be built at the same time, with Interfaces and Verification, as children of an epic with blocking edges; decides the breakdown without asking; reconciles with existing tickets (keep, revise, new, obsolete) on a re-plan and leaves closing to you |
 | `implement` | Build one ticket, or run a whole epic on its own: up to four tickets at a time, each with an implementer, a reviewer and a capped fix loop, `Refs #<n>` commits on `epic/<n>-<slug>` (in a worktree if you want), progress in a ledger inside `.git`, then a whole-branch review and a pull request listing every ruling. It ends with one question; your yes merges, closes the finished tickets and the epic, and removes the branch and the worktree |
 | `tdd` | Rules of the red → green loop; tests only at pre-agreed seams |
 | `code-review` | Standards axis (Fowler smell baseline, repo overrides) + Spec axis, in parallel sub-agents |
@@ -65,7 +65,7 @@ Role agents with a fixed model and effort. Claude picks them by their descriptio
 
 ## Per-repo setup
 
-Run `/meyden-devflow:setup` once per repo and again on a new machine. It first checks the session runs on Opus 5 or Fable 5, then probes the machine (runtime, Claude Code CLI, GitHub access, language servers) and offers the fixes in one prompt. It writes `docs/agents/issue-tracker.md` (all tracker operations go through the `meyden-github:github` skill) and `docs/agents/domain.md`, audits the repo's status and `ready-for-agent` labels, writes default agent guidelines into a new `CLAUDE.md` (or offers the missing sections of an existing one), adds an `## Agent skills` block to `CLAUDE.md`/`AGENTS.md`, and merges `autoMemoryEnabled: false` and blank `attribution` into `.claude/settings.json`. It closes with a status table, a readout of how you have been working, and the workflow handover.
+Run `/meyden-devflow:setup` once per repo and again on a new machine. It asks whether the repository is tracked on GitHub or GitLab, checks the session runs on Opus 5 or Fable 5, then probes the machine (runtime, Claude Code CLI, git access to the remote, language servers) and offers the fixes in one prompt. It writes `docs/agents/issue-tracker.md` (it names the tracker and the skill all tracker operations go through) and `docs/agents/domain.md`, audits the repo's status and `ready-for-agent` labels, writes default agent guidelines into a new `CLAUDE.md` (or offers the missing sections of an existing one), adds an `## Agent skills` block to `CLAUDE.md`/`AGENTS.md`, and merges `autoMemoryEnabled: false` and blank `attribution` into `.claude/settings.json`. It closes with a status table, a readout of how you have been working, and the workflow handover.
 
 `CONTEXT.md` (domain glossary) and `docs/adr/` (architecture decision records) are created lazily in the working repo: git-tracked, never scaffolded up front.
 
@@ -102,9 +102,9 @@ The band draws in the terminal and the desktop Code tab.
 
 **Issue and ADR autocomplete**
 
-- `#` in the prompt lists the open issues by number and title, the current epic's tickets first when the branch is `epic/<n>-…`; `#ord` filters by title, `#4` by number. The list is loaded with `gh issue list` at session start and refreshed when it is older than five minutes.
+- `#` in the prompt lists the open issues by number and title, the current epic's tickets first when the branch is `epic/<n>-…`; `#ord` filters by title, `#4` by number. The list is loaded through the connector of the tracker `docs/agents/issue-tracker.md` names (GitHub without that file) at session start and refreshed when it is older than five minutes.
 - `adr/` lists the files in `docs/adr/` and writes the pick as an @-mention.
-- Every `#<n>` in a prompt you send reaches Claude once per session as hidden context: the issue's title, state, labels, the issues blocking it and its body (8000 characters at most, five issues per prompt).
+- Every `#<n>` in a prompt you send reaches Claude once per session as hidden context: the issue's title, state, labels, the issues blocking it and its body (8000 characters at most, five issues per prompt). On GitLab the body names the blockers, and the `#` list shows no labels.
 
 **Check loop**
 
@@ -124,12 +124,12 @@ Tested with Claude Code 2.1.332. The module registers these hooks and makes thes
 
 ```
 hooks: session.start, classic.SessionStart{source=clear|resume}, tool.call{tool=Edit|Write|NotebookEdit}, tool.call{tool=Bash|Edit|Write}, turn.start, turn.complete, prompt.submit, prompt.autocomplete{token=/"^#[^#\\s]*$"/}, prompt.autocomplete{token=/"^@?(?:docs\\/)?adr\\/"/i}, ui.render{component=AbovePrompt}, ui.render{component=Pane, requestId=checks}
-calls: $.clock.now, $.fs.exists (via adrFiles, readChecks, showLedger), $.fs.list (via adrFiles), $.fs.read (via readChecks, showLedger), $.process.run (via currentBranch, ghJson, runChecks, showLedger), $.prompt.fill (via pressFix), $.prompt.submit (via answerQuestion, pressFix), $.state.get, $.state.set, $.ui.close (via closeChecksPane), $.ui.log, $.ui.open (via pressFix), $.ui.resolve, $.ui.status (via checkEdits, showLedger)
+calls: $.clock.now, $.fs.exists (via adrFiles, connect, readChecks, showLedger), $.fs.list (via adrFiles), $.fs.read (via connect, readChecks, showLedger), $.mcp.call (via callTracker), $.process.run (via connect, currentBranch, runChecks, showLedger), $.prompt.fill (via pressFix), $.prompt.submit (via answerQuestion, pressFix), $.state.get, $.state.set, $.tool.list (via connect), $.ui.close (via closeChecksPane), $.ui.log, $.ui.open (via pressFix), $.ui.resolve, $.ui.status (via checkEdits, showLedger)
 ```
 
 No `userConfig`.
 
 ## Requirements
 
-- [`gh`](https://cli.github.com/) CLI (2.94+), authenticated
-- The `meyden-github` plugin (same marketplace): its `github` skill enforces the organisation's issue lifecycle and carries all tracker operations. Required; it is a declared dependency of this plugin, so installing `meyden-devflow` installs and enables it.
+- The connector of your tracker on claude.ai, set up as the README of [meyden-github](../meyden-github/README.md#the-connector) or [meyden-gitlab](../meyden-gitlab/README.md#the-connector) describes
+- The plugin for your tracker (same marketplace), `meyden-github` or `meyden-gitlab`: its skill enforces the organisation's issue lifecycle and carries all tracker operations. Install it beside this one; `setup` stops when it is missing.

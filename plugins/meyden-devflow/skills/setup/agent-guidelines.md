@@ -120,11 +120,11 @@ Ask of every change: which pieces must change with it? Those change in the same 
 
 ## Workflow
 
-- Every piece of work references a GitHub issue, so everything stays traceable.
-- Working on an issue: read the full epic on GitHub, set the label to "<doing-label>", work on a separate branch.
+- Every piece of work references an issue, so everything stays traceable.
+- Working on an issue: read the full epic on the issue tracker, set the label to "<doing-label>", work on a separate branch.
 - An issue describes the state when it was filed: before fixing, check whether the current code already contains the fix.
 - When done: run the project's checks<e2e-clause>, open a pull request, set the label to "<testing-label>", and tell the user how to test the changes.
-- When a planning round ends (spec and tickets published), commit the glossary (`CONTEXT.md`) and the new ADRs with a reference to the epic and push them straight to `main`, without a PR: the tickets name them as binding, so they must be on GitHub before anyone picks one up.
-- A bug the user reports that is unrelated to the current task becomes a new GitHub issue and waits, whatever its size: the branch and its PR stay about one thing.
+- When a planning round ends (spec and tickets published), commit the glossary (`CONTEXT.md`) and the new ADRs with a reference to the epic and push them straight to `main`, without a PR: the tickets name them as binding, so they must be on the remote before anyone picks one up.
+- A bug the user reports that is unrelated to the current task becomes a new issue and waits, whatever its size: the branch and its PR stay about one thing.
 - A small standalone change (a typo, a fix under ~30 lines) asked for outside a running task needs no issue of its own.
 - Issues and PRs reference only this repository. A reference to another repository's issue or PR creates a backlink there.

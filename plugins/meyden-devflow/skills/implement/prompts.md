@@ -11,8 +11,9 @@ prompt: |
   change and every command you run is inside that directory; start each command with a `cd`
   into it.
 
-  Read ticket #[T] first (`gh issue view [T] --json title,body`) and the code it touches as it
-  stands now on this branch. The ticket is your requirements, with the exact values to use
+  Read ticket #[T] of [REPO] first, with [READ_TICKET] (load it
+  through ToolSearch), and the code it touches as it stands now on this branch. Without
+  that tool, stop and report NEEDS_CONTEXT. The ticket is your requirements, with the exact values to use
   verbatim.
   [ONE LINE ON WHERE THIS TICKET FITS; ANY RULING OR INTERFACE THE TICKET CANNOT KNOW]
 
@@ -32,15 +33,13 @@ prompt: |
   Global Constraints:
   [GLOBAL_CONSTRAINTS]
 
-  1. Move ticket #[T] to the doing status: `meyden-gh issue status [T] doing`. When the
-     project has no label for that stage the command refuses; go on without it.
-  2. Build it test first, at the seams the ticket's Verification section names: call the Skill tool with
+  1. Build it test first, at the seams the ticket's Verification section names: call the Skill tool with
      "meyden-devflow:tdd" for the rules of the loop. Run typechecking and the focused test while
      you work, and all tests of the modules you changed before you commit. The full suite runs
      after your work is integrated.
-  3. Commit your own files by name (`git add <files>`, then `git commit -- <files>`) with a message ending `Refs #[T]` (for a batch, one commit per ticket, each with
+  2. Commit your own files by name (`git add <files>`, then `git commit -- <files>`) with a message ending `Refs #[T]` (for a batch, one commit per ticket, each with
      its own number).
-  4. Read your own diff once before you report: everything in the ticket done, nothing beyond
+  3. Read your own diff once before you report: everything in the ticket done, nothing beyond
      it, names that say what things do, the codebase's existing patterns followed.
 
   Do all of this yourself, in this context. The review is already scheduled after your report,
@@ -79,7 +78,8 @@ prompt: |
   You review one ticket's implementation: first whether it matches its requirements, then
   whether it is well built. A whole-branch review happens separately at the end.
 
-  Requirements: ticket #[T] (`gh issue view [T] --json title,body`)
+  Requirements: ticket #[T] of [REPO], read with [READ_TICKET]
+  (load it through ToolSearch). Without that tool, say so instead of reviewing.
   Global Constraints that bind this ticket:
   [GLOBAL_CONSTRAINTS]
   The implementer's report (claims, not facts): [W]/ticket-[T]-report.md
@@ -125,7 +125,7 @@ prompt: |
 
 ## Re-review
 
-For a ticket's fix round, `[REQUIREMENTS]` is ticket #[T] (`gh issue view [T] --json title,body`), `[REPORT_FILE]` is `[W]/ticket-[T]-report.md` and `[DIFF_FILE]` is `[W]/ticket-[T]-review-[R].diff`. For the final fix wave they are `[W]/final-findings.md`, `[W]/final-report.md` and `[W]/final-review-1.diff`.
+For a ticket's fix round, `[REQUIREMENTS]` is "ticket #[T] of [REPO], read with [READ_TICKET]", `[REPORT_FILE]` is `[W]/ticket-[T]-report.md` and `[DIFF_FILE]` is `[W]/ticket-[T]-review-[R].diff`. For the final fix wave they are `[W]/final-findings.md`, `[W]/final-report.md` and `[W]/final-review-1.diff`.
 
 ```
 description: "Re-review [T], round [R]"

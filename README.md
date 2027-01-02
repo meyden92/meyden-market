@@ -8,7 +8,8 @@ These plugins are published here:
 | Plugin | In one line |
 | --- | --- |
 | [meyden-ssh](#meyden-ssh) | Work on one remote machine over SSH, pinned per session |
-| [meyden-github](#meyden-github) | Issues, pull requests and CI through `gh`, with the issue lifecycle enforced |
+| [meyden-github](#meyden-github) | Issues, pull requests and CI through the GitHub connector, with the issue lifecycle enforced |
+| [meyden-gitlab](#meyden-gitlab) | The same for GitLab: issues, merge requests and CI through the GitLab connector |
 | [meyden-devflow](#meyden-devflow) | Plan → spec → tickets → TDD → review workflow |
 | [meyden-agentkit](#meyden-agentkit) | Author skills, plugins and mods for this marketplace |
 
@@ -105,7 +106,7 @@ Each skill is either **user-invoked only** or **auto-firing**:
 
 ### Per-project rules
 
-`meyden-ssh`, `meyden-github` and `meyden-devflow` read project-specific rules on every invocation from
+`meyden-ssh`, `meyden-github`, `meyden-gitlab` and `meyden-devflow` read project-specific rules on every invocation from
 `.claude/skill-context/<plugin>/`, so one repository's label vocabulary or deploy paths travel with the repo instead of living in your head. Details are in each plugin's README.
 
 ---
@@ -144,23 +145,45 @@ resume, and is released when the session ends. `meyden-ssh status` / `meyden-ssh
 
 ### meyden-github
 
-**GitHub work through `gh`.** Installs **`meyden-gh`** on your `PATH` while enabled, gives you a
-skill over it, and adds a guard hook that denies pull-request text with `Closes/Fixes/Resolves #N`.
+**GitHub work through the GitHub MCP connector.** Gives you a skill with the organisation's rules,
+and a guard mod that denies pull-request text with `Closes/Fixes/Resolves #N` and merges that do
+not name the reviewed commit.
 
 ```
 /plugin install meyden-github@meyden
 ```
 
-Needs `gh` (authenticated, 2.94+), `jq` for CI log parsing, `python3` 3.10+, and `bash`. No credentials of its own.
+Needs the GitHub connector on claude.ai, [set up once per developer](plugins/meyden-github/README.md#the-connector).
+Nothing to install on the machine, no credentials of its own.
 
 | Command | When to use | Example |
 | --- | --- | --- |
-| `/meyden-github:github` | Anything living on GitHub rather than your working tree: issues, pull requests, workflow runs, job logs, releases, labels. Not for local diffs or rebases | "why is the build on PR 123 red?"<br>→ `meyden-gh ci --pr 123` |
+| `/meyden-github:github` | Anything living on GitHub rather than your working tree: issues, pull requests, workflow runs, job logs, releases, labels. Not for local diffs or rebases | "why is the build on PR 123 red?" |
 
 **GitHub scope.** A question here covers the repository you are standing in *and its submodules*,
-read from `.gitmodules`. `meyden-gh scope` prints the set. `--all` or `-R owner/repo` goes wider when you actually mean to.
+read from `.gitmodules`. Ask for more when you actually mean to go wider.
 
-[Plugin README](plugins/meyden-github) — full verb list, project rules.
+[Plugin README](plugins/meyden-github) — connector setup, guard rules, project rules.
+
+---
+
+### meyden-gitlab
+
+**GitLab work through the GitLab MCP connector**, on gitlab.com or your own instance. The same rules
+as `meyden-github`, and a guard mod that denies merge-request text with
+`Closes/Fixes/Resolves/Implements #N` and merges that do not name the reviewed commit.
+
+```
+/plugin install meyden-gitlab@meyden
+```
+
+Needs the GitLab connector on claude.ai, [set up once per developer](plugins/meyden-gitlab/README.md#the-connector).
+
+| Command | When to use | Example |
+| --- | --- | --- |
+| `/meyden-gitlab:gitlab` | Anything living on GitLab rather than your working tree: issues, tasks, merge requests, pipelines, job logs, releases, labels | "why is the pipeline of !12 red?" |
+
+[Plugin README](plugins/meyden-gitlab) — connector setup, guard rules, differences from GitHub.
 
 ---
 
@@ -168,19 +191,20 @@ read from `.gitmodules`. `meyden-gh scope` prints the set. `--all` or `-R owner/
 
 **The workflow for building a feature with an agent without giving up your standards.** Plan
 through an interview, turn the plan into a spec, split the spec into tracer-bullet
-tickets on GitHub, implement each ticket test-first in its own session, and review on two
+tickets on GitHub or GitLab, implement each ticket test-first in its own session, and review on two
 independent axes.
 
 ```
 /plugin install meyden-devflow@meyden
 ```
 
-Needs `gh` authenticated. Installing it also installs `meyden-github`, whose `github` skill carries every
-tracker operation and enforces the organisation's issue lifecycle.
+Needs the plugin and connector for your tracker, `meyden-github` or `meyden-gitlab`. That plugin's skill
+carries every tracker operation and enforces the organisation's issue lifecycle. `setup` asks per
+repository which tracker it uses.
 
 **Run `/meyden-devflow:setup` once per repo** before anything else, and again on a new machine. It
 refuses to run below Opus 5 or Fable 5 at high effort, probes the machine (runtime, marketplace
-wiring, GitHub access, language servers) and offers fixes, writes `docs/agents/issue-tracker.md`
+wiring, git access to the remote, language servers) and offers fixes, writes `docs/agents/issue-tracker.md`
 and `docs/agents/domain.md`, audits the repo's labels, adds an `## Agent skills` block to the
 repo's `CLAUDE.md`, and merges `autoMemoryEnabled: false` and blank `attribution` into
 `.claude/settings.json`.
@@ -190,8 +214,8 @@ repo's `CLAUDE.md`, and merges `autoMemoryEnabled: false` and blank `attribution
 | Command | When to use | Example |
 | --- | --- | --- |
 | 🔒 `/meyden-devflow:spec-planning` | Start here for anything non-trivial. A planning interview that also writes ADRs and glossary entries as decisions resolve | `/meyden-devflow:spec-planning` then answer questions until the design stops moving |
-| `/meyden-devflow:to-spec` | Starts by itself when you confirm the plan in `spec-planning`; type it after any other conversation you want written down. Synthesis only: it asks once whether the spec fits, then publishes a GitHub issue labelled `ready-for-agent`, or revises the existing spec in place | `/meyden-devflow:to-spec` at the end of a planning conversation |
-| `/meyden-devflow:to-tickets` | Starts by itself after `to-spec` when the spec is bigger than one session. Decides the breakdown without asking and splits the spec into vertical slices with native GitHub blocking links. On a re-plan it maps slices onto the existing tickets (keep, revise, new) instead of publishing a second set | `/meyden-devflow:to-tickets` — reads the spec issue, opens the ticket set |
+| `/meyden-devflow:to-spec` | Starts by itself when you confirm the plan in `spec-planning`; type it after any other conversation you want written down. Synthesis only: it asks once whether the spec fits, then publishes an issue labelled `ready-for-agent`, or revises the existing spec in place | `/meyden-devflow:to-spec` at the end of a planning conversation |
+| `/meyden-devflow:to-tickets` | Starts by itself after `to-spec` when the spec is bigger than one session. Decides the breakdown without asking and splits the spec into vertical slices with blocking edges between them. On a re-plan it maps slices onto the existing tickets (keep, revise, new) instead of publishing a second set | `/meyden-devflow:to-tickets` — reads the spec issue, opens the ticket set |
 | 🔒 `/meyden-devflow:implement` | One ticket, one fresh session: TDD at the seams agreed during planning, then self-review and commit. Given an epic, walks its task graph with one fresh subagent and one commit per ticket, then reviews | `/meyden-devflow:implement 464` |
 | `/meyden-devflow:code-review` | Before opening the MR, or reviewing someone else's branch. Two parallel sub-agents: repo standards, and fidelity to what the issue asked for | `/meyden-devflow:code-review since develop` |
 

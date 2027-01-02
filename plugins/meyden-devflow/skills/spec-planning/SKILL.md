@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 ## Setup check
 
-Before the first question, check that this repo's setup is current: `docs/agents/issue-tracker.md` exists and names the `meyden-github:github` skill. If it is missing or still names `tools:github`, tell the user to run `/meyden-devflow:setup` first and stop. If `.claude/skill-context/engineering/` exists, tell the user to rename it to `.claude/skill-context/meyden-devflow/`.
+Before the first question, check that this repo's setup is current: `docs/agents/issue-tracker.md` exists and names its tracker skill, `meyden-github:github` or `meyden-gitlab:gitlab`. If it is missing or names another skill, tell the user to run `/meyden-devflow:setup` first and stop. If `.claude/skill-context/engineering/` exists, tell the user to rename it to `.claude/skill-context/meyden-devflow/`.
 
 Call the Skill tool twice, for "meyden-devflow:interview" and "meyden-devflow:domain-modeling", running the interview with the domain-modeling discipline active throughout.
 
